@@ -1772,3 +1772,10 @@ body { letter-spacing: -0.01em; }
 .salebar__end { margin: 0; font-size: 0.8rem; color: rgba(255, 255, 255, 0.72); }
 .salebar__end s { color: rgba(255, 255, 255, 0.5); }
 .salebar__end b { color: #fff; }
+
+/* ME (2026-11-29): хямдралын самбар 1 мөр (144px → ~56px) — машин сонгогч эхний дэлгэцэнд ойртоно */
+.salebar--slim { display:flex; align-items:center; gap:.6rem; padding:.55rem .7rem; border-radius:14px; margin:0 0 .8rem; }
+.salebar--slim .salebar__mid { font-size:.86rem; color:rgba(255,255,255,.85); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.salebar--slim .salebar__mid s { color:rgba(255,255,255,.5); }
+.salebar--slim .salebar__clk { margin-left:auto; font-family:var(--font-display); font-variant-numeric:tabular-nums; font-size:.95rem; white-space:nowrap; }
+.salebar--slim .salebar__clk b { font-weight:700; }
