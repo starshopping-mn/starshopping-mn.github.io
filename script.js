@@ -907,11 +907,11 @@ function saleBarHtml(p) {
   const pad = (n) => String(n).padStart(2, "0");
   const endTxt = `${pad(ub.getUTCMonth() + 1)}/${pad(ub.getUTCDate())} (${MN_DAYS[ub.getUTCDay()]}) ${pad(ub.getUTCHours())}:${pad(ub.getUTCMinutes())} хүртэл`;
   const cell = (k, l) => `<span class="salebar__cell"><b data-k="${k}">00</b><i>${l}</i></span>`;
-  return `<div class="salebar" data-until="${esc(end.toISOString())}" role="timer" aria-label="Хямдрал дуусах хүртэл">
-      <div class="salebar__head"><span class="salebar__pct">−${pct}%</span><span class="salebar__t">Хямдрал эхэллээ</span><span class="salebar__save">${money(was - now)} хэмнэнэ</span></div>
-      <div class="salebar__clock">${cell("d", "өдөр")}${cell("h", "цаг")}${cell("m", "мин")}${cell("s", "сек")}</div>
-      <p class="salebar__end"><s>${money(was)}</s> → <b>${money(now)}</b> · ${esc(endTxt)}</p>
-    </div>`;
+  return `<div class="salebar salebar--slim" data-until="${esc(end.toISOString())}" role="timer" aria-label="Хямдрал ${esc(endTxt)}">
+      <span class="salebar__pct">−${pct}%</span>
+      <span class="salebar__mid"><s>${money(was)}</s> → <b>${money(now)}</b></span>
+      <span class="salebar__clk"><b data-k="d">00</b>ө <b data-k="h">00</b>:<b data-k="m">00</b>:<b data-k="s">00</b></span>
+    </div>`;   // ME (11/29): 1 мөр — машин сонгогч дээш
 }
 function startSaleBar(root) {
   const bar = root && root.querySelector(".salebar");
