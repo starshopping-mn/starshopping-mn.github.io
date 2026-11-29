@@ -198,11 +198,11 @@ function renderOps(DATA, QUERY) {
     const seen = A(CS.rows).map((r) => r.seen_at).filter(Boolean).sort().pop();
     const ageH = seen ? Math.floor((Date.now() - new Date(seen).getTime()) / 3600000) : null;
     const bad = A(CS.rows).filter((r) => r.status !== 'ok'), okR = A(CS.rows).filter((r) => r.status === 'ok');
-    o('<section class="s2sec"><div class="s2sh"><h2 class="s2h">Nexpress-тэй тулгалт</h2><p class="s2why">Nexpress-ийн агуулахын тоо = манай тооцоо байх ёстой. Үйлчлүүлэгч Nexpress дээр очиж авбал энд зөрүү гарна. Өдөр бүр 21:25-д уншина.</p></div>');
+    o('<section class="s2sec"><div class="s2sh"><h2 class="s2h">Nexpress-тэй тулгалт</h2><p class="s2why">Nexpress-ийн агуулахын тоо = манай тооцоо байх ёстой. Манай тооцоог Nexpress тоолсон үеийн байдлаар бодно. Сүүлийн 7 хоногт цуцлагдсан бараа «🔄 буцаж яваа» — жолоочоор буцаж ирэхэд тэнцэнэ. Өдөр бүр 21:25-д уншина.</p></div>');
     o('<div class="s2tw"><table><thead><tr><th>Nexpress бараа</th><th>Nexpress</th><th>Манай тооцоо</th><th>Өгсөн</th><th>Замд</th><th>Хүргэгдсэн</th><th>Төлөв</th></tr></thead><tbody>');
     bad.concat(okR).forEach((r) => {
       o('<tr' + (r.status !== 'ok' ? ' class="bad"' : '') + '><td>' + esc(r.ext_name) + '</td><td class="nm">' + (has(r.reported) ? n(r.reported) : '—') + '</td><td class="nm">' + n(r.expected) + '</td><td class="nm">' + n(r.handed) + '</td><td class="nm">' + n(r.open) + '</td><td class="nm">' + n(r.delivered) + '</td>'
-        + '<td>' + (r.status === 'ok' ? '<span class="s2pl ok">тэнцсэн</span>' : '<span class="s2pl cr">' + (has(r.diff_nx) ? (n(r.diff_nx) > 0 ? '+' : '') + n(r.diff_nx) : '⚠') + ' · асуух</span>') + '</td></tr>');
+        + '<td>' + (r.status === 'ok' ? (r.transit ? '<span class="s2pl wr" title="Тоолохоос өмнөх 7 хоногт цуцлагдсан бараа жолоочоор буцаж байна">🔄 буцаж яваа ' + (n(r.expected) - n(r.reported)) + '</span>' : '<span class="s2pl ok">тэнцсэн</span>') : '<span class="s2pl cr">' + (has(r.diff_nx) ? (n(r.diff_nx) > 0 ? '+' : '') + n(r.diff_nx) : '⚠') + ' · асуух</span>') + '</td></tr>');
     });
     o('</tbody></table></div><p class="s2why">Сүүлд уншсан: ' + (seen ? esc(dt(seen)) : '—') + (ageH !== null && ageH > 26 ? ' <span class="s2pl wr">' + ageH + ' цаг хуучирсан</span>' : ageH !== null ? ' <span class="s2pl ok">шинэ</span>' : '') + '</p></section>');
   }
