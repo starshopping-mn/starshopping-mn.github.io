@@ -72,7 +72,7 @@ function renderLeak(DATA, QUERY) {
   const hc = LVC[lvl] || LVC.ok, ha = lvl === 'r' ? 'var(--crit-a)' : lvl === 'y' ? 'var(--warn-a)' : 'var(--good-a)';
   o('<section class="hero" style="--hc:' + hc + ';--ha:' + ha + '"><div class="ic">' + (worst ? '!' : HJ.length ? '?' : '✓') + '</div><div class="tx">');
   if (worst) o('<div class="t1">' + esc(worst.label) + ' ' + esc(fmt(worst.base, worst.fmt)) + ' → <span style="color:var(--crit)">' + esc(fmt(worst.cur, worst.fmt)) + '</span></div>'
-    + '<div class="t2">Энэ шатнаас өдөрт ≈<b>' + esc(num(worst.lost, 1)) + ' захиалга</b> алдаж байна' + (HJ.length ? ' · <b>' + esc(HJ[0].code) + '</b> бичлэг зардлын ' + Math.round(n(HJ[0].share) * 100) + '%-ийг авч сонирхол бага авчирч байна' : '') + '.</div>');
+    + '<div class="t2">' + (has(worst.mix_shift) ? '⚠ Харьцуулалт найдваргүй: зарын зардлын <b>' + Math.round(n(worst.mix_shift) * 100) + '%</b> нь өөр бараанд шилжсэн тул энэ уналт бодит алдагдал биш байж болно' : 'Энэ шатнаас өдөрт ≈<b>' + esc(num(worst.lost, 1)) + ' захиалга</b> алдаж байна')   /* MK2 */ + (HJ.length ? ' · <b>' + esc(HJ[0].code) + '</b> бичлэг зардлын ' + Math.round(n(HJ[0].share) * 100) + '%-ийг авч сонирхол бага авчирч байна' : '') + '.</div>');
   else o('<div class="t1">Том уналт алга</div><div class="t2">Өдөрт 1-ээс олон захиалга алдаж буй шат байхгүй' + (HJ.length ? ' · <b>' + esc(HJ[0].code) + '</b> бичлэгийг шалгах' : '') + '.</div>');
   o('</div><div class="win">одоо ' + esc(rng(W.cur)) + '<br>өмнө ' + esc(rng(W.base)) + '</div></section>');
 
