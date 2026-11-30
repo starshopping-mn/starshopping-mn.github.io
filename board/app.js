@@ -13,6 +13,7 @@ function ssNav(on, themeQ) {
     ['growth', '/board/?view=growth' + tq, 'Өсөлт'],
     ['reach', '/board/?view=reach' + tq, 'Хүрээ'],
     ['leak', '/board/?view=leak' + tq, 'Алдагдал'],
+    ['lessons', '/board/?view=lessons' + tq, 'Туршлага'],
     ['chat', '/board/?view=chat' + tq, 'Чат'],
     ['research', '/board/?view=research&tab=rank' + tq, 'Судалгаа']
   ];
@@ -45,6 +46,7 @@ function ssNav(on, themeQ) {
     growth:   { data: 'growth',   extra: {}, render: 'renderGrowth', keep: true },   // блок EK (11-03): өсөлтийн шат — growth_plan, дохио
     reach:    { data: 'reach',    extra: { outlook: 'outlook' }, render: 'renderReach' },    // блок FL (11-07): хүрээний хамгаалалт — reach_board, засварын бүртгэл
     leak:     { data: 'leak',     extra: { crm: 'crm' }, render: 'renderLeak' },  // блок GG (11-11): алдагдлын газрын зураг — leak_map; машин эзэмшигчдийн сан — car_owner_book
+    lessons:  { data: 'lessons',  extra: {}, render: 'renderLessons' },  // блок MQ (11-30): зарын туршлага — ad_lessons (хэлбэр бүрийн ₮/A, батлагдсан дүрэм)
     brief:    { data: 'brief',    extra: {}, render: 'renderBrief', keep: true },   // блок GM (11-11): өглөөний тайлан — morning_brief, «Сонсох»
     chat:     { data: 'chat',     extra: {}, render: 'renderChat' },   // блок ID (11-16): чатботын менежер — cm_board (олдвор, хариуны хурд, юүлүүр)
     mine:     { data: 'wp',       extra: {}, render: 'renderWp' },     // блок MA (11-30): бараа хайлт v6 — wp_page (карт, чиний нүд, Монголын нотолгоо «Мөн/Биш»)
