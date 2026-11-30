@@ -1,7 +1,7 @@
 /* Самбар · БАРАА ХАЙЛТ v6 (блок MA, 2026-11-30 — эзэн загвар ба зургийг 13:34-д баталсан)
    Өгөгдөл: ?view=mine → board_read "wp" → wp_page() (карт, нотолгоо, юүлүүр, тохируулга, ажиллагаа).
    Бичих үйлдэл (шууд Supabase RPC, түлхүүрийг DB шалгана, n8n ажиллагаа зарцуулахгүй):
-     «Хадгалах» → wp_eye_save (70+ → эцсийн шалгалт) · «Мөн / Биш» → wp_proof_save · зарах үнэ → wp_price_save (блок MF) · нотолгооны зураг → wp_proof_img (хойшлуулж ачаална).
+     «Хадгалах» → wp_eye_save (70+ → эцсийн шалгалт) · «Мөн / Биш» → wp_proof_save · зарах үнэ → wp_price_save (блок MF) · «Түргэн харц» → wp_peek_list / wp_peek_save (блок MG, wpPeekMount) · нотолгооны зураг → wp_proof_img (хойшлуулж ачаална).
    Бүтэц (самбарын стандарт): 7 алхмын тууз → 1 мөр дүгнэлт → 4 KPI → чиний нүд + Монголын нотолгоо | юүлүүр, тохируулга, ажиллагаа → дэлгэрэнгүй.
    Классууд бүгд wp- угтвартай (board.css-ийн нийтийн класстай мөргөлдөхгүй). Хуучин хуудас: ?view=mine_old. */
 function renderWp(DATA, QUERY) {
@@ -57,6 +57,13 @@ function renderWp(DATA, QUERY) {
     + '.wp-ac input.wp-why{flex:1 1 150px}.wp-ac input.wp-pc{width:62px;flex:none;text-align:right;font-weight:600}'
     + '.wp-ac button,.wp-pf button{padding:8px 13px;border-radius:9px;border:1px solid var(--ln2);background:var(--s1);color:var(--ink);font:650 12.5px system-ui,sans-serif;cursor:pointer;flex:none}'
     + '.wp-ac button:disabled,.wp-pf button:disabled,.wp-pq button:disabled{opacity:.55;cursor:default}'
+    + '.wp-k{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:11px}@media(max-width:520px){.wp-k{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}}'
+    + '.wp-kt{display:flex;flex-direction:column;border:1px solid var(--ln2);border-radius:12px;background:var(--bg);overflow:hidden;min-width:0;transition:opacity .25s}.wp-kt.out{opacity:.25;pointer-events:none}'
+    + '.wp-ki{aspect-ratio:1/1;background:var(--s2);display:grid;place-items:center;color:var(--mut);font-size:11.5px;overflow:hidden}.wp-ki img{width:100%;height:100%;object-fit:cover;display:block}'
+    + '.wp-kb{display:flex;flex-direction:column;gap:5px;padding:9px 10px 10px;flex:1}.wp-kn{font-size:13px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}.wp-kh{font-size:12px;color:var(--ink2);line-height:1.4;overflow-wrap:anywhere}'
+    + '.wp-kf{font-size:11px;color:var(--mut);line-height:1.4;font-variant-numeric:tabular-nums}.wp-kf a{color:var(--gold);font-weight:650;text-decoration:none}'
+    + '.wp-ka{display:grid;grid-template-columns:1.35fr 1fr;gap:6px;margin-top:auto;padding-top:4px}.wp-ka button{padding:9px 6px;border-radius:9px;border:1px solid var(--ln2);background:var(--s1);color:var(--ink);font:650 12.5px system-ui,sans-serif;cursor:pointer;min-width:0}'
+    + '.wp-ka button.wp-ky{background:var(--good);border-color:var(--good);color:#fff}.wp-ka button:disabled{opacity:.55;cursor:default}@media(max-width:520px){.wp-ka{grid-template-columns:minmax(0,1fr)}}.wp-km{font-size:11.5px;color:var(--crit);line-height:1.4}'
     + '.wp-pr{display:flex;flex-direction:column;gap:8px;padding:11px 12px;border:1px solid var(--ln2);border-left:3px solid var(--gold);border-radius:11px;background:var(--s2)}'
     + '.wp-pl{font-size:12px;color:var(--ink2);line-height:1.5;overflow-wrap:anywhere}.wp-pl b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}.wp-pl a{color:var(--gold);font-weight:650;text-decoration:none}'
     + '.wp-pq{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.wp-pq label{font-size:12.5px;font-weight:650}.wp-pq span{font-size:13px;color:var(--ink2)}'
@@ -146,12 +153,14 @@ function renderWp(DATA, QUERY) {
   };
   const card = (c, rate) => {
     const v = http(c.video), s = http(c.src);
-    const im = http((c.val || {}).img);
-    let h = '<div class="wp-it"><div class="wp-ih">' + (im ? '<img class="wp-th" alt="" referrerpolicy="no-referrer" loading="lazy" src="' + esc(im) + '">' : '') + '<div class="wp-in">' + esc(c.product) + '</div><div class="wp-is' + (c.line_ok ? ' hi' : '') + '">' + n(c.total) + '<small> / 80</small></div></div>';
+    const im = http((c.val || {}).img), pk = c.lane === 'peek', kid = n((c.val || {}).peek_id);
+    const kf = (f) => { f = f || {}; const a = []; if (has(f.price_usd)) a.push('АНУ-д $' + esc(f.price_usd)); if (has(f.sold_7d)) a.push('7 хоногт ' + esc(f.sold_7d) + ' ш'); if (has(f.sold_total)) a.push('нийт ' + esc(f.sold_total) + ' ш'); if (has(f.listed_days)) a.push(esc(f.listed_days) + ' хоногийн өмнө гарсан'); return a.join(' · '); };
+    let h = '<div class="wp-it"><div class="wp-ih">' + (im ? '<img class="wp-th" alt="" referrerpolicy="no-referrer" loading="lazy" src="' + esc(im) + '">' : pk && kid ? '<img class="wp-th" alt="" data-kimg="' + kid + '">' : '') + '<div class="wp-in">' + esc(c.product) + '</div>' + (pk ? '<div class="wp-is"><small>түргэн харц</small></div>' : '<div class="wp-is' + (c.line_ok ? ' hi' : '') + '">' + n(c.total) + '<small> / 80</small></div>') + '</div>';
     if (has(c.job)) h += '<div class="wp-job">' + esc(c.job) + '</div>';
-    h += tags(c) + bars(c) + val(c) + fin(c) + proofs(c);
+    h += (pk ? (kf((c.val || {}).facts) ? '<div class="wp-val">' + kf((c.val || {}).facts) + '</div>' : '') : tags(c) + bars(c) + val(c)) + fin(c) + proofs(c);
     h += '<div class="wp-ac">' + (v ? '<a href="' + esc(v) + '" target="_blank" rel="noopener">▶ Бичлэг</a>' : '') + (s ? '<a class="wp-a2" href="' + esc(s) + '" target="_blank" rel="noopener">Эх сурвалж</a>' : '');
     if (rate) h += '<input class="wp-why" placeholder="Шалтгаан (заавал биш)" maxlength="300"><input class="wp-pc" inputmode="numeric" placeholder="%" maxlength="3"><button data-save="' + n(c.id) + '">Хадгалах</button>';
+    else if (pk) h += '<span class="wp-sm">чи «Сонирхолтой» гэсэн' + (has(c.owner_why) ? ' · ' + esc(c.owner_why) : '') + '</span>';
     else h += '<span class="wp-sm">чиний үнэлгээ ' + n(c.owner_pct) + '%' + (has(c.owner_why) ? ' · ' + esc(c.owner_why) : '') + '</span>';
     return h + '</div><div class="wp-ot"></div></div>';
   };
@@ -184,6 +193,7 @@ function renderWp(DATA, QUERY) {
     + '<div class="k' + (has(d.mae) && n(d.mae) > 15 ? ' warn' : '') + '"><div class="kl">Карт ба чиний зөрүү</div><div class="kv">' + (has(d.mae) ? '±' + num(d.mae) : '—') + '</div><div class="ks">' + (calib.length ? calib.length + ' үнэлгээ · хуучин загвар ±18' : 'үнэлгээ хараахан алга · хуучин загвар ±18') + '</div></div>'
     + '<div class="k' + (runBad ? ' warn' : '') + '"><div class="kl">Сүүлийн ажиллагаа</div><div class="kv">' + (lastRun ? num(lastRun.min) + ' мин' : '—') + '</div><div class="ks">' + (lastRun ? num(lastRun.calls) + ' дуудлага · төсөв ' + num(lastRun.budget) + ' мин' : 'шинэ урсгал хараахан ажиллаагүй') + '</div></div></div>');
 
+  o('<div class="wp-cd" id="wp-peek" style="display:none"></div>');
   o('<div class="wp-g2"><div class="wp-col">');
   // ── чиний нүд
   o('<div class="wp-cd"><div class="wp-ch"><b>Чиний нүд хэрэгтэй</b><span>бичлэгийг үзээд хувиа өг · 70+ бол эцсийн шалгалт</span></div>');
@@ -256,6 +266,8 @@ function renderWp(DATA, QUERY) {
     + 'bt.disabled=true;var tx=bt.textContent;bt.textContent="…";'
     + 'window.ssRpc("wp_price_save",{id:bt.getAttribute("data-price"),sell_mnt:v}).then(function(j){if(!j||j.ok===false)throw new Error((j&&j.error)||"алдаа");bt.textContent="✓";say(out,j.msg||"Хадгаллаа");fresh()})'
     + '.catch(function(x){bt.disabled=false;bt.textContent=tx;say(out,x.message,true)})})});'
+    + 'if(window.wpPeekMount)window.wpPeekMount(root);'
+    + 'if(window.ssRpc)root.querySelectorAll("img[data-kimg]").forEach(function(im){window.ssRpc("wp_peek_img",{id:im.getAttribute("data-kimg")}).then(function(j){if(j&&typeof j.img==="string"&&j.img.indexOf("data:image/")===0)im.src=j.img;else im.style.display="none"}).catch(function(){im.style.display="none"})});'
     + 'if(window.ssRpc)root.querySelectorAll("img[data-pimg]").forEach(function(im){window.ssRpc("wp_proof_img",{id:im.getAttribute("data-pimg")}).then(function(j){'
     + 'if(j&&typeof j.img==="string"&&j.img.indexOf("data:image/")===0)im.src=j.img;else im.parentNode.textContent="зураг ачаалагдсангүй"}).catch(function(){im.parentNode.textContent="зураг ачаалагдсангүй"})});'
     + '})();</scr' + 'ipt>');
@@ -277,4 +289,61 @@ function ssPipe(P, themeQ) {
     + '.wp-st i{font-style:normal;display:block;font-size:10.5px;color:var(--ink2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
     + '@media(max-width:900px){.wp-pipe{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:520px){.wp-pipe{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>'
     + '<div class="wp-pipe">' + S.map(function (s) { return (s[4] ? '<a href="' + s[4] + '" ' : '<div ') + 'class="wp-st' + (s[3] ? ' on' : '') + '"><u>' + s[0] + '</u><b>' + s[1] + '</b><i>' + s[2] + '</i>' + (s[4] ? '</a>' : '</div>'); }).join('') + '</div>';
+}
+
+/* «Түргэн харц» (блок MG, 2026-11-30). Хайгч өргөн тороор авчирсан нэр дэвшигчийг эзэн зургаар нь 2 секундэд шийднэ.
+   Өгөгдөл: wp_peek_list (зурагтайгаа, хуудас ачаалсны дараа) · «Сонирхолтой / Үгүй» → wp_peek_save. «Сонирхолтой» = эцсийн шалгалтад (wp_card, lane peek). */
+function wpPeekMount(root) {
+  var box = root && root.querySelector('#wp-peek');
+  if (!box || !window.ssRpc) return;
+  var esc = function (s) { return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  var http = function (u) { return /^https?:\/\//i.test(String(u || '')) ? String(u) : ''; };
+  var has = function (v) { return v !== null && v !== undefined && v !== ''; };
+  var facts = function (f) {
+    f = f || {}; var a = [];
+    if (has(f.price_usd)) a.push('$' + esc(f.price_usd));
+    if (has(f.sold_7d)) a.push('7 хоногт ' + esc(f.sold_7d));
+    if (has(f.sold_total)) a.push('нийт ' + esc(f.sold_total));
+    if (has(f.listed_days)) a.push(esc(f.listed_days) + ' хоногийн');
+    return a.join(' · ');
+  };
+  var left = 0, yes = 0, no = 0;
+  var head = function () {
+    return '<div class="wp-ch"><b>Түргэн харц</b><span>зургийг хараад шийд · «Сонирхолтой» гэсэнд л 1688 ба Монголын шалгалт хийгдэнэ · хүлээж буй <b id="wp-kw">' + left + '</b> · 7 хоногт сонгосон ' + yes + ' / хассан ' + no + '</span></div>';
+  };
+  var draw = function (d) {
+    var it = Array.isArray(d.items) ? d.items : [], st = d.stats || {};
+    left = it.length; yes = Number(st.yes_7d) || 0; no = Number(st.no_7d) || 0;
+    if (!left && !yes && !no) { box.style.display = 'none'; return; }
+    var h = head();
+    if (!left) h += '<div class="wp-emp">Шинэ харц алга — дараагийн ажиллагаа (өдөр бүр 15:07) авчирна.</div>';
+    else {
+      h += '<div class="wp-k">';
+      it.forEach(function (p) {
+        var im = typeof p.img === 'string' && p.img.indexOf('data:image/') === 0 ? p.img : '', f = facts(p.facts), s = http(p.src), v = http(p.video);
+        h += '<div class="wp-kt" data-kid="' + (Number(p.id) || 0) + '"><div class="wp-ki">' + (im ? '<img alt="" src="' + esc(im) + '">' : 'зураггүй') + '</div><div class="wp-kb">'
+          + '<div class="wp-kn">' + esc(p.product) + '</div>' + (has(p.hook) ? '<div class="wp-kh">' + esc(p.hook) + '</div>' : '')
+          + '<div class="wp-kf">' + f + (f ? ' · ' : '') + esc(p.cat) + (v ? ' · <a href="' + esc(v) + '" target="_blank" rel="noopener">▶ бичлэг</a>' : '') + (s ? ' · <a href="' + esc(s) + '" target="_blank" rel="noopener">эх ↗</a>' : '') + '</div>'
+          + '<div class="wp-ka"><button class="wp-ky" data-kv="yes">Сонирхолтой</button><button data-kv="no">Үгүй</button></div><div class="wp-km"></div></div></div>';
+      });
+      h += '</div><div class="wp-sm">Эргэлзвэл «Үгүй». «Сонирхолтой» гэсэн бараа доорх «Эцсийн шалгалтад» жагсаалтад орж, дараагийн ажиллагаа өртөг ба Монголын зарагчдыг шалгана.</div>';
+    }
+    box.innerHTML = h; box.style.display = '';
+    box.querySelectorAll('button[data-kv]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var t = b.closest('.wp-kt'), bs = t.querySelectorAll('button'), msg = t.querySelector('.wp-km');
+        bs.forEach(function (x) { x.disabled = true; });
+        window.ssRpc('wp_peek_save', { id: t.getAttribute('data-kid'), v: b.getAttribute('data-kv') }).then(function (j) {
+          if (!j || j.ok === false) throw new Error((j && j.error) || 'алдаа');
+          t.classList.add('out'); left -= 1;
+          var w = box.querySelector('#wp-kw'); if (w) w.textContent = left;
+          setTimeout(function () {
+            t.remove();
+            if (left <= 0) { if (window.ssRefresh) window.ssRefresh(); else location.reload(); }
+          }, 350);
+        }).catch(function (x) { bs.forEach(function (y) { y.disabled = false; }); msg.textContent = '⚠️ ' + x.message; });
+      });
+    });
+  };
+  window.ssRpc('wp_peek_list', {}).then(function (j) { if (j && j.ok) draw(j); }).catch(function () {});
 }
