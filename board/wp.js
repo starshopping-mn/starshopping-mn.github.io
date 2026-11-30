@@ -101,6 +101,17 @@ function renderWp(DATA, QUERY) {
     return '<div class="wp-val">' + (has(v.sub) ? 'Монгол дахь орлуулагч: ' + esc(v.sub) + (has(v.sub_mnt) ? ' <b>~' + num(v.sub_mnt) + '₮</b>' : '') : '')
       + (has(v.our_mnt) ? ' → манай үнэ цэнэ <b>' + num(v.our_mnt) + '₮</b>' : '') + (has(v.note) ? ' · ' + esc(v.note) : '') + '</div>';
   };
+  const fin = (c) => {
+    const f = c.fin || {};
+    let h = '';
+    if (has(f.hold)) h += '<div class="wp-val">⏸ Хүлээлгэнд: ' + esc(f.hold) + '</div>';
+    if (has(f.profit_mnt)) h += '<div class="wp-val">1688: <b>¥' + num(f.cny) + '</b> · ' + num(f.weight_g) + ' г → буусан өртөг <b>' + num(f.landed_mnt) + '₮</b> · зарах үнэ <b>' + num(f.sell_mnt) + '₮</b> → ашиг <b style="color:var(--' + (f.profit_ok ? 'good' : 'crit') + ')">' + num(f.profit_mnt) + '₮</b> (шал 35,000₮)'
+      + (http(f.offer_url) ? ' · <a href="' + esc(http(f.offer_url)) + '" target="_blank" rel="noopener" style="color:var(--gold);font-weight:650">1688 ↗</a>' : '') + (has(f.cost_note) ? ' · ' + esc(f.cost_note) : '') + '</div>';
+    else if (c.status === 'owner_ok' && !has(f.hold)) h += '<div class="wp-val">1688-ийн өртөг: хараахан шалгаагүй (дараагийн ажиллагаанд).</div>';
+    if (f.mn && f.mn_checked) h += '<div class="wp-val">Монголын шалгалт: ' + A(f.mn.queries).length + ' хайлт хийсэн' + (f.ready ? ' · <b style="color:var(--good)">тестэд бэлэн</b>' : '') + '</div>';
+    else if (c.status === 'owner_ok' && !has(f.hold)) h += '<div class="wp-val">Монголын шалгалт: хараахан хийгээгүй (дараагийн ажиллагаанд).</div>';
+    return h;
+  };
   const proofs = (c) => {
     const ps = A(c.proofs);
     if (!ps.length) return '';
@@ -122,7 +133,7 @@ function renderWp(DATA, QUERY) {
     const im = http((c.val || {}).img);
     let h = '<div class="wp-it"><div class="wp-ih">' + (im ? '<img class="wp-th" alt="" referrerpolicy="no-referrer" loading="lazy" src="' + esc(im) + '">' : '') + '<div class="wp-in">' + esc(c.product) + '</div><div class="wp-is' + (c.line_ok ? ' hi' : '') + '">' + n(c.total) + '<small> / 80</small></div></div>';
     if (has(c.job)) h += '<div class="wp-job">' + esc(c.job) + '</div>';
-    h += tags(c) + bars(c) + val(c) + proofs(c);
+    h += tags(c) + bars(c) + val(c) + fin(c) + proofs(c);
     h += '<div class="wp-ac">' + (v ? '<a href="' + esc(v) + '" target="_blank" rel="noopener">▶ Бичлэг</a>' : '') + (s ? '<a class="wp-a2" href="' + esc(s) + '" target="_blank" rel="noopener">Эх сурвалж</a>' : '');
     if (rate) h += '<input class="wp-why" placeholder="Шалтгаан (заавал биш)" maxlength="300"><input class="wp-pc" inputmode="numeric" placeholder="%" maxlength="3"><button data-save="' + n(c.id) + '">Хадгалах</button>';
     else h += '<span class="wp-sm">чиний үнэлгээ ' + n(c.owner_pct) + '%' + (has(c.owner_why) ? ' · ' + esc(c.owner_why) : '') + '</span>';
