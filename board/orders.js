@@ -804,9 +804,10 @@ function ssStockUI(post, say, reload, e) {
         });
         f.classList.add('on');
         go.addEventListener('click', function () {
-          var k = K[Number(sel.value)]; if (!k || lab(k) === cur) return;
+          var k = K[Number(sel.value)]; if (!k) return;
+          if (lab(k) === cur && !confirm('«' + cur + '» хэвээр үлдээж, «чатад хэлсэн ≠ захиалга» сэрэмжлүүлгийг арилгаж баталгаажуулах уу?')) return;   // MJ
           post({ action: 'order', order_id: id, do: 'sku', color: k.color || '', size: k.size || '', by: 'самбар' }, go, 'out-o').then(function (j) {
-            say('out-o', 'Солигдлоо → ' + lab(k) + (j.allocated ? ' · бараа оноогдлоо ✓' : ' · энэ хувилбарт нөөц алга — хүлээлгэнд'));
+            say('out-o', (lab(k) === cur ? 'Баталгаажлаа → ' : 'Солигдлоо → ') + lab(k) + (j.allocated ? ' · бараа оноогдлоо ✓' : ' · энэ хувилбарт нөөц алга — хүлээлгэнд'));
             reload(900);
           }).catch(function () {});
         });
