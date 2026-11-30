@@ -22,7 +22,8 @@ function renderWp(DATA, QUERY) {
   const cards = A(d.cards), finals = A(d.finals), calib = A(d.calib), runs = A(d.runs), closed = A(d.closed);
   const lastRun = runs[0] || null;
 
-  const CSS = '.wp{display:flex;flex-direction:column;gap:14px}'
+  const CSS = '.nav{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.nav a{padding:7px 13px;border-radius:999px;border:1px solid var(--ln);background:var(--s1);color:var(--ink2);font-size:12.5px;font-weight:600}.nav a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}'
+    + '.wp{display:flex;flex-direction:column;gap:14px}'
     + '.wp-pipe{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}'
     + '.wp-st{background:var(--s1);border:1px solid var(--ln);border-radius:11px;padding:9px 10px 8px;min-width:0;opacity:.55;display:block}.wp-st.on{opacity:1;border-color:var(--gold-ln);background:var(--gold-a)}'
     + '.wp-st u{text-decoration:none;display:block;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
@@ -223,4 +224,20 @@ function renderWp(DATA, QUERY) {
     + '})();</scr' + 'ipt>');
   o('</div></body></html>');
   return out.join('');
+}
+
+/* 7 алхмын тууз — «Тест» хуудсанд (блок MA2, 2026-11-30). Өгөгдөл: tests view-ийн extra «wp» → wp_page().pipe. «Хайлт» хуудас өөрийн туузаа зурна (1–4 тод), энд 5–7 тод. */
+function ssPipe(P, themeQ) {
+  if (!P) return '';
+  var n = function (v) { return (v === null || v === undefined || v === '' || isNaN(Number(v)) ? 0 : Number(v)).toLocaleString('en-US'); };
+  var m = '/board/?view=mine' + (themeQ ? '&theme=' + themeQ : '');
+  var S = [['1 · Цөөрөм', n(P.backlog), 'шинэ, уншаагүй бараа', 0, m], ['2 · Шүүлтүүр', n(P.pond_left), 'гол цөөрөмд · 0 token', 0, m], ['3 · Карт', n(P.cards_7d), 'сүүлийн 7 хоногт', 0, m],
+    ['4 · Чиний нүд', n(P.owner_wait), 'хүлээж байна', 0, m], ['5 · Эцсийн шалгалт', n(P.final), '1688 өртөг · Монгол', 1, m], ['6 · Тест', n(P.testing), 'явж байгаа', 1, ''], ['7 · Дүн', n(P.won) + ' / ' + n(P.tested), 'ялсан / туршсан', 1, '']];
+  return '<style>.wp-pipe{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:0 0 14px}'
+    + '.wp-st{background:var(--s1);border:1px solid var(--ln);border-radius:11px;padding:9px 10px 8px;min-width:0;opacity:.55;display:block}.wp-st.on{opacity:1;border-color:var(--gold-ln);background:var(--gold-a)}'
+    + '.wp-st u{text-decoration:none;display:block;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+    + '.wp-st b{display:block;font-size:19px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums;line-height:1.1}'
+    + '.wp-st i{font-style:normal;display:block;font-size:10.5px;color:var(--ink2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+    + '@media(max-width:900px){.wp-pipe{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:520px){.wp-pipe{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>'
+    + '<div class="wp-pipe">' + S.map(function (s) { return (s[4] ? '<a href="' + s[4] + '" ' : '<div ') + 'class="wp-st' + (s[3] ? ' on' : '') + '"><u>' + s[0] + '</u><b>' + s[1] + '</b><i>' + s[2] + '</i>' + (s[4] ? '</a>' : '</div>'); }).join('') + '</div>';
 }
