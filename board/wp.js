@@ -1,7 +1,7 @@
 /* Самбар · БАРАА ХАЙЛТ v6 (блок MA, 2026-11-30 — эзэн загвар ба зургийг 13:34-д баталсан)
    Өгөгдөл: ?view=mine → board_read "wp" → wp_page() (карт, нотолгоо, юүлүүр, тохируулга, ажиллагаа).
    Бичих үйлдэл (шууд Supabase RPC, түлхүүрийг DB шалгана, n8n ажиллагаа зарцуулахгүй):
-     «Хадгалах» → wp_eye_save (70+ → эцсийн шалгалт) · «Мөн / Биш» → wp_proof_save · нотолгооны зураг → wp_proof_img (хойшлуулж ачаална).
+     «Хадгалах» → wp_eye_save (70+ → эцсийн шалгалт) · «Мөн / Биш» → wp_proof_save · зарах үнэ → wp_price_save (блок MF) · нотолгооны зураг → wp_proof_img (хойшлуулж ачаална).
    Бүтэц (самбарын стандарт): 7 алхмын тууз → 1 мөр дүгнэлт → 4 KPI → чиний нүд + Монголын нотолгоо | юүлүүр, тохируулга, ажиллагаа → дэлгэрэнгүй.
    Классууд бүгд wp- угтвартай (board.css-ийн нийтийн класстай мөргөлдөхгүй). Хуучин хуудас: ?view=mine_old. */
 function renderWp(DATA, QUERY) {
@@ -56,7 +56,14 @@ function renderWp(DATA, QUERY) {
     + '.wp-ac input{box-sizing:border-box;padding:7px 8px;border:1px solid var(--ln2);border-radius:9px;background:var(--s1);color:var(--ink);font:500 13px system-ui,sans-serif;min-width:0}'
     + '.wp-ac input.wp-why{flex:1 1 150px}.wp-ac input.wp-pc{width:62px;flex:none;text-align:right;font-weight:600}'
     + '.wp-ac button,.wp-pf button{padding:8px 13px;border-radius:9px;border:1px solid var(--ln2);background:var(--s1);color:var(--ink);font:650 12.5px system-ui,sans-serif;cursor:pointer;flex:none}'
-    + '.wp-ac button:disabled,.wp-pf button:disabled{opacity:.55;cursor:default}'
+    + '.wp-ac button:disabled,.wp-pf button:disabled,.wp-pq button:disabled{opacity:.55;cursor:default}'
+    + '.wp-pr{display:flex;flex-direction:column;gap:8px;padding:11px 12px;border:1px solid var(--ln2);border-left:3px solid var(--gold);border-radius:11px;background:var(--s2)}'
+    + '.wp-pl{font-size:12px;color:var(--ink2);line-height:1.5;overflow-wrap:anywhere}.wp-pl b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}.wp-pl a{color:var(--gold);font-weight:650;text-decoration:none}'
+    + '.wp-pq{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.wp-pq label{font-size:12.5px;font-weight:650}.wp-pq span{font-size:13px;color:var(--ink2)}'
+    + '.wp-pq input{box-sizing:border-box;width:118px;padding:8px 9px;border:1px solid var(--ln2);border-radius:9px;background:var(--s1);color:var(--ink);font:700 15px system-ui,sans-serif;text-align:right;font-variant-numeric:tabular-nums}'
+    + '.wp-pq button{padding:8px 13px;border-radius:9px;border:0;background:var(--ink);color:var(--bg);font:650 12.5px system-ui,sans-serif;cursor:pointer;flex:none}'
+    + '.wp-pq .wp-pp{font-size:13.5px;font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums;margin-left:auto}'
+    + '.wp-cn{font-size:11.5px;color:var(--ink2);line-height:1.5;overflow-wrap:anywhere}.wp-cn summary{cursor:pointer;font-weight:650;color:var(--ink2)}'
     + '.wp-ot{display:none;font-size:12px;line-height:1.45;padding:7px 10px;border-radius:9px;background:var(--good-a);color:var(--ink)}.wp-ot.on{display:block}.wp-ot.bad{background:var(--warn-a)}'
     + '.wp-pfs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}'
     + '.wp-pf{border:1px solid var(--ln);border-radius:11px;background:var(--s1);overflow:hidden;display:flex;flex-direction:column;min-width:0}'
@@ -105,10 +112,19 @@ function renderWp(DATA, QUERY) {
     const f = c.fin || {};
     let h = '';
     if (has(f.hold)) h += '<div class="wp-val">⏸ Хүлээлгэнд: ' + esc(f.hold) + '</div>';
-    if (has(f.profit_mnt)) h += '<div class="wp-val">1688: <b>¥' + num(f.cny) + '</b> · ' + num(f.weight_g) + ' г → буусан өртөг <b>' + num(f.landed_mnt) + '₮</b> · зарах үнэ <b>' + num(f.sell_mnt) + '₮</b> → ашиг <b style="color:var(--' + (f.profit_ok ? 'good' : 'crit') + ')">' + num(f.profit_mnt) + '₮</b> (шал 35,000₮)'
-      + (http(f.offer_url) ? ' · <a href="' + esc(http(f.offer_url)) + '" target="_blank" rel="noopener" style="color:var(--gold);font-weight:650">1688 ↗</a>' : '') + (has(f.cost_note) ? ' · ' + esc(f.cost_note) : '') + '</div>';
-    else if (c.status === 'owner_ok' && !has(f.hold)) h += '<div class="wp-val">1688-ийн өртөг: хараахан шалгаагүй (дараагийн ажиллагаанд).</div>';
-    if (f.mn && f.mn_checked) h += '<div class="wp-val">Монголын шалгалт: ' + A(f.mn.queries).length + ' хайлт хийсэн' + (f.ready ? ' · <b style="color:var(--good)">тестэд бэлэн</b>' : '') + '</div>';
+    if (has(f.landed_mnt)) {
+      const land = n(f.landed_mnt), min = has(f.min_sell_mnt) ? n(f.min_sell_mnt) : land + 42000;
+      h += '<div class="wp-pr" data-land="' + land + '"><div class="wp-pl">1688: <b>¥' + num(f.cny) + '</b>' + (n(f.ship_cny) ? ' + хүргэлт ¥' + num(f.ship_cny) : '') + ' · ' + num(f.weight_g) + ' г → буусан өртөг <b>' + num(land) + '₮</b> + хүргэлт 7,000₮'
+        + (http(f.offer_url) ? ' · <a href="' + esc(http(f.offer_url)) + '" target="_blank" rel="noopener">1688 ↗</a>' : '') + '</div>'
+        + '<div class="wp-pq"><label>Зарах үнэ</label><input class="wp-sell" inputmode="numeric" maxlength="9" placeholder="' + num(min) + '" value="' + (has(f.sell_mnt) ? num(f.sell_mnt) : '') + '"><span>₮</span>'
+        + '<button data-price="' + n(c.id) + '">' + (has(f.sell_mnt) ? 'Өөрчлөх' : 'Хадгалах') + '</button>'
+        + '<span class="wp-pp"' + (has(f.profit_mnt) ? ' style="color:var(--' + (f.profit_ok ? 'good' : 'crit') + ')">ашиг ' + num(f.profit_mnt) + '₮' + (f.profit_ok ? ' ✓' : ' — шалнаас доош') : '>ашиг —') + '</span></div>'
+        + '<div class="wp-sm">35,000₮ ашиг гарах доод үнэ <b>' + num(min) + '₮</b> · үнээ бичихэд ашиг шууд бодогдоно</div>'
+        + (has(f.cost_note) ? '<details class="wp-cn"><summary>1688-ийн тэмдэглэл</summary>' + esc(f.cost_note) + '</details>' : '')
+        + '<div class="wp-ot"></div></div>';
+    } else if (c.status === 'owner_ok' && !has(f.hold)) h += '<div class="wp-val">1688-ийн өртөг: хараахан шалгаагүй (дараагийн ажиллагаанд).</div>';
+    if (has(f.mn_redo)) h += '<div class="wp-val">Монголын шалгалт: дахин хийгдэнэ — ' + esc(f.mn_redo) + '</div>';
+    else if (f.mn && f.mn_checked) h += '<div class="wp-val">Монголын шалгалт: ' + A(f.mn.queries).length + ' хайлт хийсэн' + (f.ready ? ' · <b style="color:var(--good)">тестэд бэлэн</b>' : '') + '</div>';
     else if (c.status === 'owner_ok' && !has(f.hold)) h += '<div class="wp-val">Монголын шалгалт: хараахан хийгээгүй (дараагийн ажиллагаанд).</div>';
     return h;
   };
@@ -176,7 +192,7 @@ function renderWp(DATA, QUERY) {
   o('<div class="wp-sm">○ = нотолгооны холбоосгүй шалгуур, 5-аас дээш оноо авч чадахгүй. Улаан зураас = 6-аас доош. Түр шугам (сэдэл ≥ 8 · хэрэглээ ≥ 6 · онцгой ≥ 6 · үнэ цэнэ ≥ 7) одоохондоо зөвхөн тэмдэг — бараа хаахгүй.</div></div>');
   // ── эцсийн шалгалт + Монголын нотолгоо
   if (finals.length) {
-    o('<div class="wp-cd"><div class="wp-ch"><b>Эцсийн шалгалтад</b><span>чиний 70+ · Монголд зарж буй гэх пост бүрийг «Мөн / Биш» гэж батал</span></div>');
+    o('<div class="wp-cd"><div class="wp-ch"><b>Эцсийн шалгалтад</b><span>чиний 70+ · зарах үнээ тогтоо · Монголд зарж буй пост бүрийг «Мөн / Биш» гэж батал</span></div>');
     finals.forEach((c) => o(card(c, false)));
     o('<div class="wp-sm">Зөвхөн чиний «Мөн» гэсэн пост зарагчийн тоонд орно. 5-аас олон «Мөн» бол бараа ханасанд тооцогдоно.</div></div>');
   }
@@ -230,6 +246,16 @@ function renderWp(DATA, QUERY) {
     + 'bs.forEach(function(x){x.disabled=true});'
     + 'window.ssRpc("wp_proof_save",{id:b.getAttribute("data-pid"),v:b.getAttribute("data-pv")}).then(function(j){if(!j||j.ok===false)throw new Error((j&&j.error)||"алдаа");say(out,j.msg||"Хадгаллаа");fresh()})'
     + '.catch(function(x){bs.forEach(function(y){y.disabled=false});say(out,x.message,true)})})});'
+    + 'function fmt(x){return String(Math.round(x)).replace(/\\B(?=(\\d{3})+(?!\\d))/g,",")}'
+    + 'root.querySelectorAll(".wp-pr").forEach(function(box){var inp=box.querySelector("input.wp-sell"),pp=box.querySelector(".wp-pp"),bt=box.querySelector("button[data-price]"),out=box.querySelector(".wp-ot"),land=+box.getAttribute("data-land");'
+    + 'if(!inp||!bt)return;function raw(){return(inp.value||"").replace(/[^0-9]/g,"")}'
+    + 'inp.addEventListener("input",function(){var v=raw();inp.value=v?fmt(+v):"";if(v.length<4){pp.textContent="ашиг —";pp.style.color="";return}'
+    + 'var p=+v-land-7000;pp.textContent="ашиг "+fmt(p)+"₮"+(p>=35000?" ✓":" — шалнаас доош");pp.style.color=p>=35000?"var(--good)":"var(--crit)"});'
+    + 'bt.addEventListener("click",function(){var v=raw();if(!/^[0-9]{4,7}$/.test(v)){say(out,"Үнээ бүхэл тоогоор оруул (жишээ 89,000)",true);inp.focus();return}'
+    + 'if(!window.ssRpc){say(out,"Хуудсаа дахин ачаална уу",true);return}'
+    + 'bt.disabled=true;var tx=bt.textContent;bt.textContent="…";'
+    + 'window.ssRpc("wp_price_save",{id:bt.getAttribute("data-price"),sell_mnt:v}).then(function(j){if(!j||j.ok===false)throw new Error((j&&j.error)||"алдаа");bt.textContent="✓";say(out,j.msg||"Хадгаллаа");fresh()})'
+    + '.catch(function(x){bt.disabled=false;bt.textContent=tx;say(out,x.message,true)})})});'
     + 'if(window.ssRpc)root.querySelectorAll("img[data-pimg]").forEach(function(im){window.ssRpc("wp_proof_img",{id:im.getAttribute("data-pimg")}).then(function(j){'
     + 'if(j&&typeof j.img==="string"&&j.img.indexOf("data:image/")===0)im.src=j.img;else im.parentNode.textContent="зураг ачаалагдсангүй"}).catch(function(){im.parentNode.textContent="зураг ачаалагдсангүй"})});'
     + '})();</scr' + 'ipt>');
