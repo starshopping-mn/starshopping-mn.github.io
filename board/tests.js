@@ -252,6 +252,7 @@ function renderTests(DATA, QUERY) {
   o('<div class="bs">тест · бараа сонголт · ' + esc(String(d.generated_at || '').replace('T', ' ').slice(0, 16)) + ' UTC</div></div>');
   o('<div class="sp"></div><a class="rf" href="">Шинэчлэх</a></div></header>');
   o(ssNav('tests', themeQ));
+  o(typeof ssPipe === 'function' && d.wp && d.wp.pipe ? ssPipe(d.wp.pipe, themeQ) : '');   // блок MA2 (11-30): «Хайлт» хуудастай нэг шугам — 7 алхмын тууз
   // ── v4 (блок JL, 11-16): 4 хаалга + нотолгооны карт дээр нь (tests_v4.js); хуучин эрэмбэ (0–2 хэсэг) лавлах болж хаагдана.
   //    d.v4 ирээгүй бол (view унасан) хуудас хуучнаараа зурагдана.
   const V4 = typeof testsV4Block === 'function' && d.v4 && d.v4.ok ? d.v4 : null;
