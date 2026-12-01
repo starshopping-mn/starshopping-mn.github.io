@@ -132,7 +132,7 @@ function renderOrders(DATA, QUERY) {
       + '</span><a href="/board/?view=chat' + cq + '" style="flex:none;font-weight:700">Чат хуудас →</a></div>');
   })();
 
-  // ── NE (12/01): «Үнэ дурдсан сэтгэгдэл» — comment-guard (Edge) үнэ/хямд эх сурвалж дурдсан сэтгэгдлийг автоматаар НУУСАН. Өгөгдөл: d.cguard = cg_board (app.js extra).
+  // ── NE (12/01): «Үнэ дурдсан сэтгэгдэл» (FB + IG) — comment-guard (Edge) үнэ/хямд эх сурвалж дурдсан сэтгэгдлийг автоматаар НУУСАН. Өгөгдөл: d.cguard = cg_board (app.js extra).
   //   Товч: «Facebook-т нээх» (эзэн устгана) · «Устгасан ✓» → cg_act done · «Буруу таньсан» → cg_act fp (Edge буцааж гаргана). Facebook-оос устгавал систем өөрөө хасна.
   (() => {
     const CG = d.cguard && typeof d.cguard === 'object' && d.cguard.ok ? d.cguard : null;
@@ -153,13 +153,13 @@ function renderOrders(DATA, QUERY) {
     const row = (x) => {
       const lnk = http(x.permalink);
       const src = (x.post_title ? '«' + esc(x.post_title) + '»' : 'Пост') + (x.ad_code ? ' · зар ' + esc(x.ad_code) : ' · органик');
-      return '<div class="cgr"><div class="cgw"><b>' + esc(x.author || 'нэр мэдэгдэхгүй') + '</b><span>' + dt2(x.at) + ' · Facebook</span></div>'
+      return '<div class="cgr"><div class="cgw"><b>' + esc(x.author || 'нэр мэдэгдэхгүй') + '</b><span>' + dt2(x.at) + ' · ' + (x.channel === 'ig' ? 'Instagram' : 'Facebook') + '</span></div>'
         + '<div class="cgt"><q>' + esc(x.message || '') + '</q><small>' + (x.hidden ? '<span class="cgs">нуусан</span>' : '<span class="cgs" style="color:var(--crit);border-color:var(--crit)">нууж чадсангүй</span>') + src + (x.why ? ' · ' + esc(x.why) : '') + '</small></div>'
-        + '<div class="cga">' + (lnk ? '<a class="cgb p" href="' + esc(lnk) + '" target="_blank" rel="noopener">Facebook-т нээх ↗</a>' : '')
+        + '<div class="cga">' + (lnk ? '<a class="cgb p" href="' + esc(lnk) + '" target="_blank" rel="noopener">' + (x.channel === 'ig' ? 'Instagram' : 'Facebook') + '-т нээх ↗</a>' : '')
         + '<button class="cgb cg-x" data-id="' + esc(String(x.id)) + '" data-do="done">Устгасан ✓</button>'
         + '<button class="cgb cg-x" data-id="' + esc(String(x.id)) + '" data-do="fp">Буруу таньсан</button></div></div>';
     };
-    o('<div class="cgx"><div class="cgh"><b>💬 Үнэ дурдсан сэтгэгдэл — ' + CG.open.length + '</b><span>автоматаар НУУСАН (бусад хүн харахгүй) · Facebook-т ороод устгана уу</span></div>'
+    o('<div class="cgx"><div class="cgh"><b>💬 Үнэ дурдсан сэтгэгдэл — ' + CG.open.length + '</b><span>автоматаар НУУСАН (бусад хүн харахгүй) · Facebook / Instagram-д ороод устгана уу</span></div>'
       + CG.open.slice(0, 30).map(row).join('') + '</div>');
     o('<script>(function(){document.querySelectorAll(".cg-x").forEach(function(b){b.addEventListener("click",function(){if(!window.ssRpc){b.textContent="хуудсаа дахин ачаал";return}var r=b.closest(".cgr");b.disabled=true;'
       + 'window.ssRpc("cg_act",{id:b.dataset.id,do:b.dataset.do}).then(function(j){if(!j||j.ok===false)throw new Error("x");r.style.opacity=".4";r.querySelector(".cga").innerHTML="<span style=\\"font-size:12px\\">"+(b.dataset.do==="fp"?"буцааж гаргаж байна ✓":"тэмдэглэв ✓")+"</span>"})'
