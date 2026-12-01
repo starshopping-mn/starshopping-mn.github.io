@@ -132,6 +132,40 @@ function renderOrders(DATA, QUERY) {
       + '</span><a href="/board/?view=chat' + cq + '" style="flex:none;font-weight:700">Чат хуудас →</a></div>');
   })();
 
+  // ── NE (12/01): «Үнэ дурдсан сэтгэгдэл» — comment-guard (Edge) үнэ/хямд эх сурвалж дурдсан сэтгэгдлийг автоматаар НУУСАН. Өгөгдөл: d.cguard = cg_board (app.js extra).
+  //   Товч: «Facebook-т нээх» (эзэн устгана) · «Устгасан ✓» → cg_act done · «Буруу таньсан» → cg_act fp (Edge буцааж гаргана). Facebook-оос устгавал систем өөрөө хасна.
+  (() => {
+    const CG = d.cguard && typeof d.cguard === 'object' && d.cguard.ok ? d.cguard : null;
+    if (!CG || !Array.isArray(CG.open) || !CG.open.length) return;
+    o('<style>.cgx{border:1px solid var(--ln2);border-left:4px solid var(--crit);border-radius:12px;background:var(--s1);padding:12px 14px;margin:10px 0 4px}'
+      + '.cgx .cgh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}.cgx .cgh b{font-size:15px}.cgx .cgh span{font-size:12px;color:var(--mut)}'
+      + '.cgx .cgr{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--ln3)}'
+      + '.cgx .cgw b{display:block;font-size:13px;overflow-wrap:anywhere}.cgx .cgw span{font-size:11.5px;color:var(--mut)}'
+      + '.cgx .cgt{font-size:13px;min-width:0}.cgx .cgt q{display:block;background:var(--s2);border-radius:8px;padding:6px 9px;quotes:none;overflow-wrap:anywhere}'
+      + '.cgx .cgt small{display:block;color:var(--mut);font-size:11.5px;margin-top:4px}'
+      + '.cgx .cgs{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--warn);color:var(--warn);margin-right:6px}'
+      + '.cgx .cga{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}'
+      + '.cgx .cgb{font:inherit;font-size:12.5px;font-weight:600;padding:7px 11px;border-radius:9px;border:1px solid var(--ln2);background:var(--bg);color:var(--ink);text-decoration:none;white-space:nowrap;cursor:pointer}'
+      + '.cgx .cgb.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}'
+      + '@media(max-width:700px){.cgx .cgr{grid-template-columns:minmax(0,1fr)}.cgx .cga{justify-content:flex-start}}</style>');
+    const dt2 = (s) => { const t = new Date(s); return isNaN(t) ? '' : String(t.getMonth() + 1).padStart(2, '0') + '/' + String(t.getDate()).padStart(2, '0') + ' ' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0'); };
+    const http = (u) => (typeof u === 'string' && /^https:\/\//.test(u) ? u : '');
+    const row = (x) => {
+      const lnk = http(x.permalink);
+      const src = (x.post_title ? '«' + esc(x.post_title) + '»' : 'Пост') + (x.ad_code ? ' · зар ' + esc(x.ad_code) : ' · органик');
+      return '<div class="cgr"><div class="cgw"><b>' + esc(x.author || 'нэр мэдэгдэхгүй') + '</b><span>' + dt2(x.at) + ' · Facebook</span></div>'
+        + '<div class="cgt"><q>' + esc(x.message || '') + '</q><small>' + (x.hidden ? '<span class="cgs">нуусан</span>' : '<span class="cgs" style="color:var(--crit);border-color:var(--crit)">нууж чадсангүй</span>') + src + (x.why ? ' · ' + esc(x.why) : '') + '</small></div>'
+        + '<div class="cga">' + (lnk ? '<a class="cgb p" href="' + esc(lnk) + '" target="_blank" rel="noopener">Facebook-т нээх ↗</a>' : '')
+        + '<button class="cgb cg-x" data-id="' + esc(String(x.id)) + '" data-do="done">Устгасан ✓</button>'
+        + '<button class="cgb cg-x" data-id="' + esc(String(x.id)) + '" data-do="fp">Буруу таньсан</button></div></div>';
+    };
+    o('<div class="cgx"><div class="cgh"><b>💬 Үнэ дурдсан сэтгэгдэл — ' + CG.open.length + '</b><span>автоматаар НУУСАН (бусад хүн харахгүй) · Facebook-т ороод устгана уу</span></div>'
+      + CG.open.slice(0, 30).map(row).join('') + '</div>');
+    o('<script>(function(){document.querySelectorAll(".cg-x").forEach(function(b){b.addEventListener("click",function(){if(!window.ssRpc){b.textContent="хуудсаа дахин ачаал";return}var r=b.closest(".cgr");b.disabled=true;'
+      + 'window.ssRpc("cg_act",{id:b.dataset.id,do:b.dataset.do}).then(function(j){if(!j||j.ok===false)throw new Error("x");r.style.opacity=".4";r.querySelector(".cga").innerHTML="<span style=\\"font-size:12px\\">"+(b.dataset.do==="fp"?"буцааж гаргаж байна ✓":"тэмдэглэв ✓")+"</span>"})'
+      + '.catch(function(){b.disabled=false;b.textContent="алдаа — дахин дар"})})})})();</script>');
+  })();
+
   // ── тоонууд (шүүсэн олонлог)
   // v3: тоо бүр шүүлтүүр — дарвал тэр захиалгууд (URL дээр үлдэнэ). Идэвхтэй нь тодорно.
   const kpLink = (stage, tab) => { const ps = new URLSearchParams(); Object.keys(Q).forEach((k) => { if (k !== 'stage' && k !== 'tab' && k !== 'view' && Q[k] !== '') ps.set(k, Q[k]); }); ps.set('view', 'orders'); if (stage) ps.set('stage', stage); if (tab) ps.set('tab', tab); return '/board/?' + ps.toString().replace(/&/g, '&amp;'); };
