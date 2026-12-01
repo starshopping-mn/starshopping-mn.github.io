@@ -71,6 +71,7 @@ function renderWp(DATA, QUERY) {
     + '.wp-pq button{padding:8px 13px;border-radius:9px;border:0;background:var(--ink);color:var(--bg);font:650 12.5px system-ui,sans-serif;cursor:pointer;flex:none}'
     + '.wp-pq .wp-pp{font-size:13.5px;font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums;margin-left:auto}'
     + '.wp-cn{font-size:11.5px;color:var(--ink2);line-height:1.5;overflow-wrap:anywhere}.wp-cn summary{cursor:pointer;font-weight:650;color:var(--ink2)}'
+    + '.wp-of{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.3fr) auto;gap:8px;margin:4px 0 8px}.wp-of input{font:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--ln2);border-radius:9px;background:var(--bg);color:var(--ink);min-width:0}.wp-of button{font:inherit;font-size:13px;font-weight:600;padding:8px 16px;border-radius:9px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}@media(max-width:760px){.wp-of{grid-template-columns:minmax(0,1fr)}}'   /* MV */
     + '.wp-ot{display:none;font-size:12px;line-height:1.45;padding:7px 10px;border-radius:9px;background:var(--good-a);color:var(--ink)}.wp-ot.on{display:block}.wp-ot.bad{background:var(--warn-a)}'
     + '.wp-pfs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}'
     + '.wp-pf{border:1px solid var(--ln);border-radius:11px;background:var(--s1);overflow:hidden;display:flex;flex-direction:column;min-width:0}'
@@ -155,13 +156,14 @@ function renderWp(DATA, QUERY) {
   };
   const card = (c, rate) => {
     const v = http(c.video), s = http(c.src);
-    const im = http((c.val || {}).img), pk = c.lane === 'peek', kid = n((c.val || {}).peek_id);
+    const im = http((c.val || {}).img), pk = c.lane === 'peek' || c.lane === 'owner' /* MV */, own = c.lane === 'owner', kid = n((c.val || {}).peek_id);
     const kf = (f) => { f = f || {}; const a = []; if (has(f.price_usd)) a.push('АНУ-д $' + esc(f.price_usd)); if (has(f.sold_7d)) a.push('7 хоногт ' + esc(f.sold_7d) + ' ш'); if (has(f.sold_total)) a.push('нийт ' + esc(f.sold_total) + ' ш'); if (has(f.listed_days)) a.push(esc(f.listed_days) + ' хоногийн өмнө гарсан'); return a.join(' · '); };
-    let h = '<div class="wp-it"><div class="wp-ih">' + (im ? '<img class="wp-th" alt="" referrerpolicy="no-referrer" loading="lazy" src="' + esc(im) + '">' : pk && kid ? '<img class="wp-th" alt="" data-kimg="' + kid + '">' : '') + '<div class="wp-in">' + esc(c.product) + '</div>' + (pk ? '<div class="wp-is"><small>түргэн харц</small></div>' : '<div class="wp-is' + (c.line_ok ? ' hi' : '') + '">' + n(c.total) + '<small> / 80</small></div>') + '</div>';
+    let h = '<div class="wp-it"><div class="wp-ih">' + (im ? '<img class="wp-th" alt="" referrerpolicy="no-referrer" loading="lazy" src="' + esc(im) + '">' : pk && kid ? '<img class="wp-th" alt="" data-kimg="' + kid + '">' : '') + '<div class="wp-in">' + esc(c.product) + '</div>' + (pk ? '<div class="wp-is"><small>' + (own ? 'чиний олсон' : 'түргэн харц') + '</small></div>' : '<div class="wp-is' + (c.line_ok ? ' hi' : '') + '">' + n(c.total) + '<small> / 80</small></div>') + '</div>';
     if (has(c.job)) h += '<div class="wp-job">' + esc(c.job) + '</div>';
     h += (pk ? (kf((c.val || {}).facts) ? '<div class="wp-val">' + kf((c.val || {}).facts) + '</div>' : '') : tags(c) + bars(c) + val(c)) + fin(c) + proofs(c);
     h += '<div class="wp-ac">' + (v ? '<a href="' + esc(v) + '" target="_blank" rel="noopener">▶ Бичлэг</a>' : '') + (s ? '<a class="wp-a2" href="' + esc(s) + '" target="_blank" rel="noopener">Эх сурвалж</a>' : '');
     if (rate) h += '<input class="wp-why" placeholder="Шалтгаан (заавал биш)" maxlength="300"><input class="wp-pc" inputmode="numeric" placeholder="%" maxlength="3"><button data-save="' + n(c.id) + '">Хадгалах</button>';
+    else if (own) h += '<span class="wp-sm">чиний оруулсан бараа</span>';
     else if (pk) h += '<span class="wp-sm">чи «Сонирхолтой» гэсэн' + (has(c.owner_why) ? ' · ' + esc(c.owner_why) : '') + '</span>';
     else h += '<span class="wp-sm">чиний үнэлгээ ' + n(c.owner_pct) + '%' + (has(c.owner_why) ? ' · ' + esc(c.owner_why) : '') + '</span>';
     return h + '</div><div class="wp-ot"></div></div>';
@@ -173,16 +175,14 @@ function renderWp(DATA, QUERY) {
 
   // ── 7 алхмын тууз (хоёр хуудсанд ижил; энд 1–4 тодорно)
   const tq = themeQ ? '&theme=' + themeQ : '';
-  const steps = [['1 · Цөөрөм', num(P.backlog), 'шинэ, уншаагүй бараа', 1, ''], ['2 · Шүүлтүүр', num(P.pond_left), 'гол цөөрөмд · 0 token', 1, ''], ['3 · Карт', num(P.cards_7d), 'сүүлийн 7 хоногт', 1, ''],
-    ['4 · Чиний нүд', num(P.owner_wait), 'хүлээж байна', 1, ''], ['5 · Эцсийн шалгалт', num(P.final), '1688 өртөг · Монгол', 0, ''], ['6 · Тест', num(P.testing), 'явж байгаа', 0, '/board/?view=tests' + tq], ['7 · Дүн', num(P.won) + ' / ' + num(P.tested), 'ялсан / туршсан', 0, '/board/?view=tests' + tq]];
-  o('<div class="wp-pipe">' + steps.map((s) => (s[4] ? '<a href="' + s[4] + '" ' : '<div ') + 'class="wp-st' + (s[3] ? ' on' : '') + '"><u>' + s[0] + '</u><b>' + s[1] + '</b><i>' + s[2] + '</i>' + (s[4] ? '</a>' : '</div>')).join('') + '</div>');
+  o(typeof ssFlow === 'function' ? ssFlow(P, finals, 'mine', themeQ) : '');   /* MV: Хайлт ↔ Тест нэг 7 алхмын тууз (eval.js) */
 
   // ── дүгнэлт
   const runBad = lastRun && lastRun.ok === false;
   let t1, t2, hc = 'var(--good)';
   if (n(P.owner_wait) > 0) { t1 = num(P.owner_wait) + ' бараа чиний нүдийг хүлээж байна'; t2 = 'Бичлэгийг үзээд «би худалдагч биш байсан бол авах байсан уу» гэдэг хувиа өг. 70+ бол эцсийн шалгалт руу орно.'; }
   else if (n(P.proofs_wait) > 0) { t1 = num(P.proofs_wait) + ' нотолгоо «Мөн / Биш» хүлээж байна'; t2 = 'Монголд зарагдаж буй гэх пост бүрийн зургийг манай бараатай харьцуулаад нэг товч дар.'; }
-  else if (A(finals).some((c) => (c.fin || {}).ready && !(c.fin || {}).test_id)) { const rd = A(finals).filter((c) => (c.fin || {}).ready && !(c.fin || {}).test_id);  /* MU */ t1 = rd.length + ' бараа тестэд бэлэн: ' + rd.map((c) => esc(c.product)).join(', '); t2 = 'Ашиг ба Монголын шалгалт давсан. Тест эхлүүлэх эсэхийг чи шийднэ — «тест эхлүүл» гэж Claude-д хэлэхэд бэлтгэл эхэлж «Тест» хуудсанд орно.'; }  /* MS */
+  else if (A(finals).some((c) => (c.fin || {}).ready && !(c.fin || {}).test_id)) { const rd = A(finals).filter((c) => (c.fin || {}).ready && !(c.fin || {}).test_id);  /* MU */ t1 = rd.length + ' бараа тестэд бэлэн: ' + rd.map((c) => esc(c.product)).join(', '); t2 = 'Ашиг ба Монголын шалгалт давсан. Ялах магадлал ба 3 мэргэжилтний дүгнэлттэйгээ «Тест» хуудсанд шийдвэр хүлээж байна.'; }  /* MS */
   else if (n(P.final) > 0) { t1 = num(P.final) + ' бараа эцсийн шалгалтад байна'; t2 = '1688-ийн өртөг ба Монголын шалгалт хийгдэж байна. Бэлэн болмогц Telegram-аар мэдэгдэж, энд «тестэд бэлэн» гэж гарна — тест эхлүүлэх эсэхийг чи шийднэ, тэгээд «Тест» хуудсанд орно.'; hc = 'var(--f3)'; }
   else { t1 = 'Одоогоор чамаас хүлээж буй зүйл алга'; t2 = 'Гол цөөрөмд ' + num(P.pond_left) + ' бараа карт хийлгэхээр хүлээж байна. Дараагийн ажиллагааны дараа энд гарна.'; hc = 'var(--ln2)'; }
   if (runBad) hc = 'var(--warn)';
@@ -197,6 +197,10 @@ function renderWp(DATA, QUERY) {
     + '<div class="k' + (runBad ? ' warn' : '') + '"><div class="kl">Сүүлийн ажиллагаа</div><div class="kv">' + (lastRun ? num(lastRun.min) + ' мин' : '—') + '</div><div class="ks">' + (lastRun ? num(lastRun.calls) + ' дуудлага · төсөв ' + num(lastRun.budget) + ' мин' : 'шинэ урсгал хараахан ажиллаагүй') + '</div></div></div>');
 
   o('<div class="wp-cd" id="wp-peek" style="display:none"></div>');
+  /* MV: эзний өөрөө олсон бараа → шууд эцсийн шалгалт (1688 · Монгол) → үнэлгээ → «Тест» хуудас */
+  o('<div class="wp-cd wp-own"><div class="wp-ch"><b>➕ Өөрийн олсон бараа</b><span>FB, IG, TikTok-оос олсон барааны холбоосыг оруул — систем 1688, Монголын шалгалт, ялах магадлалыг гаргана</span></div>'
+    + '<div class="wp-of"><input class="wp-on" maxlength="120" placeholder="Барааны нэр (жишээ: USB халаадаг нөмрөг)"><input class="wp-ou" maxlength="400" placeholder="Холбоос — https://…"><input class="wp-onote" maxlength="300" placeholder="Яагаад сонирхсон бэ (заавал биш)"><button data-oadd="1">Нэмэх</button></div>'
+    + '<div class="wp-ot"></div></div>');
   o('<div class="wp-g2"><div class="wp-col">');
   // ── чиний нүд
   o('<div class="wp-cd"><div class="wp-ch"><b>Чиний нүд хэрэгтэй</b><span>бичлэгийг үзээд хувиа өг · 70+ бол эцсийн шалгалт</span></div>');
@@ -206,7 +210,12 @@ function renderWp(DATA, QUERY) {
   // ── эцсийн шалгалт + Монголын нотолгоо
   if (finals.length) {
     o('<div class="wp-cd"><div class="wp-ch"><b>Эцсийн шалгалтад</b><span>чиний 70+ · зарах үнээ тогтоо · Монголын постын зураг гарвал «Мөн / Биш» дар</span></div>');
-    finals.forEach((c) => o(card(c, false)));
+    const STG = (c) => (typeof ssStage === 'function' ? ssStage(c) : 'check');   /* MV */
+    finals.filter((c) => STG(c) === 'check').forEach((c) => o(card(c, false)));
+    const moved = finals.filter((c) => STG(c) !== 'check');
+    if (moved.length) o('<div class="wp-sm" style="margin-top:10px"><b>«Тест» хуудас руу шилжсэн</b></div>' + moved.map((c) => { const e = c.eval || {}, st = STG(c);
+      return '<a class="wp-lr" style="color:inherit;text-decoration:none" href="/board/?view=tests' + tq + '"><span>' + esc(c.product) + '</span><b>'
+        + (st === 'test' ? 'тестэд орсон' : st === 'evalwait' ? 'үнэлгээ хийгдэж байна' : has(e.p) ? 'ялах магадлал ' + n(e.p) + '% · шийдвэр хүлээж байна' : esc(e.gate || 'шийдвэр')) + ' →</b></a>'; }).join(''));
     o('<div class="wp-sm">Зөвхөн чиний «Мөн» гэсэн пост зарагчийн тоонд орно. 5-аас олон «Мөн» бол бараа ханасанд тооцогдоно.</div></div>');
   }
   o('</div><div class="wp-col">');
@@ -269,6 +278,7 @@ function renderWp(DATA, QUERY) {
     + 'bt.disabled=true;var tx=bt.textContent;bt.textContent="…";'
     + 'window.ssRpc("wp_price_save",{id:bt.getAttribute("data-price"),sell_mnt:v}).then(function(j){if(!j||j.ok===false)throw new Error((j&&j.error)||"алдаа");bt.textContent="✓";say(out,j.msg||"Хадгаллаа");fresh()})'
     + '.catch(function(x){bt.disabled=false;bt.textContent=tx;say(out,x.message,true)})})});'
+    + 'root.querySelectorAll("button[data-oadd]").forEach(function(b){b.addEventListener("click",function(){var c=b.closest(".wp-own"),ot=c.querySelector(".wp-ot"),nm=c.querySelector(".wp-on").value.trim(),u=c.querySelector(".wp-ou").value.trim(),nt=c.querySelector(".wp-onote").value.trim();if(!nm&&!u){say(ot,"Нэр эсвэл холбоос оруул",true);return}if(u&&!/^https?:\\/\\//i.test(u)){say(ot,"Холбоос https://-ээр эхлэх ёстой",true);return}b.disabled=true;window.ssRpc("wp_owner_add",{product:nm,url:u,note:nt}).then(function(j){if(!j||j.ok===false)throw new Error((j&&j.error)||"алдаа");say(ot,"Нэмэгдлээ — дараагийн ажиллагаа (өдөр бүр 15:07) эсвэл Claude шалгана, Telegram мэдэгдэл ирнэ");fresh()}).catch(function(x){b.disabled=false;say(ot,String(x.message||x),true)})})});'
     + 'if(window.wpPeekMount)window.wpPeekMount(root);'
     + 'if(window.ssRpc)root.querySelectorAll("img[data-kimg]").forEach(function(im){window.ssRpc("wp_peek_img",{id:im.getAttribute("data-kimg")}).then(function(j){if(j&&typeof j.img==="string"&&j.img.indexOf("data:image/")===0)im.src=j.img;else im.style.display="none"}).catch(function(){im.style.display="none"})});'
     + 'if(window.ssRpc)root.querySelectorAll("img[data-pimg]").forEach(function(im){window.ssRpc("wp_proof_img",{id:im.getAttribute("data-pimg")}).then(function(j){'
