@@ -276,11 +276,12 @@ function renderOrders(DATA, QUERY) {
     return h + '</td></tr>';
   };
   // M4 (2026-10-19): «Нөөц» багана — тухайн хувилбарын сул үлдэгдэл + өөр сонголт (stock_public-аас хуудсан дээр бөглөнө)
+  /* MT 12/01 (эзэн: «бараа сонгох товч алга»): хувилбаргүй захиалгад товч «➕ Бараа сонгох» гэж улаанаар гарна */
   const canSwap = (r) => has(r.slug) && (r.stage === 'lead' || (['order', 'confirmed'].indexOf(r.stage) >= 0 && !r.shipped_at));
   const stkCell = (r) => canSwap(r)
     ? '<td class="stk" data-slug="' + esc(r.slug) + '" data-var="' + esc(r.variant || '') + '" data-al="' + ((r.stock_ready_at || r.stock_ok) ? 1 : 0) + '" data-qty="' + (n(r.qty) || 1) + '" data-lead="' + (r.stage === 'lead' ? 1 : 0) + '"><span class="mut">…</span></td>'
     : '<td class="stk"><span class="mut">—</span></td>';
-  const skuBtn = (r) => (canSwap(r) ? '<button class="btn osku" data-id="' + esc(r.order_id) + '" data-slug="' + esc(r.slug) + '" data-var="' + esc(r.variant || '') + '" data-qty="' + (n(r.qty) || 1) + '" title="Өнгө/размер эсвэл тоог солих (мэдэгдэл явахгүй)">🔁 Бараа / тоо солих</button><div class="frm sku" id="k-' + esc(r.order_id) + '"></div>' : '');
+  const skuBtn = (r) => (canSwap(r) ? '<button class="btn osku" data-id="' + esc(r.order_id) + '" data-slug="' + esc(r.slug) + '" data-var="' + esc(r.variant || '') + '" data-qty="' + (n(r.qty) || 1) + '" title="Өнгө/размер эсвэл тоог солих (мэдэгдэл явахгүй)">' + (has(r.variant) ? '🔁 Бараа / тоо солих' : '<b style="color:var(--crit)">➕ Бараа сонгох</b>') + '</button><div class="frm sku" id="k-' + esc(r.order_id) + '"></div>' : '');
   const table = (rows, kind, empty) => {
     o('<div class="tw"><table class="ot"><colgroup><col style="width:7%"><col style="width:9%"><col style="width:12%"><col style="width:14%"><col style="width:12%"><col style="width:15%"><col style="width:13%"><col style="width:18%"></colgroup><thead><tr><th>Огноо</th><th>Эх үүсвэр</th><th>Хэн</th><th>Бараа</th><th>Нөөц</th><th>Хаяг</th><th>Төлөв</th><th>Үйлдэл</th></tr></thead><tbody>');
     rows.forEach((r) => o(row(r, kind)));
