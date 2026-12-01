@@ -26,8 +26,8 @@
     var cnt = function (s) { return finals.filter(function (c) { return ssStage(c) === s; }).length; };
     var S = [
       ['1 · Олох', P.backlog, 'цөөрөм + чиний оруулсан', 'mine', M],
-      ['2 · Чиний нүд', P.owner_wait, 'хүлээж байна', 'mine', M],
-      ['3 · Эцсийн шалгалт', cnt('check'), '1688 өртөг · Монгол', 'mine', M],
+      ['2 · Чиний нүд', nn(P.owner_wait) + nn(P.peek_wait), 'түргэн харц + карт хүлээж буй', 'mine', M],   /* MZ */
+      ['3 · Эцсийн шалгалт', cnt('check'), 'судлаач · үнэ · Мөн/Биш', 'mine', M],
       ['4 · Үнэлгээ', cnt('evalwait'), 'ялах магадлал', 'tests', T],
       ['5 · Шийдвэр', cnt('decide'), 'тестэд авах эсэх', 'tests', T],
       ['6 · Тест', P.testing, 'явж байгаа', 'tests', T],
