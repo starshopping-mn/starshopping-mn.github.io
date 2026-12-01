@@ -136,6 +136,17 @@ function renderWp(DATA, QUERY) {
     else if (f.mn && f.mn_checked) h += '<div class="wp-val">Монголын шалгалт: ' + A(f.mn.queries).length + ' хайлт хийсэн · '
       + (npf ? npf + ' пост доор — «Мөн / Биш» дар' : '<b>Монголд ижил бараа олдоогүй</b> — батлах пост алга') + (f.test_id ? ' · <b>тестэд орсон</b> — «Тест» хуудаст' : f.ready ? ' · <b style="color:var(--good)">тестэд бэлэн</b> — Telegram-аар мэдэгдсэн, тест эхлүүлэх эсэхийг чи шийднэ' : '') + '</div>';
     else if (c.status === 'owner_ok' && !has(f.hold)) h += '<div class="wp-val">Монголын шалгалт: хараахан хийгээгүй (дараагийн ажиллагаанд).</div>';
+    /* MZ (12/01): судлаачийн үнэлгээ Хайлт хуудсанд ч харагдана + «Тест» хуудсанд орохын тулд юу дутуу байгааг хэлнэ */
+    const ev = c.eval || {}, waitP = A(c.proofs).filter((x) => !has(x.v)).length;
+    if (has(ev.p)) {
+      const miss = [];
+      if (!has(f.sell_mnt)) miss.push('<b>зарах үнээ оруул</b>');
+      if (waitP) miss.push('<b>' + waitP + ' постыг «Мөн / Биш» дар</b>');
+      h += '<div class="wp-val">📊 Судлаачийн үнэлгээ: ялах магадлал <b>' + n(ev.p) + '%</b> (' + n(ev.lo) + '–' + n(ev.hi) + '%)'
+        + (f.ready ? ' · «Тест» хуудсанд шийдвэр хүлээж байна' : miss.length ? ' · «Тест» хуудсанд орохын тулд: ' + miss.join(', ') : '')
+        + (has(ev.question) ? '<br><span class="wp-sm">Гол асуулт: ' + esc(ev.question) + '</span>' : '') + '</div>';
+    } else if (has(ev.gate)) h += '<div class="wp-val">📊 Магадлал тооцоогүй: ' + esc(ev.gate) + '</div>';
+    else if (c.status === 'owner_ok' && f.mn_checked && has(f.landed_mnt)) h += '<div class="wp-val">📊 Ялах магадлал: Судлаач (өдөр бүр 13:07) тооцно.</div>';
     return h;
   };
   const proofs = (c) => {
@@ -183,6 +194,8 @@ function renderWp(DATA, QUERY) {
   if (n(P.owner_wait) > 0) { t1 = num(P.owner_wait) + ' бараа чиний нүдийг хүлээж байна'; t2 = 'Бичлэгийг үзээд «би худалдагч биш байсан бол авах байсан уу» гэдэг хувиа өг. 70+ бол эцсийн шалгалт руу орно.'; }
   else if (n(P.proofs_wait) > 0) { t1 = num(P.proofs_wait) + ' нотолгоо «Мөн / Биш» хүлээж байна'; t2 = 'Монголд зарагдаж буй гэх пост бүрийн зургийг манай бараатай харьцуулаад нэг товч дар.'; }
   else if (A(finals).some((c) => (c.fin || {}).ready && !(c.fin || {}).test_id)) { const rd = A(finals).filter((c) => (c.fin || {}).ready && !(c.fin || {}).test_id);  /* MU */ t1 = rd.length + ' бараа тестэд бэлэн: ' + rd.map((c) => esc(c.product)).join(', '); t2 = 'Ашиг ба Монголын шалгалт давсан. Ялах магадлал ба 3 мэргэжилтний дүгнэлттэйгээ «Тест» хуудсанд шийдвэр хүлээж байна.'; }  /* MS */
+  else if (A(finals).some((c) => has((c.eval || {}).p) && !(c.fin || {}).ready && !has((c.fin || {}).sell_mnt))) { const pr = A(finals).filter((c) => has((c.eval || {}).p) && !(c.fin || {}).ready && !has((c.fin || {}).sell_mnt));  /* MZ */
+    t1 = pr.length + ' бараа чиний зарах үнийг хүлээж байна'; t2 = 'Судлаач үнэлсэн: ' + pr.map((c) => esc(c.product) + ' ' + n(c.eval.p) + '%').join(', ') + '. Доорх «Эцсийн шалгалтад» хэсэгт үнээ бичвэл ашиг бодогдож, «Тест» хуудсанд шийдвэрт орно.'; }
   else if (n(P.final) > 0) { t1 = num(P.final) + ' бараа эцсийн шалгалтад байна'; t2 = '1688-ийн өртөг ба Монголын шалгалт хийгдэж байна. Бэлэн болмогц Telegram-аар мэдэгдэж, энд «тестэд бэлэн» гэж гарна — тест эхлүүлэх эсэхийг чи шийднэ, тэгээд «Тест» хуудсанд орно.'; hc = 'var(--f3)'; }
   else { t1 = 'Одоогоор чамаас хүлээж буй зүйл алга'; t2 = 'Гол цөөрөмд ' + num(P.pond_left) + ' бараа карт хийлгэхээр хүлээж байна. Дараагийн ажиллагааны дараа энд гарна.'; hc = 'var(--ln2)'; }
   if (runBad) hc = 'var(--warn)';
