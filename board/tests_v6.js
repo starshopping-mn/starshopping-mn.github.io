@@ -82,11 +82,20 @@ function testsV6Top(d, V5) {
   else { head = C.length ? 'Тестэд бэлэн ' + C.length + ' бараа — сонгоход бэлэн' : 'Идэвхтэй тест алга'; sub = R.length ? 'Таны шийдвэр хүлээж буй ' + R.length + ' бараа доор байна' : 'Уурхайчин, досье бэлтгэгч өдөр бүр шинэ бараа хайж байна'; if (C.length) gcls = ' g'; }
   o('<div class="tx-vd' + gcls + '"><h1>' + esc(head) + '</h1><p>' + esc(sub) + '</p></div>');
 
-  /* 2 — KPI */
+  /* 2 — KPI (MV: v7 — шийдвэр ба таамгийн тоо) */
+  var EC = (d.wp && d.wp.evcal) || {}, fwdN = (EC.fwd || []).length;
   o('<div class="tx-kr"><div class="tx-kt' + (WS.length ? ' on' : '') + '"><b>' + n(SL.used != null ? SL.used : WS.length) + ' / ' + n(SL.max || 3) + '</b><span>тест явж байна</span></div>'
-    + '<div class="tx-kt' + (C.length ? ' on' : '') + '"><b>' + C.length + '</b><span>8/8 давсан бараа</span></div>'
-    + '<div class="tx-kt' + (R.length + W.length ? ' on' : '') + '"><b>' + (R.length + W.length) + '</b><span>таны шийдвэр хүлээж буй</span></div>'
+    + '<div class="tx-kt' + (W.length ? ' on' : '') + '"><b>' + W.length + '</b><span>шийдвэр хүлээж буй</span></div>'
+    + '<div class="tx-kt"><b>' + fwdN + '</b><span>урагшаа таамаг · систем шалгагдаж буй</span></div>'
     + '<div class="tx-kt"><b>' + n(KP.wins) + ' / ' + n(KP.closed) + '</b><span>өмнөх тестүүд · WIN</span></div></div>');
+
+  /* MV — шийдвэр хүлээж буй: Хайлтаас ирсэн, ашиг + Монгол шалгалт давсан бараа ялах магадлалтайгаа (eval.js) */
+  if (typeof ssEvalCard === 'function') {
+    o(ssEvalCss());
+    o('<div class="tx-h2"><b>Шийдвэр хүлээж буй бараа</b><span>ялах магадлал, 3 мэргэжилтний дүгнэлтийг харж «Тестэд авах» эсвэл «Хасах»</span></div>');
+    if (!W.length) o('<div class="tx-em">Одоогоор алга. «Хайлт» хуудсанд эцсийн шалгалт давсан бараа үнэлгээтэйгээ энд гарна.</div>');
+    W.slice().sort(function (a, b) { return ((b.eval || {}).p || -1) - ((a.eval || {}).p || -1); }).forEach(function (c) { o(ssEvalCard(c, { slots_full: num(SL.used) >= num(SL.max || 3) })); });
+  }
 
   /* 3 — ажлын талбар */
   o('<div class="tx-h2"><b>Тест · ажлын талбар</b><span>бараа бүрт нэг карт — мэдээлэл, холбоос, товч энд</span></div>');
@@ -138,27 +147,14 @@ function testsV6Top(d, V5) {
     o('</div></div>');
   });
 
-  /* 4 — шийдвэр хүлээж буй */
+  if (typeof ssEvalCal === 'function') o(ssEvalCal(d.wp && d.wp.evcal));   /* MV */
+  /* 4 — хуучин 8 шүүлтүүрийн нэр дэвшигч (MV: лавлах, хаалттай) */
   var cards = C.map(function (c) { var g = c.gate || {}; return { f: c.find_id, name: c.name, cat: c.category, gates: g.gates || {}, fail_n: 0, pass_n: 8, sell: g.sell, landed: g.landed, profit: g.profit, src: ((c.video || [])[0] || {}).url, views: ((c.video || [])[0] || {}).views, cn_url: c.cn_url, cn: c.cny, w: c.weight_g, mn: null, ok8: true }; })
     .concat(R.map(function (r) { return { f: r.find_id, name: r.name, cat: r.category, gates: r.gates || {}, fail_n: r.fail_n, pass_n: r.pass_n, miss: r.missing_n, sell: r.sell, landed: r.landed, profit: r.profit, src: r.src, cn_url: r.cn_url, cn: r.cn_total, w: r.weight_g, mn: r.mn, ok8: false }; }));
-  o('<div class="tx-h2" style="margin-top:6px"><b>Таны шийдвэр хүлээж буй бараа</b><span>8/8 давсан · эсвэл 1–2 шүүлтүүрт унасан — та өөрийн шийдвэрээр тестэд авч болно</span></div>');
+  o('<details class="tx-old"' + (C.length ? ' open' : '') + '><summary style="cursor:pointer;font-weight:600;margin:6px 0 10px">Хуучин 8 шүүлтүүрийн нэр дэвшигч (' + (C.length + R.length) + ') — лавлах</summary>');
+  o('<div class="tx-h2" style="margin-top:6px"><b>Хуучин систем: шийдвэр хүлээж буй</b><span>8/8 давсан · эсвэл 1–2 шүүлтүүрт унасан — та өөрийн шийдвэрээр тестэд авч болно</span></div>');
   o('<p class="tx-note">3 ба түүнээс олон шүүлтүүрт унасан бараа автоматаар хаагдана. Тестэд орсон бараа энэ жагсаалтаас ажлын талбар руу шилжинэ.</p>');
-  W.forEach(function (c) {   /* MU */
-    var f = c.fin || {}, mn = f.mn || {}, im = url((c.val || {}).img), id = c.id;
-    o('<div class="tx-cd" data-w="' + id + '">' + (im ? '<img class="tx-img" src="' + im + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<div class="tx-noimg">зураг алга</div>') + '<div style="min-width:0">');
-    o('<div class="tx-ttl"><h3 style="font-size:17px">' + esc(c.product) + '</h3><span class="tx-ch g">Хайлт · тестэд бэлэн</span>' + (c.owner_pct != null ? '<span class="tx-ch">чиний нүд ' + n(c.owner_pct) + '%</span>' : '') + '</div>');
-    if (c.job) o('<p class="tx-note" style="margin:4px 0 8px">' + esc(c.job) + '</p>');
-    o('<div class="tx-row"><span>Зарах <b>' + mnt(f.sell_mnt) + '</b></span><span>Ашиг <b style="color:var(--good)">' + mnt(f.profit_mnt) + '</b></span><span>Буух <b>' + mnt(f.landed_mnt) + '</b></span>'
-      + '<span>Монголд <b>' + (num(mn.found) ? n(mn.found) + ' зарагч' : 'ижил бараа олдоогүй') + '</b></span></div>');
-    if (f.cost_note) o('<div class="tx-why"><b>Анхаарах</b>' + esc(String(f.cost_note).slice(0, 260)) + (String(f.cost_note).length > 260 ? '…' : '') + '</div>');
-    o('<div class="tx-btns">' + (url(c.video) ? '<a class="tx-bt" href="' + url(c.video) + '" target="_blank" rel="noopener">▶ Бичлэг</a>' : '')
-      + (url(f.offer_url) ? '<a class="tx-bt" href="' + url(f.offer_url) + '" target="_blank" rel="noopener">🛒 1688' + (f.cny ? ' · ¥' + esc(f.cny) : '') + '</a>' : '')
-      + '<button class="tx-bt p tx-wps" data-w="' + id + '"' + (num(SL.used) >= num(SL.max || 3) ? ' disabled title="зэрэг тестийн хязгаар дүүрсэн"' : '') + '>Тестэд авах</button>'
-      + '<button class="tx-bt r tx-wpd" data-w="' + id + '">Хасах</button></div>');
-    o('<div class="tx-fm tx-wpf"><span style="font-size:12.5px">Хасах шалтгаан:</span><input class="tx-wpn" placeholder="яагаад (заавал биш)"><button class="tx-bt r tx-wpdok" data-w="' + id + '">Тийм, хасах</button></div>');
-    o('<div class="tx-out" id="txw' + id + '"></div></div></div>');
-  });
-  if (!cards.length && !W.length) o('<div class="tx-em">Одоогоор алга. Досье бэлтгэгч шинэ бараа нэмэхэд энд гарна.</div>');
+  if (!cards.length) o('<div class="tx-em">Одоогоор алга. Досье бэлтгэгч шинэ бараа нэмэхэд энд гарна.</div>');
   cards.forEach(function (c) {
     var G = c.gates, fails = Object.keys(GN).filter(function (k) { return (G[k] || {}).st === 'fail'; }), im = url(IMG[String(c.f)]);
     o('<div class="tx-cd" data-f="' + c.f + '">' + (im ? '<img class="tx-img" src="' + im + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<div class="tx-noimg">зураг алга</div>') + '<div style="min-width:0">');
@@ -177,6 +173,7 @@ function testsV6Top(d, V5) {
     o('<div class="tx-fm tx-rjf"><select class="tx-rjr"><option value="narrow">Хэрэглээ нарийн</option><option value="mn_common">МН-д түгээмэл</option><option value="demo">Бичлэг сул</option><option value="quality">Чанар муу</option><option value="other">Бусад</option></select><input class="tx-rjn" placeholder="тайлбар (заавал биш)"><button class="tx-bt r tx-rjok" data-f="' + c.f + '">Татгалзах</button></div>');
     o('<div class="tx-out" id="txf' + c.f + '"></div></div></div>');
   });
+  o('</details>');
   o('</div>');
   return h.join('');
 }
@@ -201,13 +198,7 @@ function testsV6Client(root, post, show, reload) {
     rpc({ do: 'ask', test_id: +b.dataset.t, step: +b.dataset.s }, b, outT(b.dataset.t)).then(function () { show(outT(b.dataset.t), '✓ Claude-д Telegram-аар даалгалаа — чатад «тестийн алхмаа хий» гэвэл шууд эхэлнэ'); reload(900); }).catch(function () {}); }); });
   q('.tx-sel').forEach(function (b) { b.addEventListener('click', function () {
     rpc({ do: 'select', find_id: +b.dataset.f }, b, outF(b.dataset.f)).then(function () { show(outF(b.dataset.f), '✓ Тестэд авлаа — ажлын талбарт нээгдэнэ'); reload(700); }).catch(function () {}); }); });
-  q('.tx-wps').forEach(function (b) { b.addEventListener('click', function () {   /* MU */
-    var o2 = box.querySelector('#txw' + b.dataset.w);
-    rpc({ do: 'wp_select', wp_id: +b.dataset.w }, b, o2).then(function () { show(o2, '✓ Тестэд авлаа — ажлын талбарт нээгдэнэ, Claude-д Telegram явлаа'); reload(700); }).catch(function () {}); }); });
-  q('.tx-wpd').forEach(function (b) { b.addEventListener('click', function () { b.closest('.tx-cd').querySelector('.tx-wpf').classList.toggle('on'); }); });
-  q('.tx-wpdok').forEach(function (b) { b.addEventListener('click', function () {
-    var o2 = box.querySelector('#txw' + b.dataset.w), c = b.closest('.tx-cd');
-    rpc({ do: 'wp_drop', wp_id: +b.dataset.w, why: c.querySelector('.tx-wpn').value || '' }, b, o2).then(function () { show(o2, '✓ Хасагдлаа'); reload(600); }).catch(function () {}); }); });
+  if (typeof ssEvalBind === 'function') ssEvalBind(box, show, reload);   /* MV */
   q('.tx-pc').forEach(function (b) { b.addEventListener('click', function () { var f = b.closest('.tx-cd').querySelector('.tx-pcf'); f.classList.toggle('on'); }); });
   q('.tx-pcok').forEach(function (b) { b.addEventListener('click', function () {
     var c = b.closest('.tx-cd'), v = (c.querySelector('.tx-pcv').value || '').replace(/[^0-9]/g, '');
