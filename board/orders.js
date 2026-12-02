@@ -136,7 +136,13 @@ function renderOrders(DATA, QUERY) {
   //   Товч: «Facebook-т нээх» (эзэн устгана) · «Устгасан ✓» → cg_act done · «Буруу таньсан» → cg_act fp (Edge буцааж гаргана). Facebook-оос устгавал систем өөрөө хасна.
   (() => {
     const CG = d.cguard && typeof d.cguard === 'object' && d.cguard.ok ? d.cguard : null;
-    if (!CG || !Array.isArray(CG.open) || !CG.open.length) return;
+    if (!CG) return;
+    if (!Array.isArray(CG.open) || !CG.open.length) {   /* NJ 12/02: үнэ дурдсан сэтгэгдэл алга үед ч хамгаалагч ажиллаж байгааг нэг мөрөөр харуулна */
+      const n7 = CG.n7 || {}, lc = CG.last_check ? new Date(CG.last_check) : null;
+      const lct = lc && !isNaN(lc) ? String(lc.getMonth() + 1).padStart(2, '0') + '/' + String(lc.getDate()).padStart(2, '0') + ' ' + String(lc.getHours()).padStart(2, '0') + ':' + String(lc.getMinutes()).padStart(2, '0') : '—';
+      o('<div style="margin:8px 0 2px;font-size:12.5px;color:var(--mut)">💬 Сэтгэгдлийн хамгаалагч: 7 хоногт <b>' + (Number(n7.checked) || 0) + '</b> сэтгэгдэл шалгасан (IG ' + (Number(n7.ig) || 0) + ') · үнэ дурдсан <b>0</b> · сүүлд ' + lct + '</div>');
+      return;
+    }
     o('<style>.cgx{border:1px solid var(--ln2);border-left:4px solid var(--crit);border-radius:12px;background:var(--s1);padding:12px 14px;margin:10px 0 4px}'
       + '.cgx .cgh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}.cgx .cgh b{font-size:15px}.cgx .cgh span{font-size:12px;color:var(--mut)}'
       + '.cgx .cgr{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--ln3)}'
