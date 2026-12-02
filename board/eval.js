@@ -65,7 +65,7 @@
       + '.ev7 .fr .bar{height:8px;border-radius:5px;background:var(--s2);position:relative}.ev7 .fr .bar i{position:absolute;top:0;bottom:0;border-radius:5px}'
       + '.ev7 .eq{margin-top:12px;border-left:4px solid var(--warn);background:var(--s2);border-radius:0 10px 10px 0;padding:9px 13px;font-size:13px}'
       + '.ev7 .ew{margin-top:10px;border-left:3px solid var(--crit);background:var(--crit-a);border-radius:0 8px 8px 0;padding:8px 12px;font-size:12.3px}'
-      + '.ev7 .eh{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.ev7 .bt{font:inherit;font-size:13px;font-weight:600;padding:8px 14px;border-radius:10px;border:1px solid var(--ln2);background:var(--bg);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block}'
+      + '.ev7 .eh{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.ev7 .eh.el{margin-top:8px}.ev7 .eh.el .bt{font-size:12.3px;padding:6px 11px}.ev7 .bt{font:inherit;font-size:13px;font-weight:600;padding:8px 14px;border-radius:10px;border:1px solid var(--ln2);background:var(--bg);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block}'
       + '.ev7 .bt.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}.ev7 .bt.r{color:var(--crit)}.ev7 .bt[disabled]{opacity:.45;cursor:not-allowed}'
       + '.ev7 .fm{display:none;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;padding:10px 12px;border:1px dashed var(--ln2);border-radius:10px}.ev7 .fm.on{display:flex}.ev7 .fm input{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--ln2);border-radius:8px;background:var(--bg);color:var(--ink);min-width:200px;flex:1}'
       + '.ev7 .eo{display:none;font-size:12.5px;margin-top:8px;padding:8px 12px;border-radius:9px;background:var(--s2)}.ev7 .eo.on{display:block}'
@@ -90,7 +90,15 @@
       + (has(e.at) ? ' · үнэлсэн ' + esc(String(e.at).slice(5, 16).replace('T', ' ')) : '') + '</div>'
       + (has(f.profit_mnt) ? '<span class="ec ' + (f.profit_ok ? 'g' : 'c') + '">ашиг ' + num(f.profit_mnt) + '₮ · ' + num(f.sell_mnt) + '₮-өөр</span>' : '')
       + '<span class="ec ' + (sameN > 5 ? 'c' : 'g') + '">Монголд «Мөн» ' + sameN + ' зарагч</span>'
-      + (has(f.landed_mnt) ? '<span class="ec">буух ' + num(f.landed_mnt) + '₮</span>' : '') + '</div>';
+      + (has(f.landed_mnt) ? '<span class="ec">буух ' + num(f.landed_mnt) + '₮</span>' : '') + '';
+    /* NI 12/02 (эзэн): эх сурвалж руу орох холбоос ҮРГЭЛЖ харагдана — TikTok / EchoTik / Facebook / Instagram + бичлэг + 1688 */
+    var dom = function (u) { var m = String(u || '').match(/^https?:\/\/(?:www\.|m\.)?([^\/]+)/i); var d = m ? m[1].toLowerCase() : '';
+      return /tiktok/.test(d) ? 'TikTok' : /echotik/.test(d) ? 'EchoTik' : /facebook|fb\.watch/.test(d) ? 'Facebook' : /instagram/.test(d) ? 'Instagram' : /amazon/.test(d) ? 'Amazon' : /1688/.test(d) ? '1688' : d; };
+    var vurl = http(c.video) || http((e.video || {}).url), surl = http(c.src);
+    var lk = (surl ? '<a class="bt" href="' + surl + '" target="_blank" rel="noopener">🔗 Эх сурвалж · ' + esc(dom(surl)) + '</a>' : '')
+      + (vurl && vurl !== surl ? '<a class="bt" href="' + vurl + '" target="_blank" rel="noopener">▶ Бичлэг · ' + esc(dom(vurl)) + '</a>' : '')
+      + (http(f.offer_url) ? '<a class="bt" href="' + http(f.offer_url) + '" target="_blank" rel="noopener">🛒 1688' + (has(f.cny) ? ' · ¥' + esc(f.cny) : '') + '</a>' : '');
+    h += (lk ? '<div class="eh el">' + lk + '</div>' : '') + '</div>';
     if (p !== null) {
       var lo = nn(e.lo), hi = nn(e.hi);
       h += '<div class="ep"><div class="l">Тестэд ялах магадлал</div><div class="v">' + p + '%</div>'
@@ -115,8 +123,7 @@
     }
     if (has(f.cost_note)) h += '<div class="ew"><b>1688 · анхаарах:</b> ' + esc(String(f.cost_note).slice(0, 240)) + (String(f.cost_note).length > 240 ? '…' : '') + '</div>';
     if (o.actions !== false && st === 'decide' || o.actions !== false && st === 'evalwait') {
-      h += '<div class="eh">' + (http(c.video) ? '<a class="bt" href="' + http(c.video) + '" target="_blank" rel="noopener">▶ Бичлэг</a>' : '')
-        + (http(f.offer_url) ? '<a class="bt" href="' + http(f.offer_url) + '" target="_blank" rel="noopener">🛒 1688' + (has(f.cny) ? ' · ¥' + esc(f.cny) : '') + '</a>' : '')
+      h += '<div class="eh">'
         + '<button class="bt p ev-sel" data-w="' + id + '"' + (o.slots_full ? ' disabled title="зэрэг тестийн хязгаар дүүрсэн"' : '') + '>Тестэд авах</button>'
         + (has(e.question) && !has(e.asked_at) ? '<button class="bt ev-ask" data-w="' + id + '">Асуултыг судлуулах</button>' : '')
         + '<button class="bt r ev-drop" data-w="' + id + '">Хасах</button></div>'
