@@ -20,6 +20,7 @@ function renderOrders(DATA, QUERY) {
 
   const C = d.counts || {}, F = d.facets || {}, FL = d.filters || {};
   const O = A(d.orders), CALL = A(d.call_list);
+  const LS = d.lead_sms && typeof d.lead_sms === 'object' ? d.lead_sms : {}, LST = d.lead_sms_stat || {};   /* NK 12/02: сонирхолд хаяг асуух SMS */
   const DIST = A(Array.isArray(d.districts) ? d.districts : d.districts && (d.districts.districts || d.districts.body) || []); // C1b: district_list() → {districts:[…]}
   const addressed = O.filter((r) => ['order', 'confirmed', 'delivered', 'paid'].indexOf(r.stage) >= 0);
   const leads = O.filter((r) => r.stage === 'lead');
@@ -245,6 +246,7 @@ function renderOrders(DATA, QUERY) {
     else if (r.stage === 'test') st.push('<span class="pill">тест</span>');
     else if (r.stage === 'lead') {
       st.push(r.call_ready ? '<span class="pill info">📞 залгах</span>' : '<span class="pill">хүлээж байна</span>');
+      if (LS[r.order_id]) st.push('<span class="pill info" title="Хаяг асуух SMS явсан">💬 SMS ' + dt(LS[r.order_id]) + '</span>');   /* NK */
       if (r.test_result === 'loss') st.push('<span class="pill crit">LOSS бараа</span>');
     } else {
       st.push(r.stage === 'confirmed' ? '<span class="pill ok">баталгаажсан</span>' : '<span class="pill warn">батлаагүй</span>');
@@ -278,7 +280,8 @@ function renderOrders(DATA, QUERY) {
     // v3 (2026-10-22): мөр бүрт НЭГ гол товч (дараагийн алхам) + «⋯» цэсэнд бусад нь. Товчнууд, үйлдлүүд хэвээр — зөвхөн байрлал.
     const menu = (items) => (items.length ? '<details class="menu" data-keep="mn-' + id + '"><summary class="btn mb" title="Бусад үйлдэл">⋯</summary><div class="mi">' + items.join('') + '</div></details>' : '');
     if (kind === 'lead') {
-      h += callBtn(r) + '<button class="btn go oa" data-id="' + id + '" data-do="addr">Хаяг оруулах</button>'
+      h += callBtn(r) + (has(r.phone) ? '<button class="btn oa" data-id="' + id + '" data-do="lead_sms" title="Утсаа аваагүй бол: «залгасан ч холбогдсонгүй — хаягаа хариу бичээрэй, 12:00-аас өмнө бол өнөөдөр хүргэнэ» SMS (NK)">💬 SMS</button> ' : '')
+        + '<button class="btn go oa" data-id="' + id + '" data-do="addr">Хаяг оруулах</button>'
         + menu(['<button class="btn stop oa" data-id="' + id + '" data-do="cancel" title="Авахгүй гэвэл">Цуцлах</button>']) + addrForm(r, true);
     } else if (kind === 'addressed') {
       const live = ['order', 'confirmed'].indexOf(r.stage) >= 0;
@@ -618,6 +621,7 @@ function renderOrders(DATA, QUERY) {
     });
   }
   o('<h2>Сонирхол — утас/нэр үлдээсэн, хаяггүй <span class="cnt">' + leads.length + '</span></h2>');
+  if (n(LST.sent)) o('<p class="sm mut">💬 Хаяг асуух SMS (30 хоног): <b>' + n(LST.sent) + '</b> хүнд явсан · <b>' + n(LST.addr) + '</b> нь хаягаа өгсөн</p>');   /* NK */
   if (CALL.length) o('<div class="callbox"><b>📞 Залгах жагсаалт · ' + CALL.length + ' хүн (WIN эсвэл амьд бараа)</b>Залгаад хаягаа өгвөл «Хаяг оруулах» → захиалга болж баталгаажна. Авахгүй гэвэл «Цуцлах». Мөр бүрийн «📞 Залгах» товч дугаарыг хуулж, залгана. SMS автоматаар явахгүй — эзэн өөрөө залгана.</div>');
   else o('<p class="sm mut">Залгах жагсаалт хоосон: эдгээр бараа WIN болоогүй / бараа ирээгүй. LOSS барааны сонирхогчид юу ч илгээхгүй.</p>');
   if (leads.length) o('<div class="tchbar" style="flex-wrap:wrap;gap:8px"><label style="display:flex;align-items:center;gap:6px;font-weight:600"><input type="checkbox" id="lsel-all" style="width:18px;height:18px"> бүгдийг сонгох</label>'
@@ -726,8 +730,9 @@ function renderOrders(DATA, QUERY) {
     + 'if(d==="paid"&&!confirm("Хүргэгдсэн (төлбөр бүрэн) гэж бүртгэх үү?"))return;'
     + 'if(d==="delivered"&&!confirm("Хүргэгдсэн гэж тэмдэглэх үү? Мөнгө хүргэгчээс ирэхэд Түгээлт → «💰 Хүргэлтийн тооцоо нийлэх»-ээр бүртгэнэ."))return;'
     + 'if(d==="prepaid"&&!confirm("Мөнгө данс руу орсныг шалгасан уу?"))return;'
+    + 'if(d==="lead_sms"&&!confirm("Энэ хүнд «залгасан ч холбогдсонгүй — хаягаа хариу бичээрэй» SMS явуулах уу?"))return;'
     + 'if(d==="deliver_sms"&&!confirm("Энэ хүнд хаяг + «маргааш хүргэнэ, авах бол Тийм гэж хариу бич» SMS явуулах уу?"))return;'
-    + 'post({action:"order",order_id:id,do:d,note:note||undefined,by:"самбар"},b,"out-o").then(function(j){say("out-o",{confirm:"Баталгаажлаа",cancel:"Цуцлагдлаа",shipped:"Ачсан гэж тэмдэглэв",prepay_sms:(j.already?"SMS саяхан дараалалд орсон — дахин явуулсангүй":"Төлбөрийн SMS дараалалд орлоо — Mac-ээс 1–2 минутад явна"),prepaid:"Мөнгө орсон гэж бүртгэгдлээ ✓",deliver_sms:(j.already?"SMS саяхан дараалалд орсон — дахин явуулсангүй":"Хүргэлтийн SMS дараалалд орлоо — Mac-ээс 1–2 минутад явна"),prepaid_undo:"Буцаалаа",nexpress:"Nexpress дараалалд орлоо — 11:40-д автоматаар бүртгэнэ",nexpress_undo:"Дарааллаас хасав",delivered:"Хүргэгдсэн ✓ — мөнгө хүргэлтийн тооцоогоор",paid:"Төлбөр бүртгэгдлээ ✓ "+(j.paid_mnt?Number(j.paid_mnt).toLocaleString("en-US")+"₮":"")}[d]||"OK");reload()}).catch(function(){})})});'
+    + 'post({action:"order",order_id:id,do:d,note:note||undefined,by:"самбар"},b,"out-o").then(function(j){say("out-o",{confirm:"Баталгаажлаа",cancel:"Цуцлагдлаа",shipped:"Ачсан гэж тэмдэглэв",prepay_sms:(j.already?"SMS саяхан дараалалд орсон — дахин явуулсангүй":"Төлбөрийн SMS дараалалд орлоо — Mac-ээс 1–2 минутад явна"),prepaid:"Мөнгө орсон гэж бүртгэгдлээ ✓",deliver_sms:(j.already?"SMS саяхан дараалалд орсон — дахин явуулсангүй":"Хүргэлтийн SMS дараалалд орлоо — Mac-ээс 1–2 минутад явна"),lead_sms:(j.already?"Энэ хүнд 12 цагийн дотор SMS явсан — дахин явуулсангүй":"Хаяг асуух SMS дараалалд орлоо — Mac-ээс 1–2 минутад явна"),prepaid_undo:"Буцаалаа",nexpress:"Nexpress дараалалд орлоо — 11:40-д автоматаар бүртгэнэ",nexpress_undo:"Дарааллаас хасав",delivered:"Хүргэгдсэн ✓ — мөнгө хүргэлтийн тооцоогоор",paid:"Төлбөр бүртгэгдлээ ✓ "+(j.paid_mnt?Number(j.paid_mnt).toLocaleString("en-US")+"₮":"")}[d]||"OK");reload()}).catch(function(){})})});'
     + 'document.querySelectorAll(".osave").forEach(function(b){b.addEventListener("click",function(){var id=b.dataset.id,dv=(document.getElementById("d-"+id).value||"").trim(),av=(document.getElementById("a-"+id).value||"").trim(),nv=(document.getElementById("n-"+id).value||"").trim();'
     + 'if(!dv||!av){say("out-o","Дүүрэг/хороо ба байр-тоот хоёулаа хэрэгтэй",true);return}'
     + 'post({action:"order",order_id:id,do:"address",district_full:dv,address_detail:av,note:nv||undefined,by:"самбар"},b,"out-o").then(function(){var w=document.getElementById("w-"+id),wv=w&&w.value||"";if(wv&&w.min&&wv>w.min){return post({action:"order",order_id:id,do:"deliver_on",date:wv,by:"самбар"},null,"out-o").then(function(){say("out-o","Баталгаажлаа ✓ · хүргэх өдөр "+wv.slice(5).replace("-","/"));reload()})}say("out-o","Баталгаажлаа ✓ · хүргэх өдөр "+(w?w.min.slice(5).replace("-","/"):"дараагийн бүртгэл"));reload()})'
