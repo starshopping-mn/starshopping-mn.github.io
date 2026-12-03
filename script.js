@@ -2083,7 +2083,7 @@ function renderProduct(slug) {
     ${colors.length && picOpts ? `<div class="opt opt--pic"><span class="opt__label">Өнгө <b id="colorName">${esc(colors[0])}</b> <span class="opt__n">${colors.length} сонголт</span></span>
       <div class="opt__row opt__row--pic" data-opt="color">
         ${colors.map((c, i) => `<button class="chip chip--pic${i === 0 ? " is-active" : ""}" data-i="${i}" title="${esc(c)}"><img src="${esc(thumbOf(colorImgs[i]))}" alt="${esc(c)}" loading="lazy" decoding="async"><span>${esc(c)}</span></button>`).join("")}
-      </div></div>` : colors.length ? `<div class="opt opt--sw"><span class="opt__label">Өнгө <b id="colorName">${esc(colors[0])}</b></span>
+      </div></div>` : colors.length ? `<div class="opt opt--sw"><span class="opt__label">${colors.length === 1 && !swatchOf(colors[0]) ? "Сонголт" : "Өнгө"} <b id="colorName">${esc(colors[0])}</b></span>
       <div class="opt__row opt__row--sw" data-opt="color">
         ${colors.map((c, i) => { const sw = swatchOf(c); return `<button class="chip${sw ? " chip--sw" : ""}${i === 0 ? " is-active" : ""}" data-i="${i}" title="${esc(c)}"${sw ? ` style="--sw:${sw}"` : ""}>${esc(c)}</button>`; }).join("")}
       </div></div>` : ""}
@@ -3090,7 +3090,7 @@ async function renderOrder() {
   const pickedOnProduct = () =>
     d.car
       ? [`Машин: ${carText(d.car)}`, d.color && `Загвар: ${d.color}`, "Доод гэрэл асдаг: тийм"].filter(Boolean)
-      : [d.color && `Өнгө: ${d.color}`, d.size && `Хэмжээ: ${d.size}`, d.pack && `Багц: ${d.pack}`].filter(Boolean);
+      : [d.color && `${swatchOf(d.color) ? "Өнгө" : "Сонголт"}: ${d.color}`, d.size && `Хэмжээ: ${d.size}`, d.pack && `Багц: ${d.pack}`].filter(Boolean);
 
   /* Attach an address (or just the picks) to an order that already exists. */
   const setAddress = async (orderId, districtFull, detail) => {
