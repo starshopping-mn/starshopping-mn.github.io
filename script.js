@@ -791,6 +791,7 @@ const WEBP_ASSETS = {
   "assets/cat-huwtsas.png": "assets/cat-huwtsas.webp",
   "assets/cat-avto.png": "assets/cat-avto.webp",
   "assets/cat-hogjim.png": "assets/cat-hogjim.webp",
+  "assets/cat-togloom.png": "assets/cat-togloom.webp",
 };
 
 /* A category's picture is its product cut out of its backdrop, so it can sit
@@ -802,6 +803,7 @@ const CATEGORY_ART = {
   huwtsas: "assets/cat-huwtsas.png",
   avto: "assets/cat-avto.png",
   hogjim: "assets/cat-hogjim.png",
+  togloom: "assets/cat-togloom.png",
 };
 
 /* Sheets get pasted full of Google Drive share links rather than direct
