@@ -1666,10 +1666,12 @@ body { letter-spacing: -0.01em; }
 .pdp4__fcard b { display: block; font-size: 0.84rem; font-weight: 600; letter-spacing: -0.01em; overflow-wrap: anywhere; }
 .pdp4__fcard span { font-size: 0.72rem; color: var(--fg-dim); line-height: 1.4; display: block; margin-top: 0.1rem; }
 /* MA (11/23): онцлох карт — тайлбарын мөр «★»-ээр эхэлбэл */
-.pdp4__fcard--hero { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr; column-gap: 0.85rem; align-items: center; background: var(--fg); border-color: var(--fg); color: #fff; padding: 1rem 1.05rem; }
-.pdp4__fcard--hero i { grid-row: 1 / span 2; font-size: 1.7rem; width: 3rem; height: 3rem; margin: 0; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.12); animation: fpulse 1.6s ease-in-out infinite; }
+.pdp4__fcard--hero { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr; column-gap: 0.85rem; align-items: center; background: linear-gradient(135deg, #ff4a1c 0%, #ff8a1f 100%); border-color: transparent; color: #fff; padding: 1rem 1.05rem; box-shadow: 0 10px 24px -12px rgba(255, 90, 30, 0.75); }
+/* 12/03 (эзэн): онцлох карт хар биш — анхаарал татах өнгө; 2 дахь онцлох карт нил ягаан */
+.pdp4__fcard--hero + .pdp4__fcard--hero { background: linear-gradient(135deg, #5b2cff 0%, #b026ff 100%); box-shadow: 0 10px 24px -12px rgba(110, 50, 255, 0.75); }
+.pdp4__fcard--hero i { grid-row: 1 / span 2; font-size: 1.7rem; width: 3rem; height: 3rem; margin: 0; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.22); animation: fpulse 1.6s ease-in-out infinite; }
 .pdp4__fcard--hero b { font-size: 1.02rem; letter-spacing: -0.02em; }
-.pdp4__fcard--hero span { color: rgba(255, 255, 255, 0.72); font-size: 0.76rem; }
+.pdp4__fcard--hero span { color: rgba(255, 255, 255, 0.92); font-size: 0.76rem; }
 @keyframes fpulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.28); } 50% { box-shadow: 0 0 0 9px rgba(255, 255, 255, 0); } }
 @media (prefers-reduced-motion: reduce) { .pdp4__fcard--hero i { animation: none; } }
 .pdp4__h { font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; letter-spacing: -0.035em; margin: 0 0 0.6rem; }
