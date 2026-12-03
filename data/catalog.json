@@ -110,7 +110,7 @@
       "product_id": "61272294-5190-44c2-982f-ef1897cf02d2",
       "category": "togloom",
       "name": "RS5 тоглоомын консол · 128GB",
-      "desc": "ТВ-д залгадаг тоглоомын консол\n★ 🎮 40,000 тоглоом — 128GB карттай: Денди, Сега, Аркад, Super Nintendo, N64, PSP зэрэг 26 төрлийн консолын тоглоом нэг дор\n★ 🔥 Онцлох тоглоом — GTA Vice City Stories, GTA Chinatown Wars, God of War, Mortal Kombat, Street Fighter II, Metal Slug\n👥 Утасгүй 2 джойстик — 2 хүн зэрэг тоглоно, 10 м хүртэл зайнаас\n📺 ТВ-д залгаад л тоглоно — HDMI-аар залгана, интернет, тохиргоо хэрэггүй\n💾 Хадгалж тоглоно — тоглоом хайх, дуртайдаа нэмэх, хадгалаад дараа нь яг тэндээсээ үргэлжлүүлэх цэстэй\n🕹 Денди, Сега — Super Mario, Contra, Танк, Tetris, Double Dragon, Sonic, Mortal Kombat, Aladdin\nАркад — Street Fighter II, Metal Slug 1–5, King of Fighters 94–2003, Final Fight, Cadillacs & Dinosaurs\n3D тоглоом — N64: Super Mario 64, Mario Kart 64, GoldenEye 007 · PSP: God of War, GTA Vice City Stories\nБүтэн консол — жижиг «стик» биш, тавиур дээр босоо зогсоно\nХайрцагт — консол, 2 джойстик, USB хүлээн авагч, HDMI ба Type-C кабель, 128GB карт, заавар\nДжойстик — AAA зайгаар ажиллана\nБэлэгт — Шинэ жил, Цагаан сар, гэр бүлийн бэлэгт тохиромжтой",
+      "desc": "ТВ-д залгадаг тоглоомын консол\n★ 🎮 40,000 тоглоом — 128GB карттай: Денди, Сега, Аркад, Super Nintendo, N64, PSP зэрэг 26 төрлийн консолын тоглоом нэг дор\n★ 🔥 Онцлох тоглоом — GTA Vice City Stories, GTA Chinatown Wars, God of War, Mortal Kombat, Street Fighter II, Metal Slug\n👥 Утасгүй 2 джойстик — 2 хүн зэрэг тоглоно, 10 м хүртэл зайнаас\n📺 ТВ-д залгаад л тоглоно — HDMI-аар залгана, интернет, тохиргоо хэрэггүй\n💾 Хадгалж тоглоно — тоглоом хайх, дуртайдаа нэмэх, хадгалаад дараа нь яг тэндээсээ үргэлжлүүлэх цэстэй\n🕹 Денди, Сега — Super Mario, Contra, Танк, Tetris, Double Dragon, Sonic, Mortal Kombat, Aladdin\nАркад — Street Fighter II, Metal Slug 1–5, King of Fighters 94–2003, Final Fight, Cadillacs & Dinosaurs\n3D тоглоом — N64: Super Mario 64, Mario Kart 64, GoldenEye 007 · PSP: God of War, GTA Vice City Stories\nБүтэн консол — жижиг «стик» биш, тавиур дээр босоо зогсоно\nХайрцагт — консол, 2 джойстик, USB хүлээн авагч, HDMI ба Type-C кабель, цахилгааны адаптер, 128GB карт, заавар\nДжойстик — AAA зайгаар ажиллана\nБэлэгт — Шинэ жил, Цагаан сар, гэр бүлийн бэлэгт тохиромжтой",
       "price": 180000,
       "discount": null,
       "compareAt": null,
@@ -186,6 +186,6 @@
   "reviews": [],
   "stock": {
     "Halaaguurtai-hantaaz": 32,
-    "mashiny-haalganii-gerel": 230
+    "mashiny-haalganii-gerel": 228
   }
 }
