@@ -339,7 +339,7 @@ function splitFeatures(desc) {
   const titled = items.filter((x) => x.t);
   if (titled.length < 2) return null;
   /* нэртэй давхцсан эхний мөрийг («Халаагчтай хантааз · Power bank дагалдана») хасна */
-  const cards = titled.filter((x) => !/дагалдана$/.test(x.t) || x.d).slice(0, titled.some((x) => x.hero) ? 5 : 4);   // MA: онцлох + 4
+  const cards = titled.filter((x) => !/дагалдана$/.test(x.t) || x.d).slice(0, titled.filter((x) => x.hero).length + 4);   // MA: онцлох (1+) + 4 жижиг карт — 12/03 RS5: 2 онцлох
   const rest = items.filter((x) => !cards.includes(x));
   return { head, cards, rest };
 }
