@@ -1858,3 +1858,21 @@ body { letter-spacing: -0.01em; }
 @media (min-width: 900px) { .retro__stage { height: 480px; } .retro__tv { left: 8%; right: 8%; top: 104px; } .retro__list { font-size: 0.9rem; } .retro__set { width: 46%; } }
 @media (prefers-reduced-motion: reduce) { .retro__list.is-new li { animation: none; } }
 .retro .mood__txt p { max-width: none; }
+
+/* RG3 · «дараад үзээрэй» заавар: тод мөр + нүүдэг хуруу + анивчих товч */
+.mood__cue { margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 700; padding: 0.55rem 0.9rem; border-radius: 999px; color: #fff; background: linear-gradient(90deg, #7b3dff, #ff3d8b, #ffb21f, #7b3dff); background-size: 300% 100%; animation: cueFlow 4s linear infinite; box-shadow: 0 6px 18px rgba(123, 61, 255, 0.3); transition: opacity 0.4s ease, max-height 0.4s ease, margin 0.4s ease, padding 0.4s ease; max-height: 60px; overflow: hidden; }
+.mood__cue span { display: inline-block; animation: cueNod 0.9s ease-in-out infinite; }
+.mood__cue.is-done { opacity: 0; max-height: 0; margin-top: 0; padding-top: 0; padding-bottom: 0; }
+@keyframes cueFlow { to { background-position: 300% 0; } }
+@keyframes cueNod { 50% { transform: translateY(4px); } }
+.mood__modes, .retro__sys { position: relative; }
+.mood__mode.is-hint { animation: hintRing 1.3s ease-out infinite; }
+@keyframes hintRing { 0% { box-shadow: 0 0 0 0 rgba(255, 61, 139, 0.55); } 70% { box-shadow: 0 0 0 10px rgba(255, 61, 139, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 61, 139, 0); } }
+.mood__hand { position: absolute; left: 50%; top: 100%; z-index: 4; font-size: 1.7rem; line-height: 1; pointer-events: none; transform: translate(-30%, 0); transition: left 0.55s cubic-bezier(.3,.7,.3,1), top 0.55s cubic-bezier(.3,.7,.3,1), opacity 0.4s ease; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35)); }
+.mood__hand::after { content: ""; }
+.mood__hand { animation: handTap 1.3s ease-in-out infinite; }
+@keyframes handTap { 0%, 100% { transform: translate(-30%, 6px) scale(1); } 45% { transform: translate(-30%, -6px) scale(0.92); } 55% { transform: translate(-30%, -6px) scale(0.92); } }
+.mood__hand.is-gone { opacity: 0; }
+.mood__modes { margin-bottom: 26px; }
+.retro__sys { margin-bottom: 26px; }
+@media (prefers-reduced-motion: reduce) { .mood__cue, .mood__cue span, .mood__hand, .mood__mode.is-hint { animation: none !important; } }
