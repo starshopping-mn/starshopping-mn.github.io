@@ -792,6 +792,7 @@ const WEBP_ASSETS = {
   "assets/cat-avto.png": "assets/cat-avto.webp",
   "assets/cat-hogjim.png": "assets/cat-hogjim.webp",
   "assets/cat-togloom.png": "assets/cat-togloom.webp",
+  "assets/cat-gerel.png": "assets/cat-gerel.webp",
 };
 
 /* A category's picture is its product cut out of its backdrop, so it can sit
@@ -804,6 +805,7 @@ const CATEGORY_ART = {
   avto: "assets/cat-avto.png",
   hogjim: "assets/cat-hogjim.png",
   togloom: "assets/cat-togloom.png",
+  gerel: "assets/cat-gerel.png",
 };
 
 /* Sheets get pasted full of Google Drive share links rather than direct
@@ -1467,7 +1469,92 @@ const DOORLIGHT_SLUG = "mashiny-haalganii-gerel";
 const isDoorLight = (p) => !!p && String(p.slug || "").toLowerCase() === DOORLIGHT_SLUG;
 const EXTRA_CATEGORIES = [
   { slug: "avto", name: "МАШИНЫ ХЭРЭГСЭЛ", image: "assets/cat-avto.png", order: 3, active: true },
+  /* RG (2026-12-04, эзэн): «Гэрэл» ангилал — RGB булангийн гэрлээс эхэлнэ. Зураг = 1688-ын дугуй суурьтай
+     бодит зургаас дэвсгэргүй болгож, гэрлийнх нь өнгөөр туяа нэмсэн (assets/cat-gerel.png). */
+  { slug: "gerel", name: "ГЭРЭЛ", image: "assets/cat-gerel.png", order: 2, active: true },
 ];
+
+/* ==========================================================================
+   RG · «уур амьсгал» блок (2026-12-04, эзэн: «өнгөлөг бараа — уур амьсгалыг бүрдүүл, давуу талыг
+   сонирхолтой оруул, захиалга ойлгомжтой»). Барааны хуудсанд захиалгын маягтын ДООР нэг харанхуй тайз:
+   бодит гэрлийн зураг (дугуй суурь) + горим товчнууд (Солонго / Нэг өнгө / Хөгжим) → гэрлийн хоолой ба
+   ханан дээрх туяа тухайн горимоор гэрэлтэнэ; доор нь монгол постеруудын гүйдэг цуврал, хайрцагт юу ирэх.
+   Шинэ гэрлийн бараа нэмэхэд MOOD-д нэг мөр л нэмнэ. Захиалгын маягт, үнэ, хүргэлтийн логикт хүрэхгүй.
+   ========================================================================== */
+const MOOD = {
+  "rgb-bulangiin-gerel": {
+    lamp: "/img/rgb-lamp.webp",
+    tube: { l: 37.3, r: 34.7, t: 1.4, b: 5.6 },
+    title: "Өрөөгөө өөрөө будаарай",
+    sub: "Товч дараад үз — гэрэл ингэж солигдоно",
+    posters: [
+      ["/img/rgb-poster-1", "Хөгжимд бүжиглэнэ"],
+      ["/img/rgb-poster-2", "Тоглоомын ба зочны өрөөнд"],
+      ["/img/rgb-poster-3", "Пульт ба апп"],
+      ["/img/rgb-poster-4", "Нэг өнгө · гүйдэг гэрэл"],
+      ["/img/rgb-poster-5", "Ухаалаг пульт"],
+      ["/img/rgb-poster-6", "Утасны апп · 40+ эффект"],
+      ["/img/rgb-poster-7", "RGB солонгон өнгө"],
+    ],
+    box: "Гэрлийн хоолой (угсардаг хэсгүүд) · дугуй суурь · пульт · USB кабель",
+  },
+};
+const MOOD_COLORS = [
+  ["Ягаан", "#ff3df2"], ["Цэнхэр", "#2f6bff"], ["Оюу", "#19f0d0"], ["Ногоон", "#39ff5a"],
+  ["Шар", "#ffd21f"], ["Улаан", "#ff2b3a"], ["Дулаан", "#ffcf8a"],
+];
+function moodHtml(m) {
+  const t = m.tube;
+  return `<section class="mood" id="mood" data-mode="rainbow" style="--c:#ff3df2">
+    <div class="mood__stage">
+      <div class="mood__wall" aria-hidden="true"></div>
+      <div class="mood__floor" aria-hidden="true"></div>
+      <div class="mood__lamp">
+        <img src="${esc(m.lamp)}" alt="RGB булангийн гэрэл · дугуй суурь" loading="lazy" decoding="async">
+        <i class="mood__tube" style="left:${t.l}%;right:${t.r}%;top:${t.t}%;bottom:${t.b}%"></i>
+      </div>
+      <div class="mood__txt"><h2>${esc(m.title)}</h2><p>${esc(m.sub)}</p></div>
+      <div class="mood__eq" aria-hidden="true">${"<b></b>".repeat(9)}</div>
+    </div>
+    <div class="mood__modes" role="group" aria-label="Гэрлийн горим">
+      <button type="button" class="mood__mode is-on" data-m="rainbow">🌈 Солонго</button>
+      <button type="button" class="mood__mode" data-m="solid">🎨 Нэг өнгө</button>
+      <button type="button" class="mood__mode" data-m="music">🎵 Хөгжим</button>
+    </div>
+    <div class="mood__sw" hidden>${MOOD_COLORS.map(([n, c], i) => `<button type="button" class="mood__dot${i === 0 ? " is-on" : ""}" data-c="${c}" style="--d:${c}" aria-label="${esc(n)}"></button>`).join("")}</div>
+    <h3 class="mood__h">Давуу талууд <small>гүйлгээд үзээрэй →</small></h3>
+    <div class="mood__strip">${m.posters.map(([u, cap]) => `<a class="mood__card" href="${esc(u)}-1200.webp" target="_blank" rel="noopener"><img src="${esc(u)}-600.webp" alt="${esc(cap)}" loading="lazy" decoding="async"><span>${esc(cap)}</span></a>`).join("")}</div>
+    ${m.box ? `<p class="mood__box"><b>📦 Хайрцагт:</b> ${esc(m.box)}</p>` : ""}
+  </section>`;
+}
+let moodBeat = null;
+function bindMood(root) {
+  const el = root.querySelector("#mood");
+  if (moodBeat) { clearInterval(moodBeat); moodBeat = null; }
+  if (!el) return;
+  const sw = el.querySelector(".mood__sw");
+  let solid = MOOD_COLORS[0][1];
+  const set = (mode) => {
+    el.dataset.mode = mode;
+    el.querySelectorAll(".mood__mode").forEach((b) => b.classList.toggle("is-on", b.dataset.m === mode));
+    sw.hidden = mode !== "solid";
+    if (moodBeat) { clearInterval(moodBeat); moodBeat = null; }
+    if (mode === "solid") el.style.setProperty("--c", solid);
+    if (mode === "music") {
+      let k = 0;
+      const step = () => { el.style.setProperty("--c", MOOD_COLORS[k++ % 6][1]); el.classList.remove("is-beat"); void el.offsetWidth; el.classList.add("is-beat"); };
+      step();
+      moodBeat = setInterval(() => { if (!document.body.contains(el)) { clearInterval(moodBeat); moodBeat = null; return; } step(); }, 480);
+    }
+    if (window.fbq) try { fbq("trackCustom", "MoodMode", { mode }); } catch {}
+  };
+  el.querySelectorAll(".mood__mode").forEach((b) => b.addEventListener("click", () => set(b.dataset.m)));
+  el.querySelectorAll(".mood__dot").forEach((b) => b.addEventListener("click", () => {
+    solid = b.dataset.c;
+    el.querySelectorAll(".mood__dot").forEach((x) => x.classList.toggle("is-on", x === b));
+    el.style.setProperty("--c", solid);
+  }));
+}
 
 const carRpc = async (fn, body, ms = 12000) => {
   const bail = typeof AbortController === "function" ? new AbortController() : null;
@@ -2152,6 +2239,8 @@ function renderProduct(slug) {
 
     <a class="vidbtn" id="instVid" href="#" target="_blank" rel="noopener" hidden>▶ Угсрах бичлэг үзэх</a>
 
+    ${MOOD[p.slug] ? moodHtml(MOOD[p.slug]) : ""}
+
     ${F ? `<div class="pdp4__feat">${F.cards.map((c) => `<div class="pdp4__fcard${c.hero ? " pdp4__fcard--hero" : ""}"><i>${c.ic || featIcon(c.t + " " + c.d)}</i><b>${esc(c.t)}</b><span>${esc(c.d)}</span></div>`).join("")}</div>` : descBlock(p.desc)}
 
     <section class="pdp4__steps">
@@ -2177,6 +2266,7 @@ function renderProduct(slug) {
     <button class="share" type="button" data-slug="${esc(p.slug)}">Холбоос хуулах</button>`;
   wrap.appendChild(right);
   pdp.appendChild(wrap);
+  bindMood(right);
 
   views.product.addEventListener("pointerdown", () => (pdpTouched = true), { once: true });
   // typing in the order fields (keyboard, autofill) counts as touching the page too
