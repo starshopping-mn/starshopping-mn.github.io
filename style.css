@@ -1781,3 +1781,51 @@ body { letter-spacing: -0.01em; }
 .salebar--slim .salebar__mid s { color:rgba(255,255,255,.5); }
 .salebar--slim .salebar__clk { margin-left:auto; font-family:var(--font-display); font-variant-numeric:tabular-nums; font-size:.95rem; white-space:nowrap; }
 .salebar--slim .salebar__clk b { font-weight:700; }
+
+/* ==========================================================================
+   RG · «уур амьсгал» блок (2026-12-04) — гэрлийн бараанд захиалгын доорх харанхуй тайз.
+   ========================================================================== */
+.mood { margin-top: 1.6rem; }
+.mood__stage { position: relative; height: 380px; border-radius: 22px; overflow: hidden; background: radial-gradient(120% 80% at 50% 110%, #1b1630 0%, #0b0a12 55%, #07070b 100%); isolation: isolate; }
+.mood__wall { position: absolute; inset: -20% -10% 10%; z-index: -1; background: radial-gradient(38% 55% at 50% 48%, color-mix(in srgb, var(--c) 70%, transparent) 0%, color-mix(in srgb, var(--c) 22%, transparent) 45%, transparent 75%); filter: blur(6px); transition: background 0.35s ease; }
+.mood__floor { position: absolute; left: 0; right: 0; bottom: 0; height: 26%; z-index: -1; background: radial-gradient(45% 60% at 50% 30%, color-mix(in srgb, var(--c) 45%, transparent), transparent 70%); transition: background 0.35s ease; }
+.mood__lamp { position: absolute; left: 50%; bottom: 22px; height: calc(100% - 44px); transform: translateX(-50%); }
+.mood__lamp img { display: block; height: 100%; width: auto; position: relative; z-index: 1; }
+.mood__tube { position: absolute; z-index: 2; border-radius: 3px; background: var(--c); box-shadow: 0 0 6px 1px var(--c), 0 0 22px 4px color-mix(in srgb, var(--c) 70%, transparent), 0 0 60px 14px color-mix(in srgb, var(--c) 35%, transparent); transition: background 0.3s ease, box-shadow 0.3s ease; }
+.mood__tube::after { content: ""; position: absolute; inset: 0 30% 0 22%; border-radius: 2px; background: rgba(255, 255, 255, 0.55); filter: blur(1px); }
+.mood[data-mode="rainbow"] .mood__tube { background: linear-gradient(180deg, #ff3b2f, #ff9f1a, #ffe81a, #3dff5a, #19f0d0, #2f6bff, #9b3dff, #ff3df2, #ff3b2f); background-size: 100% 200%; animation: moodFlow 4s linear infinite; box-shadow: 0 0 22px 4px rgba(255, 255, 255, 0.18); }
+.mood[data-mode="rainbow"] .mood__wall { background: conic-gradient(from 0deg at 50% 50%, #ff3df255, #2f6bff55, #19f0d055, #ffd21f55, #ff3b2f55, #ff3df255); filter: blur(60px); animation: moodSpin 9s linear infinite; inset: 5% 10% 15%; border-radius: 50%; }
+.mood[data-mode="rainbow"] .mood__floor { background: radial-gradient(45% 60% at 50% 30%, rgba(160, 120, 255, 0.35), transparent 70%); }
+@keyframes moodFlow { to { background-position: 0 -200%; } }
+@keyframes moodSpin { to { transform: rotate(360deg); } }
+.mood.is-beat .mood__wall { animation: moodPulse 0.48s ease-out; }
+.mood.is-beat .mood__tube { animation: moodTube 0.48s ease-out; }
+@keyframes moodPulse { 0% { opacity: 1; transform: scale(1.12); } 100% { opacity: 0.55; transform: scale(1); } }
+@keyframes moodTube { 0% { filter: brightness(1.5); } 100% { filter: brightness(0.85); } }
+.mood__eq { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); display: none; gap: 4px; align-items: flex-end; height: 26px; z-index: 3; }
+.mood__eq b { width: 4px; border-radius: 2px; background: var(--c); height: 30%; animation: moodEq 0.48s ease-in-out infinite alternate; }
+.mood__eq b:nth-child(2n) { animation-duration: 0.36s; } .mood__eq b:nth-child(3n) { animation-duration: 0.6s; } .mood__eq b:nth-child(4n) { animation-delay: -0.2s; }
+@keyframes moodEq { to { height: 100%; } }
+.mood[data-mode="music"] .mood__eq { display: flex; }
+.mood__txt { position: absolute; left: 16px; top: 14px; right: 16px; z-index: 3; color: #fff; pointer-events: none; }
+.mood__txt h2 { font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5); max-width: 9.5em; }
+.mood__txt p { margin-top: 0.3rem; font-size: 0.78rem; color: rgba(255, 255, 255, 0.72); max-width: 13em; }
+.mood__modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+.mood__mode { font: inherit; font-size: 0.86rem; font-weight: 600; padding: 0.7rem 0.4rem; border-radius: 999px; border: 1px solid var(--line); background: var(--frame); color: var(--fg); cursor: pointer; }
+.mood__mode.is-on { background: #0b0a12; color: #fff; border-color: transparent; box-shadow: 0 6px 18px rgba(120, 60, 255, 0.28); }
+.mood__sw { display: flex; justify-content: center; gap: 10px; margin-top: 10px; }
+.mood__sw[hidden] { display: none; }
+.mood__dot { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; background: var(--d); box-shadow: 0 0 0 1px var(--line), 0 0 12px color-mix(in srgb, var(--d) 60%, transparent); cursor: pointer; }
+.mood__dot.is-on { box-shadow: 0 0 0 2px #0b0a12, 0 0 16px var(--d); }
+.mood__chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.mood__chips span { font-size: 0.78rem; font-weight: 600; padding: 0.42rem 0.7rem; border-radius: 999px; background: var(--frame); border: 1px solid var(--line); }
+.mood__h { margin-top: 1.3rem; font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; display: flex; justify-content: space-between; align-items: baseline; }
+.mood__h small { font-family: var(--font-body); font-size: 0.74rem; font-weight: 500; color: var(--fg-dim); }
+.mood__strip { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0.6rem -1px 0; padding-bottom: 6px; scrollbar-width: none; }
+.mood__strip::-webkit-scrollbar { display: none; }
+.mood__card { flex: 0 0 46%; scroll-snap-align: start; text-decoration: none; color: var(--fg); }
+.mood__card img { display: block; width: 100%; aspect-ratio: 1191 / 1920; object-fit: cover; border-radius: 14px; background: #111; }
+.mood__card span { display: block; margin-top: 0.35rem; font-size: 0.76rem; font-weight: 600; }
+.mood__box { margin-top: 0.9rem; font-size: 0.82rem; line-height: 1.45; padding: 0.75rem 0.9rem; border-radius: 14px; background: var(--card); }
+@media (prefers-reduced-motion: reduce) { .mood__tube, .mood__wall, .mood__eq b { animation: none !important; } }
+@media (min-width: 900px) { .mood__card { flex-basis: 31%; } .mood__stage { height: 440px; } }
