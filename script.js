@@ -1486,7 +1486,8 @@ const MOOD = {
     lamp: "/img/rgb-lamp.webp",
     tube: { l: 37.3, r: 34.7, t: 1.4, b: 5.6 },
     title: "Өрөөгөө өөрөө будаарай",
-    sub: "Товч дараад үз — гэрэл ингэж солигдоно",
+    sub: "Доорх товчийг дараад үзээрэй",
+    cue: "Товч дээр дар — гэрэл өнгөө солино",
     posters: [
       ["/img/rgb-poster-1", "Хөгжимд бүжиглэнэ"],
       ["/img/rgb-poster-2", "Тоглоомын ба зочны өрөөнд"],
@@ -1505,7 +1506,8 @@ const MOOD = {
     kind: "retro",
     set: "/img/rs5-set.webp",
     title: "Бүх үеийн тоглоом нэг дор",
-    sub: "Консолоо сонгоод цэсийг үз",
+    sub: "Доорх консол дээр дараад үзээрэй",
+    cue: "Консол дээр дар — ТВ-ийн цэс солигдоно",
     total: 40000,
     systems: [
       ["Денди", "14,000+", ["Super Mario", "Contra", "Танк", "Tetris", "Double Dragon"]],
@@ -1535,12 +1537,63 @@ function retroHtml(m) {
       </div></div>
       <img class="retro__set" src="${esc(m.set)}" alt="RS5 консол ба 2 джойстик" loading="lazy" decoding="async">
     </div>
+    <p class="mood__cue" aria-hidden="true"><span>👇</span> ${esc(m.cue || "Товч дээр дараад үзээрэй")}</p>
     <div class="retro__sys" role="group" aria-label="Консолын төрөл">${m.systems.map(([n], i) => `<button type="button" class="mood__mode${i === 0 ? " is-on" : ""}" data-i="${i}">${esc(n)}</button>`).join("")}</div>
     <p class="retro__big"><b id="retroTotal" data-to="${m.total}">${m.total.toLocaleString("en-US")}</b> тоглоом · 128GB</p>
     <div class="retro__facts">${m.facts.map((f) => `<span>${esc(f)}</span>`).join("")}</div>
     ${m.box ? `<p class="mood__box"><b>📦 Хайрцагт:</b> ${esc(m.box)}</p>` : ""}
   </section>`;
 }
+/* RG3 (2026-12-04, эзэн: «хүмүүс дарж болдгийг мэдэхгүй байна — хуруугаар чиглүүл»).
+   Хэрэглэгч хүрэх хүртэл: (1) товчны дээр «👇 … дар» гэсэн тод мөр анивчина, (2) 👆 хуруу товчнуудын
+   дээгүүр нүүж «дарж» харуулна, (3) тайз харагдах үед горим өөрөө 2.6с тутам солигдож юу болдгийг
+   үзүүлнэ, (4) тайзан дээр дарахад ч дараагийн горим руу шилжинэ. Анхны жинхэнэ дарлтаар бүгд зогсоно. */
+function moodCoach(el, group, btns, pick) {
+  if (!group || !btns.length) return;
+  const cue = el.querySelector(".mood__cue");
+  const hand = document.createElement("span");
+  hand.className = "mood__hand"; hand.setAttribute("aria-hidden", "true"); hand.textContent = "👆";
+  group.appendChild(hand);
+  let cur = Math.max(0, btns.findIndex((b) => b.classList.contains("is-on")));
+  let done = false, timer = null, seen = false;
+  const aim = (i) => {
+    const b = btns[i];
+    if (!b) return;
+    hand.style.left = `${b.offsetLeft + b.offsetWidth / 2}px`;
+    hand.style.top = `${b.offsetTop + b.offsetHeight - 4}px`;
+    btns.forEach((x, j) => x.classList.toggle("is-hint", j === i));
+  };
+  const next = () => (cur + 1) % btns.length;
+  const auto = () => {
+    if (done || !document.body.contains(el)) { clearInterval(timer); return; }
+    cur = next(); pick(cur, true); aim(next());
+  };
+  const stop = () => {
+    if (done) return;
+    done = true; clearInterval(timer);
+    hand.classList.add("is-gone"); btns.forEach((x) => x.classList.remove("is-hint"));
+    if (cue) cue.classList.add("is-done");
+  };
+  btns.forEach((b, i) => b.addEventListener("click", (e) => { if (e.isTrusted) { stop(); cur = i; } }));
+  el.querySelectorAll(".mood__dot").forEach((d) => d.addEventListener("click", (e) => { if (e.isTrusted) stop(); }));
+  const stage = el.querySelector(".mood__stage, .retro__stage");
+  if (stage) {
+    stage.style.cursor = "pointer";
+    stage.addEventListener("click", () => { stop(); cur = next(); pick(cur, false); });
+  }
+  requestAnimationFrame(() => aim(next()));
+  addEventListener("resize", () => { if (!done) aim(next()); }, { passive: true });
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((es) => {
+      const on = es.some((x) => x.isIntersecting);
+      if (on && !seen) { seen = true; aim(next()); }
+      clearInterval(timer);
+      if (on && !done) timer = setInterval(auto, 2600);
+    }, { threshold: 0.45 });
+    io.observe(stage || el);
+  }
+}
+
 let retroTick = null;
 function bindRetro(el, m) {
   const list = el.querySelector("#retroList");
@@ -1564,10 +1617,13 @@ function bindRetro(el, m) {
   show(0); step();
   if (retroTick) clearInterval(retroTick);
   retroTick = setInterval(() => { if (!document.body.contains(el)) { clearInterval(retroTick); retroTick = null; return; } step(); }, 850);
-  el.querySelectorAll(".retro__sys .mood__mode").forEach((b) => b.addEventListener("click", () => {
-    show(Number(b.dataset.i)); step();
-    if (window.fbq) try { fbq("trackCustom", "MoodMode", { mode: m.systems[Number(b.dataset.i)][0] }); } catch {}
-  }));
+  const sysBtns = [...el.querySelectorAll(".retro__sys .mood__mode")];
+  const pickSys = (i, isAuto) => {
+    show(i); step();
+    if (!isAuto && window.fbq) try { fbq("trackCustom", "MoodMode", { mode: m.systems[i][0] }); } catch {}
+  };
+  sysBtns.forEach((b) => b.addEventListener("click", () => pickSys(Number(b.dataset.i), false)));
+  moodCoach(el, el.querySelector(".retro__sys"), sysBtns, pickSys);
   /* 40,000 тоо харагдах үед 0-ээс гүйж өснө (нэг удаа) */
   const tot = el.querySelector("#retroTotal");
   const to = Number(tot.dataset.to) || 0;
@@ -1596,6 +1652,7 @@ function moodHtml(m) {
       <div class="mood__txt"><h2>${esc(m.title)}</h2><p>${esc(m.sub)}</p></div>
       <div class="mood__eq" aria-hidden="true">${"<b></b>".repeat(9)}</div>
     </div>
+    <p class="mood__cue" aria-hidden="true"><span>👇</span> ${esc(m.cue || "Товч дээр дараад үзээрэй")}</p>
     <div class="mood__modes" role="group" aria-label="Гэрлийн горим">
       <button type="button" class="mood__mode is-on" data-m="rainbow">🌈 Солонго</button>
       <button type="button" class="mood__mode" data-m="solid">🎨 Нэг өнгө</button>
@@ -1615,7 +1672,7 @@ function bindMood(root, slug) {
   if (el.classList.contains("retro")) return bindRetro(el, MOOD[slug]);
   const sw = el.querySelector(".mood__sw");
   let solid = MOOD_COLORS[0][1];
-  const set = (mode) => {
+  const set = (mode, isAuto) => {
     el.dataset.mode = mode;
     el.querySelectorAll(".mood__mode").forEach((b) => b.classList.toggle("is-on", b.dataset.m === mode));
     sw.hidden = mode !== "solid";
@@ -1627,9 +1684,20 @@ function bindMood(root, slug) {
       step();
       moodBeat = setInterval(() => { if (!document.body.contains(el)) { clearInterval(moodBeat); moodBeat = null; return; } step(); }, 480);
     }
-    if (window.fbq) try { fbq("trackCustom", "MoodMode", { mode }); } catch {}
+    if (!isAuto && window.fbq) try { fbq("trackCustom", "MoodMode", { mode }); } catch {}
   };
-  el.querySelectorAll(".mood__mode").forEach((b) => b.addEventListener("click", () => set(b.dataset.m)));
+  const modeBtns = [...el.querySelectorAll(".mood__modes .mood__mode")];
+  modeBtns.forEach((b) => b.addEventListener("click", () => set(b.dataset.m, false)));
+  let ci = 0;
+  moodCoach(el, el.querySelector(".mood__modes"), modeBtns, (i, isAuto) => {
+    const mode = modeBtns[i].dataset.m;
+    if (mode === "solid") {
+      /* өөрөө үзүүлэхдээ / тайзан дээр дарахад нэг өнгийг ээлжлэн солино */
+      ci = (ci + 1) % MOOD_COLORS.length; solid = MOOD_COLORS[ci][1];
+      el.querySelectorAll(".mood__dot").forEach((x) => x.classList.toggle("is-on", x.dataset.c === solid));
+    }
+    set(mode, isAuto);
+  });
   el.querySelectorAll(".mood__dot").forEach((b) => b.addEventListener("click", () => {
     solid = b.dataset.c;
     el.querySelectorAll(".mood__dot").forEach((x) => x.classList.toggle("is-on", x === b));
