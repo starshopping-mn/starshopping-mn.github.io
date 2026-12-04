@@ -86,6 +86,7 @@ function renderWp(DATA, QUERY) {
     + '.wp-fr em{font-style:normal;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}'
     + '.wp-lr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:8px 0;border-bottom:1px solid var(--ln3);font-size:12.5px;align-items:baseline}.wp-lr:last-child{border-bottom:0}'
     + '.wp-lr span{color:var(--ink2);min-width:0;overflow-wrap:anywhere}.wp-lr b{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}.wp-lr b.g{color:var(--good)}.wp-lr b.r{color:var(--crit)}.wp-lr b.y{color:var(--warn)}'
+    + '.wp-wait{font-size:12.5px;font-weight:600;padding:7px 10px;border-radius:9px;border-left:3px solid var(--f3);background:var(--s2);line-height:1.45;color:var(--ink)}.wp-wait.me{border-left-color:var(--gold)}.wp-wait.ok{border-left-color:var(--good)}.wp-wait span{font-weight:400;color:var(--mut)}'
     + '.wp-sm{font-size:11.5px;color:var(--mut);line-height:1.5}.wp-emp{font-size:12.5px;color:var(--mut);padding:10px 2px;line-height:1.5}'
     + '.wp-dt{background:var(--s1);border:1px solid var(--ln);border-radius:14px;padding:12px 16px;font-size:12.5px;color:var(--ink2)}.wp-dt summary{cursor:pointer;font-weight:650;color:var(--ink)}.wp-dt p{margin:8px 0 0;line-height:1.55}'
     + '.wp-sv{display:block;width:100%;height:auto}';
@@ -116,9 +117,30 @@ function renderWp(DATA, QUERY) {
     return '<div class="wp-val">' + (has(v.sub) ? 'Монгол дахь орлуулагч: ' + esc(v.sub) + (has(v.sub_mnt) ? ' <b>~' + num(v.sub_mnt) + '₮</b>' : '') : '')
       + (has(v.our_mnt) ? ' → манай үнэ цэнэ <b>' + num(v.our_mnt) + '₮</b>' : '') + (has(v.note) ? ' · ' + esc(v.note) : '') + '</div>';
   };
+  /* NB (12/04, эзэн «юу хүлээж байгааг карт бүр дээр хэл»): нэг мөрөнд дараагийн алхам, хэн, хэзээ. Судлаач 13:07 ба 21:07, ажиллагаанд ~5 карт. */
+  const NEXT = (() => { const u = new Date(Date.now() + 8 * 3600000), hm = u.getUTCHours() * 60 + u.getUTCMinutes();
+    return hm < 787 ? ['өнөөдөр 13:07', 'өнөөдөр 21:07', 'маргааш 13:07', 'маргааш 21:07'] : hm < 1267 ? ['өнөөдөр 21:07', 'маргааш 13:07', 'маргааш 21:07', 'нөгөөдөр 13:07'] : ['маргааш 13:07', 'маргааш 21:07', 'нөгөөдөр 13:07', 'нөгөөдөр 21:07']; })();
+  const needDeep = (c) => { const f = c.fin || {}; if (has(f.hold) || has(f.test_id)) return false;
+    return !has(f.landed_mnt) || (has(f.sell_mnt) && !f.mn_checked) || (f.mn_checked && !has((c.eval || {}).p)); };
+  const DQ = finals.filter(needDeep).sort((x, y) => (x.lane === 'owner' ? 0 : 1) - (y.lane === 'owner' ? 0 : 1) || n(x.id) - n(y.id)).map((c) => n(c.id));
+  const when = (c) => { const i = DQ.indexOf(n(c.id)); if (i < 0) return ''; const k = Math.floor(i / 5);
+    return ' <span>· Судлаач ' + (k < NEXT.length ? NEXT[k] : 'хэдэн өдрийн дараа') + ' · дараалалд ' + (i + 1) + '/' + DQ.length + '</span>'; };
+  const waitLine = (c) => {
+    const f = c.fin || {}, ev = c.eval || {}, wp = A(c.proofs).filter((x) => !has(x.v)).length;
+    if (c.status !== 'owner_ok' || has(f.hold)) return '';
+    if (has(f.test_id)) return '<div class="wp-wait ok">✅ Тестэд орсон — «Тест» хуудаст</div>';
+    if (!has(f.landed_mnt)) return '<div class="wp-wait">⏳ Хүлээж байна: 1688-ийн өртөг (үнэ бичих талбар өртөг олдсоны дараа гарна)' + when(c) + '</div>';
+    if (!has(f.sell_mnt)) return '<div class="wp-wait me">✍️ Таны алхам: доор зарах үнээ бич</div>';
+    if (has(f.mn_redo)) return '<div class="wp-wait">⏳ Хүлээж байна: Монголын зарагчийн постын зураг' + when(c) + '</div>';
+    if (!f.mn_checked) return '<div class="wp-wait">⏳ Хүлээж байна: Монголын шалгалт (үнэ хадгалагдсан ✓)' + when(c) + '</div>';
+    if (wp) return '<div class="wp-wait me">✍️ Таны алхам: ' + wp + ' постыг «Мөн / Биш» дар</div>';
+    if (!has(ev.p)) return '<div class="wp-wait">⏳ Хүлээж байна: ялах магадлалын үнэлгээ' + when(c) + '</div>';
+    if (f.ready) return '<div class="wp-wait me">✍️ Таны алхам: «Тест» хуудсанд шийдвэр гарга (ялах магадлал ' + n(ev.p) + '%)</div>';
+    return '';
+  };
   const fin = (c) => {
     const f = c.fin || {};
-    let h = '';
+    let h = waitLine(c);
     if (has(f.hold)) h += '<div class="wp-val">⏸ Хүлээлгэнд: ' + esc(f.hold) + '</div>';
     if (has(f.landed_mnt)) {
       const land = n(f.landed_mnt), min = has(f.min_sell_mnt) ? n(f.min_sell_mnt) : land + 42000;
@@ -130,12 +152,12 @@ function renderWp(DATA, QUERY) {
         + '<div class="wp-sm">35,000₮ ашиг гарах доод үнэ <b>' + num(min) + '₮</b> · үнээ бичихэд ашиг шууд бодогдоно</div>'
         + (has(f.cost_note) ? '<details class="wp-cn"><summary>1688-ийн тэмдэглэл</summary>' + esc(f.cost_note) + '</details>' : '')
         + '<div class="wp-ot"></div></div>';
-    } else if (c.status === 'owner_ok' && !has(f.hold)) h += '<div class="wp-val">1688-ийн өртөг: хараахан шалгаагүй (дараагийн ажиллагаанд).</div>';
+    } /* NB: «хараахан шалгаагүй» мөрийг waitLine орлосон */
     const npf = A(c.proofs).length; /* MS 11/30: «Мөн / Биш» товч яагаад алга вэ гэдгийг карт бүрт тод хэлнэ */
     if (has(f.mn_redo)) h += '<div class="wp-val">Монголын шалгалт: зарагч олдсон, гэхдээ постын зураг хараахан нэмэгдээгүй — <b>дараагийн ажиллагаанд</b> (өдөр бүр 15:07) зураг нэмэгдэж, энд «Мөн / Биш» товч гарна. Одоо чамаас хүлээх зүйлгүй.</div>';
     else if (f.mn && f.mn_checked) h += '<div class="wp-val">Монголын шалгалт: ' + A(f.mn.queries).length + ' хайлт хийсэн · '
       + (npf ? npf + ' пост доор — «Мөн / Биш» дар' : '<b>Монголд ижил бараа олдоогүй</b> — батлах пост алга') + (f.test_id ? ' · <b>тестэд орсон</b> — «Тест» хуудаст' : f.ready ? ' · <b style="color:var(--good)">тестэд бэлэн</b> — Telegram-аар мэдэгдсэн, тест эхлүүлэх эсэхийг чи шийднэ' : '') + '</div>';
-    else if (c.status === 'owner_ok' && !has(f.hold)) h += '<div class="wp-val">Монголын шалгалт: хараахан хийгээгүй (дараагийн ажиллагаанд).</div>';
+    /* NB: «Монголын шалгалт: хараахан» мөрийг waitLine орлосон */
     /* MZ (12/01): судлаачийн үнэлгээ Хайлт хуудсанд ч харагдана + «Тест» хуудсанд орохын тулд юу дутуу байгааг хэлнэ */
     const ev = c.eval || {}, waitP = A(c.proofs).filter((x) => !has(x.v)).length;
     if (has(ev.p)) {
