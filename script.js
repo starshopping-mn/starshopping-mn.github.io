@@ -1498,12 +1498,92 @@ const MOOD = {
     ],
     box: "Гэрлийн хоолой (угсардаг хэсгүүд) · дугуй суурь · пульт · USB кабель",
   },
+  /* RG2 (2026-12-04, эзэн «RS5-д ч ийм сонирхолтой хэсэг»): ТВ дээрх ретро цэс — консолын төрлөө сонгоход
+     тухайн төрлийн тоглоомын тоо ба жинхэнэ нэрс гүйнэ. Нэрс = барааны тайлбар/постерт байгаа жагсаалт.
+     Брэнд лого, дүр зураг ашиглахгүй (эзний дүрэм); консол+джойстик = манай rs5-6 бодит зургаас. */
+  "rs5-togloomyn-konsol": {
+    kind: "retro",
+    set: "/img/rs5-set.webp",
+    title: "Бүх үеийн тоглоом нэг дор",
+    sub: "Консолоо сонгоод цэсийг үз",
+    total: 40000,
+    systems: [
+      ["Денди", "14,000+", ["Super Mario", "Contra", "Танк", "Tetris", "Double Dragon"]],
+      ["Сега", "4,800+", ["Sonic", "Mortal Kombat", "Aladdin"]],
+      ["Аркад", "2,000+", ["Street Fighter II", "Metal Slug 1–5", "King of Fighters 94–2003", "Final Fight", "Cadillacs & Dinosaurs"]],
+      ["Super Nintendo", "8,000+", ["Donkey Kong", "Zelda", "Street Fighter II"]],
+      ["N64 · 3D", "3D", ["Super Mario 64", "Mario Kart 64", "GoldenEye 007"]],
+      ["PSP · 3D", "3D", ["God of War", "GTA Vice City Stories", "GTA Chinatown Wars"]],
+      ["Game Boy", "6,600+", ["Pokemon", "Zelda", "Naruto"]],
+    ],
+    facts: ["🎮 2 утасгүй джойстик", "📺 HDMI · ТВ-д залгаад л", "💾 Хадгалаад үргэлжлүүлнэ"],
+    box: "Консол · 2 утасгүй джойстик · USB хүлээн авагч · HDMI ба Type-C кабель · адаптер · 128GB карт · заавар",
+  },
 };
 const MOOD_COLORS = [
   ["Ягаан", "#ff3df2"], ["Цэнхэр", "#2f6bff"], ["Оюу", "#19f0d0"], ["Ногоон", "#39ff5a"],
   ["Шар", "#ffd21f"], ["Улаан", "#ff2b3a"], ["Дулаан", "#ffcf8a"],
 ];
+function retroHtml(m) {
+  return `<section class="mood retro" id="mood">
+    <div class="retro__stage">
+      <div class="mood__txt"><h2>${esc(m.title)}</h2><p>${esc(m.sub)}</p></div>
+      <div class="retro__tv"><div class="retro__scr">
+        <div class="retro__bar"><b id="retroSys"></b><span id="retroCnt"></span></div>
+        <ol class="retro__list" id="retroList"></ol>
+        <div class="retro__foot">▶ A — тоглох · 👥 2 тоглогч</div>
+      </div></div>
+      <img class="retro__set" src="${esc(m.set)}" alt="RS5 консол ба 2 джойстик" loading="lazy" decoding="async">
+    </div>
+    <div class="retro__sys" role="group" aria-label="Консолын төрөл">${m.systems.map(([n], i) => `<button type="button" class="mood__mode${i === 0 ? " is-on" : ""}" data-i="${i}">${esc(n)}</button>`).join("")}</div>
+    <p class="retro__big"><b id="retroTotal" data-to="${m.total}">${m.total.toLocaleString("en-US")}</b> тоглоом · 128GB</p>
+    <div class="retro__facts">${m.facts.map((f) => `<span>${esc(f)}</span>`).join("")}</div>
+    ${m.box ? `<p class="mood__box"><b>📦 Хайрцагт:</b> ${esc(m.box)}</p>` : ""}
+  </section>`;
+}
+let retroTick = null;
+function bindRetro(el, m) {
+  const list = el.querySelector("#retroList");
+  const sys = el.querySelector("#retroSys");
+  const cnt = el.querySelector("#retroCnt");
+  let k = 0;
+  const show = (i) => {
+    const [n, c, games] = m.systems[i];
+    sys.textContent = n.toUpperCase();
+    cnt.textContent = /\d/.test(c) && c !== "3D" ? `${c} тоглоом` : "3D тоглоом";
+    list.innerHTML = games.concat(["…"]).map((g) => `<li>${esc(g)}</li>`).join("");
+    k = 0;
+    el.querySelectorAll(".retro__sys .mood__mode").forEach((b) => b.classList.toggle("is-on", Number(b.dataset.i) === i));
+    list.classList.remove("is-new"); void list.offsetWidth; list.classList.add("is-new");
+  };
+  const step = () => {
+    const items = list.querySelectorAll("li");
+    items.forEach((li, j) => li.classList.toggle("is-sel", j === k % Math.max(1, items.length - 1)));
+    k++;
+  };
+  show(0); step();
+  if (retroTick) clearInterval(retroTick);
+  retroTick = setInterval(() => { if (!document.body.contains(el)) { clearInterval(retroTick); retroTick = null; return; } step(); }, 850);
+  el.querySelectorAll(".retro__sys .mood__mode").forEach((b) => b.addEventListener("click", () => {
+    show(Number(b.dataset.i)); step();
+    if (window.fbq) try { fbq("trackCustom", "MoodMode", { mode: m.systems[Number(b.dataset.i)][0] }); } catch {}
+  }));
+  /* 40,000 тоо харагдах үед 0-ээс гүйж өснө (нэг удаа) */
+  const tot = el.querySelector("#retroTotal");
+  const to = Number(tot.dataset.to) || 0;
+  if ("IntersectionObserver" in window && to) {
+    const io = new IntersectionObserver((es) => {
+      if (!es.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      const t0 = performance.now();
+      const run = (t) => { const f = Math.min(1, (t - t0) / 1400); tot.textContent = Math.round(to * (1 - Math.pow(1 - f, 3))).toLocaleString("en-US"); if (f < 1) requestAnimationFrame(run); };
+      requestAnimationFrame(run);
+    }, { threshold: 0.6 });
+    io.observe(tot);
+  }
+}
 function moodHtml(m) {
+  if (m.kind === "retro") return retroHtml(m);
   const t = m.tube;
   return `<section class="mood" id="mood" data-mode="rainbow" style="--c:#ff3df2">
     <div class="mood__stage">
@@ -1528,10 +1608,11 @@ function moodHtml(m) {
   </section>`;
 }
 let moodBeat = null;
-function bindMood(root) {
+function bindMood(root, slug) {
   const el = root.querySelector("#mood");
   if (moodBeat) { clearInterval(moodBeat); moodBeat = null; }
   if (!el) return;
+  if (el.classList.contains("retro")) return bindRetro(el, MOOD[slug]);
   const sw = el.querySelector(".mood__sw");
   let solid = MOOD_COLORS[0][1];
   const set = (mode) => {
@@ -2266,7 +2347,7 @@ function renderProduct(slug) {
     <button class="share" type="button" data-slug="${esc(p.slug)}">Холбоос хуулах</button>`;
   wrap.appendChild(right);
   pdp.appendChild(wrap);
-  bindMood(right);
+  bindMood(right, p.slug);
 
   views.product.addEventListener("pointerdown", () => (pdpTouched = true), { once: true });
   // typing in the order fields (keyboard, autofill) counts as touching the page too
