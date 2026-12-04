@@ -232,7 +232,8 @@ function renderReach(DATA, QUERY) {
   if (!acts.length) o('<div class="sb mu">Одоохондоо засвар алга.</div>');
   else {
     o('<div class="tln">');
-    acts.forEach((a) => {
+    acts.forEach((a, ai) => {
+      if (ai === 12) o('</div><details style="margin-top:10px"><summary class="sb" style="cursor:pointer;font-weight:650">Өмнөх засварууд (' + (acts.length - 12) + ')</summary><div class="tln" style="margin-top:10px">');
       const f = FIX[a.kind] || [a.kind, ''];
       const M = MODE[a.mode] || ['nt', a.mode];
       const st = a.status === 'failed' ? ['cr', STATUS.failed] : a.status === 'done' ? ['ok', STATUS.done] : a.status === 'planned' ? ['wr', STATUS.planned] : ['nt', STATUS[a.status] || a.status];
@@ -253,7 +254,7 @@ function renderReach(DATA, QUERY) {
       }
       o('</div></div>');
     });
-    o('</div>');
+    o('</div>' + (acts.length > 12 ? '</details>' : ''));
   }
   o('</section>');
 

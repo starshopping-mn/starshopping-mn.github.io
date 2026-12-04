@@ -1425,7 +1425,7 @@ function renderResearch(DATA, QUERY) {
   kpi('Орох зах зээл', ENTRY ? ENTRY.category : '—', ENTRY ? (SURE ? 'хаалга давсан · ' : 'ТААМАГ · шалгалт ' + n(COV0.pct) + '% · ') + n(ENTRY.viable_pages_180) + ' хуудас' : 'хаалга давсан категори алга', ENTRY ? (SURE ? 'good' : 'warn') : '');
   kpi('Хаалга', VP ? mnt(VP) : '—', 'бараа+карго ' + Math.round(n(R.cost_ratio_assumed) * 100) + '% · ' + mnt(R.min_contribution_mnt) + ' үлдэнэ');
   kpi('Монгол reel', n(H.reels_usable) + ' / 15', 'ашиглагдах · нийт ' + n(H.reels), n(H.reels_usable) >= 15 ? 'good' : 'warn');
-  kpi('Гадаад олдвор', String(glob.length), glob.filter((g) => g.screened).length + ' шүүгдсэн');
+  kpi('Гадаад олдвор', String(has(d.global_total) ? d.global_total : glob.length), (has(d.global_screened) ? d.global_screened : glob.filter((g) => g.screened).length) + ' шүүгдсэн');
   const COV = (RANK.coverage || {});
   kpi('Шалгалт', n(COV.pct) + '%', n(COV.verified_180) + '/' + n(COV.ads_180) + ' зар (180+) · ' + n(VER.pending) + ' хүлээгдэж', n(COV.pct) >= 80 ? 'good' : 'warn');
   // Видео үйлдвэрийн бэлэн байдал (эзэнтэй тохирсон, 2026-09-24): 15 ашиглагдах reel + hook-ийн эрэмбэ,
@@ -1436,7 +1436,7 @@ function renderResearch(DATA, QUERY) {
 
   // ── табууд
   const TABS = [['rank', 'Ранк', rankCats.length], ['pack', 'Орох багц', PACK ? A(PACK.niches).length : 0], ['cat', 'Категори · hook', cats.length], ['mn', 'Монгол reel', reels.length],
-                ['global', 'Гадаад viral', glob.length], ['lag', 'Хоцрогдол', n(LAG.products)]];
+                ['global', 'Гадаад viral', has(d.global_total) ? d.global_total : glob.length], ['lag', 'Хоцрогдол', n(LAG.products)]];
   o('<nav class="tabs">' + TABS.map((t) => '<a class="' + (t[0] === TAB ? 'on' : '') + '" href="' + link(t[0]) + '">'
     + esc(t[1]) + '<em>' + t[2] + '</em></a>').join('') + '</nav>');
 
@@ -1619,6 +1619,8 @@ function renderResearch(DATA, QUERY) {
   if (TAB === 'global') {
     o('<p class="lead">Гадаадад viral, Монголд хараахан байхгүй. «бараанаас» viral болсон нь Монголд дамжих магадлал өндөр; '
       + '«бүтээгчээс» болсон нь бага. Шүүгээгүй бол /form/sku дээр өртөг, жинг шалгана.</p>');
+    o('<style>.card{min-width:0;overflow-wrap:anywhere}.card .ln,.card .nt,.card .pn{overflow-wrap:anywhere;min-width:0}</style>');
+    if (n(d.global_total) > glob.length) o('<p class="lead">Үзэлтээр эхний ' + glob.length + '-г харуулж байна (нийт ' + n(d.global_total) + ').</p>');
     if (!glob.length) o('<div class="em">Гадаад олдвор алга.</div>');
     glob.forEach((g) => {
       o('<div class="card"><div class="t1"><span class="pn">' + esc(g.product || '—') + '</span>');
@@ -1686,7 +1688,7 @@ function renderResearch(DATA, QUERY) {
         + '</td><td class="nm">' + (has(m.median_lag) ? Math.round(m.median_lag) + ' хоног' : '—') + '</td><td class="nm">'
         + (has(m.p25) ? Math.round(m.p25) + '…' + Math.round(m.p75) : '—') + '</td></tr>'));
       o('</table></div>');
-      o('<div class="h3">Бараа бүрээр</div><div class="sc"><table><tr><th>Бараа · хайх үг</th><th>Зах зээл</th><th>Гадаадад анх</th><th>Монголд анхны зар</th><th>Хоцрогдол</th><th></th></tr>');
+      o('<div class="h3">Бараа бүрээр' + (n(LAG.rows_total) > A(LAG.rows).length ? ' — эхний ' + A(LAG.rows).length + ' (нийт ' + n(LAG.rows_total) + ')' : '') + '</div><div class="sc"><table><tr><th>Бараа · хайх үг</th><th>Зах зээл</th><th>Гадаадад анх</th><th>Монголд анхны зар</th><th>Хоцрогдол</th><th></th></tr>');
       A(LAG.rows).forEach((r) => o('<tr><td>' + esc(r.product) + '<div class="cm">' + esc(A(r.terms).join(', ')) + '</div></td><td>' + esc(MK[r.market] || r.market) + '</td><td class="nm">' + esc(r.first_seen_on || '—')
         + '</td><td class="nm">' + esc(r.mn_started_on || 'хүлээгдэж буй') + '</td><td class="nm">' + (has(r.lag_days) ? n(r.lag_days) + 'х' : '—')
         + '</td><td>' + (url(r.found_url) ? '<a class="go" href="' + url(r.found_url) + '" target="_blank" rel="noopener">үзэх</a>' : '') + '</td></tr>'));

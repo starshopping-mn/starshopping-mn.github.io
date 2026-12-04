@@ -162,6 +162,34 @@ function ssNav(on, themeQ) {
         return r.json();
       });
   };
+  /* ---- Алдаа нуугдахгүй (блок BA, 2026-12-04) ----
+     «Нөөц · PO» хуудасны дотоод скрипт 10/30-наас задрахгүй болж бүх товч 5 долоо хоног чимээгүй ажиллаагүй. Одоо:
+       1) хуудас бүрийн <head>-д жижиг сонсогч орж скриптийн алдааг барина (document.open() сонсогчдыг арилгадаг тул хуудастай хамт бичигдэнэ);
+       2) алдаа гармагц зүүн доор улаан тууз гарч, board_err-ээр бүртгэгдэнэ (🩺 тэмдэг, эрүүл мэндийн шалгалтад орно);
+       3) нэмэлт хэсгийн өгөгдөл ирээгүй бол (өмнө нь чимээгүй алгасдаг байсан) мөн бүртгэнэ. Бүтэн шалгалт: ?view=audit (audit.js). */
+  var EH = '<script>(function(){window.__ssE=window.__ssE||[];function p(m,s){m=String(m||"");if(!m||/ResizeObserver|^Script error\\.?$/.test(m))return;if(window.__ssE.length<8)window.__ssE.push({msg:m.slice(0,300),src:String(s||"").slice(0,120)});if(window.ssErrFlush)window.ssErrFlush()}'
+    + 'window.addEventListener("error",function(e){p(e.message,((e.filename||"").split("/").pop()||"")+":"+(e.lineno||0))});window.addEventListener("unhandledrejection",function(e){var r=e.reason;p("promise: "+((r&&r.message)||r),"")})})();</scr' + 'ipt>';
+  var sentErr = {}, hadJsErr = false;
+  function errChip() {
+    if (!hadJsErr || !document.body || document.getElementById('ssErr')) return;
+    var el = document.createElement('a'); el.id = 'ssErr'; el.href = '/board/?view=audit';
+    el.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:9999;max-width:min(420px,calc(100vw - 24px));font:600 12px/1.4 system-ui,sans-serif;padding:9px 13px;border-radius:12px;background:#b42318;color:#fff;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.25)';
+    el.textContent = '⚠ Энэ хуудасны скрипт алдаатай — зарим товч ажиллахгүй байж магадгүй. Бүртгэгдлээ · шалгалт нээх';
+    document.body.appendChild(el);
+  }
+  function report(kind, msg, src) {
+    try {
+      if (kind === 'js') { hadJsErr = true; errChip(); }
+      var id = kind + '|' + msg;
+      if (sentErr[id]) return;
+      sentErr[id] = 1;
+      window.ssRpc('board_err', { view: view, kind: kind, msg: String(msg).slice(0, 400), src: src || '', ua: navigator.userAgent.slice(0, 150) }).catch(function () { /* сүлжээ */ });
+    } catch (e) { /* алдаа бүртгэгч хэзээ ч хуудсыг унагахгүй */ }
+  }
+  window.ssErrFlush = function () {
+    var list = window.__ssE || [];
+    while (list.length) { var e = list.shift(); report('js', e.msg, e.src); }
+  };
   /* ---- Унахгүй ачаалалт (блок GZ, 2026-11-13) ----
      Эзэн: «?view=money — Cannot read properties of null (reading 'out_business')». Нэг жагсаалтад ганц хоосон
      мөр ирэхэд зурагч унаж, хуудас бүхэлдээ алдааны дэлгэц болдог байв. Гурван давхар хамгаалалт:
@@ -244,7 +272,8 @@ function ssNav(on, themeQ) {
     return false;
   }
   function fetchAll() {
-    var ex = Object.keys(V.extra).map(function (name) { return { name: name, p: xget(V.extra[name]).catch(function () { return null; }) }; });
+    var lost = [];
+    var ex = Object.keys(V.extra).map(function (name) { return { name: name, p: xget(V.extra[name]).catch(function () { lost.push(name); return null; }) }; });
     if (view === 'research' && q.tab === 'pack' && q.c) ex.push({ name: 'pack', p: get('pack', '&c=' + encodeURIComponent(q.c)) });
     return Promise.all([get(V.data, PQ)].concat(ex.map(function (x) { return x.p; }))).then(function (res) {
       var d = scrub(res[0] || {});
@@ -252,8 +281,9 @@ function ssNav(on, themeQ) {
       var html;
       try { html = window[V.render](d, q); if (typeof html !== 'string' || !html) throw new Error('хоосон хуудас'); }
       catch (er) { er.render = true; throw er; }   // өгөгдөл ирсэн ч зурж чадаагүй — дахин татаад нэмэргүй
-      html = stamp(html.replace('<style>', '<meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="board.css?t=' + (Date.now() / 60000 | 0) + '"><style>'));
+      html = stamp(html.replace('<style>', EH + '<meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="board.css?t=' + (Date.now() / 60000 | 0) + '"><style>'));
       remember(html); stash(html);
+      if (lost.length) report('data', 'хэсгийн өгөгдөл ирсэнгүй: ' + lost.join(', '));
       return html;
     });
   }
@@ -290,6 +320,7 @@ function ssNav(on, themeQ) {
     if (hs.length && cur.length && hs[hs.length - 1].textContent !== cur[cur.length - 1].textContent) cur[cur.length - 1].textContent = hs[hs.length - 1].textContent;
     restore(st);
     themeBtn();
+    errChip();
   }
   function refresh(force) {
     if (painting) return;
@@ -323,7 +354,7 @@ function ssNav(on, themeQ) {
         if (!h || !h.overall || h.overall === 'none') return;
         var el = document.getElementById('ssHealth');
         if (!el) {
-          el = document.createElement('a'); el.id = 'ssHealth'; el.href = '/board/';
+          el = document.createElement('a'); el.id = 'ssHealth'; el.href = '/board/?view=audit';
           el.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:9999;font:12px/1 system-ui,sans-serif;padding:8px 12px;border-radius:999px;color:#fff;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.25)';
           document.body.appendChild(el);
         }
@@ -396,7 +427,7 @@ function ssNav(on, themeQ) {
     setInterval(tick, T); setInterval(health, 600000);
   }
 
-  function show(html) { document.open(); document.write(html); document.close(); live(); themeBtn(); }
+  function show(html) { document.open(); document.write(html); document.close(); live(); themeBtn(); window.ssErrFlush(); errChip(); }
   function boot(attempt) {
     var warm = attempt === 0 ? unstash() : null;
     if (warm) {   // энэ табд өмнө нь зурсан хуудас: шууд харуулаад цаанаа шинэчилнэ
@@ -414,6 +445,7 @@ function ssNav(on, themeQ) {
         gate.innerHTML = '<h1>Starshopping · Самбар</h1><p>Ачааллаж байна… (дахин оролдож байна ' + (attempt + 1) + '/2)</p>';
         return setTimeout(function () { boot(attempt + 1); }, 1500 * (attempt + 1));
       }
+      report(e && e.render ? 'render' : 'data', why);
       var c = recall();
       if (c) {
         // сүүлд амжилттай зурсан хуудас + тууз; цаанаа 20 сек тутам дахин оролдож, амжмагц тууз өөрөө алга болно
@@ -435,5 +467,6 @@ function ssNav(on, themeQ) {
       });
     });
   }
+  if (q.view === 'audit' && typeof window.ssAudit === 'function') { window.ssAudit({ VIEWS: VIEWS, xget: xget, scrub: scrub, q: q }); return; }   // блок BA: самбарын өөрийн шалгалт
   boot(0);
 })();
