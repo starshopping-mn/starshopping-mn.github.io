@@ -19,7 +19,15 @@ function renderOrders(DATA, QUERY) {
   const ago = (s) => { if (!s) return ''; const h = (Date.now() - new Date(s).getTime()) / 36e5; return h < 1 ? Math.round(h * 60) + ' мин' : h < 48 ? Math.round(h) + ' цаг' : Math.round(h / 24) + ' хоног'; };
 
   const C = d.counts || {}, F = d.facets || {}, FL = d.filters || {};
-  const O = A(d.orders), CALL = A(d.call_list);
+  const O_ALL = A(d.orders), CALL_ALL = A(d.call_list);
+  // WT (2026-12-07, эзэн): бараа нь ирээгүй тест/урьдчилсан барааны нээлттэй мөрийг үндсэн табуудаас салгаж «⏳ Ирэхийг хүлээж» табд харуулна.
+  // Бараа live болох эсвэл нөөцтэй (stock_ok) болмогц мөр үндсэн табууд руу өөрөө буцна. Хайлт (?q=) хийхэд бүгд хуучнаараа харагдана.
+  const isArrive = (r) => !has(Q.q) && (r.mode === 'test' || r.mode === 'preorder') && !r.stock_ok && ['lead', 'order', 'confirmed'].indexOf(r.stage) >= 0 && !r.shipped_at;
+  const ARRV = O_ALL.filter(isArrive), ARRV_ID = {};
+  ARRV.forEach((r) => { ARRV_ID[r.order_id] = 1; });
+  const O = O_ALL.filter((r) => !ARRV_ID[r.order_id]), CALL = CALL_ALL.filter((r) => !(r && ARRV_ID[r.order_id]));
+  const arrN = (f) => ARRV.filter(f).length;
+  const CK = { lead: n(C.lead) - arrN((r) => r.stage === 'lead'), confirmed: n(C.confirmed) - arrN((r) => r.stage === 'confirmed'), call_ready: n(C.call_ready) - arrN((r) => r.stage === 'lead' && r.call_ready) };
   const LS = d.lead_sms && typeof d.lead_sms === 'object' ? d.lead_sms : {}, LST = d.lead_sms_stat || {};   /* NK 12/02: сонирхолд хаяг асуух SMS */
   const DIST = A(Array.isArray(d.districts) ? d.districts : d.districts && (d.districts.districts || d.districts.body) || []); // C1b: district_list() → {districts:[…]}
   const addressed = O.filter((r) => ['order', 'confirmed', 'delivered', 'paid'].indexOf(r.stage) >= 0);
@@ -76,7 +84,7 @@ function renderOrders(DATA, QUERY) {
 
   const out = [];
   // v3 (2026-10-22): хэсгүүдийг таб болгоно — буферт зурж, төгсгөлд нэг л таб харагдана. Хэсэг бүрийн агуулга хэвээр.
-  const T = { main: [], dsp: [], nx: [], rural: [], wait: [], lead: [], other: [] };
+  const T = { main: [], dsp: [], nx: [], rural: [], wait: [], lead: [], arr: [], other: [] };
   let cur = out;
   const o = (s) => cur.push(s);
   o('<!doctype html><html lang="mn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Starshopping · Захиалга</title>');
@@ -102,6 +110,7 @@ function renderOrders(DATA, QUERY) {
     + '.fbox{margin:8px 0 12px}.fbox>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.fbox>summary::-webkit-details-marker{display:none}.fbox .chips{display:inline-flex;gap:4px;flex-wrap:wrap;align-items:center}.fbox[open] .flt{margin-top:8px}'
     + '.otabs{display:flex;gap:4px;flex-wrap:wrap;margin:12px 0 10px;padding:4px;background:var(--s2);border-radius:12px}.otb{flex:1 1 auto;min-width:120px;padding:9px 12px;border:0;border-radius:9px;background:transparent;color:var(--ink2);font:600 13px system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px}.otb b{font-size:14px;color:var(--ink)}.otb .sm{font-weight:500;color:var(--mut)}.otb.on{background:var(--s1);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}.otb[data-urg] b{color:#d64b4b}'
     + '.pane{display:none}.pane.on{display:block}'
+    + '.arv-v{background:var(--s1);border:1px solid var(--ln);border-left:3px solid var(--f3);border-radius:9px;padding:11px 14px;margin:0 0 12px;font-size:13.5px}.arv{background:var(--s1);border:1px solid var(--ln);border-radius:14px;margin:0 0 12px;overflow:hidden}.arv-h{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:12px;align-items:center;padding:14px 16px}.arv-n{font-weight:700;font-size:15px}.arv-s{font-size:11.5px;color:var(--mut);margin-top:2px}.arv-k b{display:block;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}.arv-k span{font-size:11px;color:var(--mut)}.arv details>summary{cursor:pointer;padding:9px 16px;border-top:1px solid var(--ln);font-size:12.5px;color:var(--gold);font-weight:650}@media(max-width:700px){.arv-h{grid-template-columns:1fr 1fr}.arv-h>div:first-child{grid-column:1/-1}}'
     + '.menu{display:inline-block;vertical-align:top}.menu>summary{list-style:none;display:inline-block;padding:5px 9px}.menu>summary::-webkit-details-marker{display:none}.menu .mi{display:flex;flex-wrap:wrap;gap:2px;margin-top:4px;padding:5px;background:var(--s2);border-radius:8px}'
     + '.adr{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}.adr.open{display:block;-webkit-line-clamp:unset}'
     + '@media(max-width:620px){.otb{min-width:46%}}'
@@ -179,11 +188,11 @@ function renderOrders(DATA, QUERY) {
   const kpTile = (cls, v, label, stage, tab) => '<a class="' + cls + (Q.stage === stage && stage ? ' on' : '') + '" href="' + kpLink(stage, tab) + '"><b>' + v + '</b><span>' + label + '</span></a>';
   o('<div class="kp">'
     + kpTile('ok', n(C.addressed), 'хаягтай захиалга · ' + big(C.amount_addressed) + '₮', 'addressed', 'main')
-    + kpTile(n(C.lead) ? 'warn' : '', n(C.lead), 'сонирхол (утас/нэр л)', 'lead', 'lead')
-    + kpTile('', n(C.confirmed), 'баталгаажсан', 'confirmed', 'main')
+    + kpTile(CK.lead ? 'warn' : '', CK.lead, 'сонирхол (утас/нэр л)', 'lead', 'lead')
+    + kpTile('', CK.confirmed, 'баталгаажсан', 'confirmed', 'main')
     + kpTile('info', n(C.paid), 'төлсөн · ' + big(C.amount_paid) + '₮', 'paid', 'main')
     + kpTile(n(C.cancelled) ? 'crit' : '', n(C.cancelled), 'цуцлагдсан', 'cancelled', 'other')
-    + (n(C.call_ready) ? kpTile('info', n(C.call_ready), 'залгах (WIN/амьд бараа)', 'lead', 'lead') : '')
+    + (CK.call_ready ? kpTile('info', CK.call_ready, 'залгах (WIN/амьд бараа)', 'lead', 'lead') : '')
     + '</div>');
 
   // ── шүүлт (GET маягт — URL дээр үлдэнэ, хуваалцаж болно)
@@ -681,6 +690,33 @@ function renderOrders(DATA, QUERY) {
     table(others, 'other', '');
     o('</details>');
   }
+  // ── WT · ⏳ Ирэхийг хүлээж (бараа ирээгүй тест/урьдчилсан бараа)
+  cur = T.arr;
+  if (ARRV.length) {
+    const grp = {};
+    ARRV.forEach((r) => { (grp[r.slug] = grp[r.slug] || []).push(r); });
+    const keys = Object.keys(grp).sort((a, b) => grp[b].length - grp[a].length);
+    const sumAmt = ARRV.reduce((s, r) => s + n(r.amount_mnt), 0);
+    o('<div class="arv-v">⏳ <b>' + keys.length + ' бараа ирэхийг хүлээж байна · ' + ARRV.length + ' хүн · ' + big(sumAmt) + '₮.</b> <span class="mut">Бараа агуулахад орж live болмогц эдгээр мөр үндсэн табууд руу өөрөө шилжинэ.</span></div>');
+    keys.forEach((k) => {
+      const R = grp[k].slice().sort((a, b) => new Date(b.placed_at) - new Date(a.placed_at));
+      const adr = R.filter((r) => r.stage !== 'lead');
+      const ub = adr.filter((r) => !r.is_rural).length, rur = adr.filter((r) => r.is_rural).length, ph = R.length - adr.length;
+      const qty = R.reduce((s, r) => s + (n(r.qty) || 1), 0), amt = R.reduce((s, r) => s + n(r.amount_mnt), 0);
+      const r0 = R[0], tr = R.find((r) => has(r.test_result)), tid = R.find((r) => has(r.test_id));
+      o('<div class="arv"><div class="arv-h"><div><div class="arv-n">' + esc(String(r0.product || k).split(' · ')[0]) + '</div><div class="arv-s">'
+        + (r0.mode === 'test' ? 'тест' : 'урьдчилсан') + (tid ? ' №' + esc(tid.test_id) : '') + (tr ? ' · <span class="pill ok">' + esc(String(tr.test_result).toUpperCase()) + '</span>' : '') + '</div></div>'
+        + '<div class="arv-k"><b>' + ub + '</b><span>хаягтай · УБ</span></div><div class="arv-k"><b>' + rur + '</b><span>орон нутаг</span></div>'
+        + '<div class="arv-k"><b>' + ph + '</b><span>зөвхөн утас</span></div><div class="arv-k"><b>' + big(amt) + '₮</b><span>' + qty + ' ш</span></div></div>');
+      o('<details data-keep="arv-' + esc(k) + '"><summary>' + R.length + ' хүний жагсаалт</summary>');
+      if (adr.length) table(adr, 'addressed', '');
+      if (ph) table(R.filter((r) => r.stage === 'lead'), 'lead', '');
+      o('</details></div>');
+    });
+  }
+  // «Сонирхол»-ын «бүгдийг сонгох / архивлах» энэ табын мөрийг барихгүй (санамсаргүй архивлахаас хамгаална)
+  for (let i = 0; i < T.arr.length; i++) T.arr[i] = String(T.arr[i]).replace(/<input type="checkbox" class="lsel"/g, '<input type="hidden" class="lsel-arr"');
+  cur = out;
   // ── Табууд: Хаягтай · Түгээлт · Орон нутаг · Хүлээлэг · Сонирхол · Бусад. Яаралтай орон нутаг байвал тэр нь эхэнд нээгдэнэ.
   cur = out;
   const nUrg = rCall.filter((r) => r.placed_mode === 'live').length;
@@ -691,6 +727,7 @@ function renderOrders(DATA, QUERY) {
     ['rural', 'Орон нутаг', ruralAct.length, nUrg ? nUrg + ' яаралтай' : '', ruralAct.length > 0],
     ['wait', 'Хүлээлэг SMS', addrWait.length, '', addrWait.length > 0],
     ['lead', 'Сонирхол', leads.length, [CBK.length ? CBK.length + ' залгуулах хүсэлт' : '', NOPH.length ? NOPH.length + ' утасгүй' : '', CALL.length ? CALL.length + ' залгах' : ''].filter(Boolean).join(' · '), leads.length > 0 || CBK.length > 0 || NOPH.length > 0],
+    ['arr', '⏳ Ирэхийг хүлээж', ARRV.length, ARRV.length ? new Set(ARRV.map((r) => r.slug)).size + ' бараа' : '', ARRV.length > 0],
     ['other', 'Бусад', others.length, 'цуцлагдсан · тест', others.length > 0]
   ].filter((t) => t[4]);
   const defTab = Q.tab && TABS.some((t) => t[0] === Q.tab) ? Q.tab : (nUrg ? 'rural' : (anyFilter ? 'main' : ''));
