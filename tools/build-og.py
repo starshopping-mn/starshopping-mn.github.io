@@ -347,7 +347,9 @@ def render(product, image_name):
     if product.get("fulfillment") == "preorder":
         days = product.get("shipsInDays")
         ahead = "Урьдчилсан захиалга" + (" · ~%d хоногт" % days if days else "")
-    bits = [b for b in (money(price), ahead, one_line(product.get("desc"), 150)) if b]
+    # PR95 (эзэн 2026-12-07): зарын/холбоосын тайлбарт үнэ бичихгүй — үнэ харсан хүн асуулгүй гүйлгэдэг,
+    # асуусан хүн авах магадлал өндөр. Үнэ зөвхөн product:price:amount meta-д (харагдахгүй) үлдэнэ.
+    bits = [b for b in (ahead, one_line(product.get("desc"), 150)) if b]
     desc = one_line(" · ".join(bits), 200)
     url = "%s/p/%s/" % (SITE, slug)
     target = "%s/#/p/%s" % (SITE, urllib.parse.quote(slug, safe=""))
