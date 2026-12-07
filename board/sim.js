@@ -50,6 +50,13 @@
     return '<div class="m8sf"><input class="sm-note" maxlength="300" placeholder="Юу буруу вэ? Жишээ: энэ бол хутга биш, хутганы хэлбэртэй утасны гэр"><button class="sm-fixok" data-w="' + id + '">Илгээх</button></div>';
   };
 
+  /* 12/08 (эзэн): ойлголтыг БАТЛАХ товч үргэлж харагдана — баталсны дараа зөвхөн «Ойлголт буруу?» үлдэнэ */
+  var okBtns = function (s, id) {
+    return s.understand_ok === true
+      ? '<div class="m8sa"><button class="sm-fix" data-w="' + id + '">Ойлголт буруу?</button></div>'
+      : '<div class="m8sa"><button class="y sm-ok" data-w="' + id + '">✓ Ойлголт зөв</button><button class="sm-fix" data-w="' + id + '">✗ Буруу — засна</button></div>';
+  };
+
   window.ssSimBlock = function (c) {
     if (!c || c.status !== 'owner_ok') return '';
     var s = c.sim || {}, id = esc(c.id), st = s.state || '', h = '<div class="sm8" data-sw="' + id + '"><div class="m8sh"><b>🧑‍🤝‍🧑 1000 хүний самбар</b><span>';
@@ -68,7 +75,7 @@
         + '<div class="m8sa"><button class="y sm-ok" data-w="' + id + '">✓ Зөв</button><button class="sm-fix" data-w="' + id + '">✗ Буруу — засна</button></div>' + fixForm(id);
     } else if (st === 'understood' || st === 'running') {
       h += 'үнэлж байна…</span></div>' + und(s, true) + '<div class="m8su">⏳ 1000 хүн үнэлж байна (~5–10 мин' + (has(s.price) ? ', үнэ ' + num(s.price) + '₮' : '') + ').</div>'
-        + '<div class="m8sa"><button class="sm-fix" data-w="' + id + '">Ойлголт буруу?</button></div>' + fixForm(id);
+        + okBtns(s, id) + fixForm(id);
     } else if (st === 'error') {
       h += 'алдаа</span></div><div class="m8sw">⚠️ Самбар ажиллаж чадсангүй: ' + esc(String(s.error || '').slice(0, 160)) + '</div>'
         + '<div class="m8sa"><button class="y sm-run" data-w="' + id + '">Дахин оролдох</button></div>';
@@ -83,7 +90,7 @@
         + (has(r.max_price_med_strong) ? '<div class="m8su">Их хүссэн хүмүүсийн «төлөх дээд үнэ»-ийн медиан: <b>' + num(r.max_price_med_strong) + '₮</b> <span style="color:var(--mut)">(хүмүүс үнийг ихэвчлэн доогуур хэлдэг — зөвхөн харьцуулалтад)</span></div>' : '')
         + '<details><summary>Хүмүүсийн үг · яагаад авах / авахгүй</summary><div class="m8su" style="margin-top:6px"><b>Хамгийн их хүссэн:</b></div><ul class="m8sq">' + A(r.pro).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('')
         + '</ul><div class="m8su"><b>Сонирхоогүй:</b></div><ul class="m8sq">' + A(r.con).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>'
-        + und(s, true) + '<div class="m8sa"><button class="sm-fix" data-w="' + id + '">Ойлголт буруу?</button></div>' + fixForm(id)
+        + und(s, true) + okBtns(s, id) + fixForm(id)
         + '<div class="m8su" style="font-size:11px;color:var(--mut)">' + esc(r.bands_note || '') + ' Самбар бол тестийг ОРЛОХГҮЙ шүүлтүүр.</div>';
     }
     return h + '<div class="m8so"></div></div>';
@@ -101,7 +108,7 @@
         .catch(function (x) { bs.forEach(function (y) { y.disabled = false; }); say(box, String(x.message || x).replace(/[<>&]/g, ''), true); });
     };
     root.querySelectorAll('.sm8 .sm-run').forEach(function (b) { b.addEventListener('click', function () { act(b, { wp_id: +b.dataset.w, do: 'run' }, 'Эхэллээ — ~1 минутын дараа ойлголт, ~10 минутын дараа дүн гарна'); }); });
-    root.querySelectorAll('.sm8 .sm-ok').forEach(function (b) { b.addEventListener('click', function () { act(b, { wp_id: +b.dataset.w, do: 'ok' }, 'Баталлаа — 1000 хүн үнэлж эхэллээ'); }); });
+    root.querySelectorAll('.sm8 .sm-ok').forEach(function (b) { b.addEventListener('click', function () { act(b, { wp_id: +b.dataset.w, do: 'ok' }, b.closest('.sm8').querySelector('.m8bd') ? 'Ойлголтыг баталлаа ✓' : 'Баталлаа — 1000 хүн үнэлж байна'); }); });
     root.querySelectorAll('.sm8 .sm-fix').forEach(function (b) { b.addEventListener('click', function () { var f = b.closest('.sm8').querySelector('.m8sf'); if (f) { f.classList.toggle('on'); var i = f.querySelector('input'); if (i) i.focus(); } }); });
     root.querySelectorAll('.sm8 .sm-fixok').forEach(function (b) { b.addEventListener('click', function () {
       var box = b.closest('.sm8'), v = ((box.querySelector('.sm-note') || {}).value || '').trim();
