@@ -48,7 +48,7 @@
   };
 
   window.ssEvalCss = function () {
-    return '<style>.ev7{background:var(--s1);border:1px solid var(--ln);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:var(--sh)}'
+    return (typeof ssSimCss === 'function' ? ssSimCss() : '') + '<style>.ev7{background:var(--s1);border:1px solid var(--ln);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:var(--sh)}'
       + '.ev7 .et{display:grid;grid-template-columns:110px minmax(0,1fr) 240px;gap:16px;align-items:center}'
       + '.ev7 .ei{width:110px;height:110px;border-radius:12px;object-fit:cover;background:var(--s2);border:1px solid var(--ln)}.ev7 .ein{width:110px;height:110px;border-radius:12px;background:var(--s2);border:1px dashed var(--ln2);display:flex;align-items:center;justify-content:center;font-size:11.5px;color:var(--mut);text-align:center}'
       + '.ev7 h3{margin:0 0 4px;font-size:17px;line-height:1.3}.ev7 .es{font-size:12px;color:var(--mut)}'
@@ -121,12 +121,15 @@
       }
       if (has(e.question)) h += '<div class="eq"><b>Магадлалыг хамгийн их өөрчлөх асуулт:</b> ' + esc(e.question) + (has(e.asked_at) ? ' <span class="es">· Claude-д даалгасан</span>' : '') + '</div>';
     }
+    if (typeof ssSimBlock === 'function') h += ssSimBlock(c);   /* SIM 12/08 */
     if (has(f.cost_note)) h += '<div class="ew"><b>1688 · анхаарах:</b> ' + esc(String(f.cost_note).slice(0, 240)) + (String(f.cost_note).length > 240 ? '…' : '') + '</div>';
     if (o.actions !== false && st === 'decide' || o.actions !== false && st === 'evalwait') {
       h += '<div class="eh">'
-        + '<button class="bt p ev-sel" data-w="' + id + '"' + (o.slots_full ? ' disabled title="зэрэг тестийн хязгаар дүүрсэн"' : '') + '>Тестэд авах</button>'
+        + (function () { var sr = typeof ssSimReady !== 'function' || ssSimReady(c), why = o.slots_full ? 'зэрэг тестийн хязгаар дүүрсэн' : !sr ? ssSimWhy(c) : '';   /* SIM 12/08: самбар дуусаагүй бол «Тестэд авах» хаалттай */
+            return '<button class="bt p ev-sel" data-w="' + id + '"' + (why ? ' disabled title="' + esc(why) + '"' : '') + '>Тестэд авах</button>'; })()
         + (has(e.question) && !has(e.asked_at) ? '<button class="bt ev-ask" data-w="' + id + '">Асуултыг судлуулах</button>' : '')
         + '<button class="bt r ev-drop" data-w="' + id + '">Хасах</button></div>'
+        + (typeof ssSimReady === 'function' && !ssSimReady(c) && !o.slots_full ? '<div class="es" style="margin-top:6px">⏳ «Тестэд авах» нээгдэхийн өмнө: ' + esc(ssSimWhy(c)) + '</div>' : '')
         + '<div class="fm"><span style="font-size:12.5px">Хасах шалтгаан:</span><input class="ev-why" placeholder="яагаад — систем үүнээс суралцана"><button class="bt r ev-dropok" data-w="' + id + '">Тийм, хасах</button></div>';
     }
     return h + '<div class="eo" id="evo' + id + '"></div></div>';
@@ -154,6 +157,7 @@
 
   /* Тест хуудасны товчнууд (testsV6Client дотроос дуудагдана) */
   window.ssEvalBind = function (root, show, reload) {
+    if (typeof ssSimBind === 'function') ssSimBind(root, reload);   /* SIM 12/08 */
     var rpc = function (body, btn, out) {
       if (typeof window.ssRpc !== 'function') { show(out, '⚠️ Хуудсаа дахин ачаална уу'); return Promise.reject(new Error('rpc')); }
       if (btn) { btn.disabled = true; btn.dataset.tx = btn.textContent; btn.textContent = '…'; }
