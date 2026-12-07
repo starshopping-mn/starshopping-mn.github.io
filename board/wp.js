@@ -129,6 +129,7 @@ function renderWp(DATA, QUERY) {
     const f = c.fin || {}, ev = c.eval || {}, wp = A(c.proofs).filter((x) => !has(x.v)).length;
     if (c.status !== 'owner_ok' || has(f.hold)) return '';
     if (has(f.test_id)) return '<div class="wp-wait ok">✅ Тестэд орсон — «Тест» хуудаст</div>';
+    if ((c.sim || {}).state === 'need_owner') return '<div class="wp-wait me">✍️ Таны алхам: систем барааг зөв ойлгосон эсэхийг шалга — доорх «1000 хүний самбар» хэсэгт «Зөв / Буруу»</div>';   /* SIM 12/08 */
     if (!has(f.landed_mnt)) return '<div class="wp-wait">⏳ Хүлээж байна: 1688-ийн өртөг (үнэ бичих талбар өртөг олдсоны дараа гарна)' + when(c) + '</div>';
     if (!has(f.sell_mnt)) return '<div class="wp-wait me">✍️ Таны алхам: доор зарах үнээ бич</div>';
     if (has(f.mn_redo)) return '<div class="wp-wait">⏳ Хүлээж байна: Монголын зарагчийн постын зураг' + when(c) + '</div>';
@@ -194,6 +195,7 @@ function renderWp(DATA, QUERY) {
     let h = '<div class="wp-it"><div class="wp-ih">' + (im ? '<img class="wp-th" alt="" referrerpolicy="no-referrer" loading="lazy" src="' + esc(im) + '">' : pk && kid ? '<img class="wp-th" alt="" data-kimg="' + kid + '">' : '') + '<div class="wp-in">' + esc(c.product) + '</div>' + (pk ? '<div class="wp-is"><small>' + (own ? 'чиний олсон' : 'түргэн харц') + '</small></div>' : '<div class="wp-is' + (c.line_ok ? ' hi' : '') + '">' + n(c.total) + '<small> / 80</small></div>') + '</div>';
     if (has(c.job)) h += '<div class="wp-job">' + esc(c.job) + '</div>';
     h += (pk ? (kf((c.val || {}).facts) ? '<div class="wp-val">' + kf((c.val || {}).facts) + '</div>' : '') : tags(c) + bars(c) + val(c)) + fin(c) + proofs(c);
+    if (typeof ssSimBlock === 'function') h += ssSimBlock(c);   /* SIM 12/08: 1000 хүний самбар — эцсийн шалгалтын карт бүрт */
     h += '<div class="wp-ac">' + (v ? '<a href="' + esc(v) + '" target="_blank" rel="noopener">▶ Бичлэг</a>' : '') + (s ? '<a class="wp-a2" href="' + esc(s) + '" target="_blank" rel="noopener">Эх сурвалж</a>' : '');
     if (rate) h += '<input class="wp-why" placeholder="Шалтгаан (заавал биш)" maxlength="300"><input class="wp-pc" inputmode="numeric" placeholder="%" maxlength="3"><button data-save="' + n(c.id) + '">Хадгалах</button>';
     else if (own) h += '<span class="wp-sm">чиний оруулсан бараа</span>';
@@ -203,6 +205,7 @@ function renderWp(DATA, QUERY) {
   };
 
   o('<!doctype html><html lang="mn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Starshopping · Бараа хайлт</title><style>' + CSS + '</style></head><body><div class="w">');
+  if (typeof ssSimCss === 'function') o(ssSimCss());   /* SIM 12/08 */
   o(typeof ssNav === 'function' ? ssNav('mine', themeQ) : '');
   o('<div class="wp">');
 
@@ -314,6 +317,7 @@ function renderWp(DATA, QUERY) {
     + 'window.ssRpc("wp_price_save",{id:bt.getAttribute("data-price"),sell_mnt:v}).then(function(j){if(!j||j.ok===false)throw new Error((j&&j.error)||"алдаа");bt.textContent="✓";say(out,j.msg||"Хадгаллаа");fresh()})'
     + '.catch(function(x){bt.disabled=false;bt.textContent=tx;say(out,x.message,true)})})});'
     + 'root.querySelectorAll("button[data-oadd]").forEach(function(b){b.addEventListener("click",function(){var c=b.closest(".wp-own"),ot=c.querySelector(".wp-ot"),nm=c.querySelector(".wp-on").value.trim(),u=c.querySelector(".wp-ou").value.trim(),nt=c.querySelector(".wp-onote").value.trim();if(!nm&&!u){say(ot,"Нэр эсвэл холбоос оруул",true);return}if(u&&!/^https?:\\/\\//i.test(u)){say(ot,"Холбоос https://-ээр эхлэх ёстой",true);return}b.disabled=true;window.ssRpc("wp_owner_add",{product:nm,url:u,note:nt}).then(function(j){if(!j||j.ok===false)throw new Error((j&&j.error)||"алдаа");say(ot,"Нэмэгдлээ — дараагийн ажиллагаа (өдөр бүр 15:07) эсвэл Claude шалгана, Telegram мэдэгдэл ирнэ");fresh()}).catch(function(x){b.disabled=false;say(ot,String(x.message||x),true)})})});'
+    + 'if(window.ssSimBind)window.ssSimBind(root,function(){fresh()});'   /* SIM 12/08 */
     + 'if(window.wpPeekMount)window.wpPeekMount(root);'
     + 'if(window.ssRpc)root.querySelectorAll("img[data-kimg]").forEach(function(im){window.ssRpc("wp_peek_img",{id:im.getAttribute("data-kimg")}).then(function(j){if(j&&typeof j.img==="string"&&j.img.indexOf("data:image/")===0)im.src=j.img;else im.style.display="none"}).catch(function(){im.style.display="none"})});'
     + 'if(window.ssRpc)root.querySelectorAll("img[data-pimg]").forEach(function(im){window.ssRpc("wp_proof_img",{id:im.getAttribute("data-pimg")}).then(function(j){'
