@@ -181,9 +181,9 @@
       "category": "avto",
       "name": "Машины хаалганы LED гэрэл · лого, далавчтай (1 хос)",
       "desc": "Таны машины лого болон далавчтай тусгай загвартай LED гэрэл — урд хаалганы доод гэрлийн оронд залгаж солино\n1 хос = урд 2 хаалганд\nХаалга нээхэд шороон дээр машины лого ба далавч тусна\nЗөвхөн үйлдвэрийн доод гэрэл нь асдаг машинд тохирно\nТохирох эсэхийг машиныхаа марк, загвар, оноор шалгана\nБрэнд бүрт 3 загвар — Toyota: Далавч · Од · Зураас · Crown: Далавч · Од · Ралли · Lexus: Далавч · Ралли · Сум",
-      "price": 89000,
+      "price": 95000,
       "discount": null,
-      "compareAt": 95000,
+      "compareAt": null,
       "images": [
         "https://starshopping.mn/img/dl-all-1200.webp",
         "https://starshopping.mn/img/dl-t1-1200.webp",
@@ -207,7 +207,7 @@
   "bundles": [],
   "reviews": [],
   "stock": {
-    "Halaaguurtai-hantaaz": 31,
+    "Halaaguurtai-hantaaz": 30,
     "mashiny-haalganii-gerel": 214
   }
 }
