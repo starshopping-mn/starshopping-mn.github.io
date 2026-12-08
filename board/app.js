@@ -8,6 +8,7 @@ function ssNav(on, themeQ) {
     ['tests', '/board/?view=tests' + tq, 'Тест'],
     ['mine', '/board/?view=mine' + tq, 'Хайлт'],
     ['dos', '/board/?view=dos' + tq, 'Шууд захиалга'],
+    ['sysrev', '/board/?view=sysrev' + tq, 'Систем дүгнэлт'],
     ['orders', '/board/?view=orders' + tq, 'Захиалга'],
     ['money', '/board/?view=money' + tq, 'Мөнгө'],
     ['ops', '/board/?view=ops' + tq, 'Нөөц · PO'],
@@ -51,6 +52,7 @@ function ssNav(on, themeQ) {
     brief:    { data: 'brief',    extra: {}, render: 'renderBrief', keep: true },   // блок GM (11-11): өглөөний тайлан — morning_brief, «Сонсох»
     chat:     { data: 'chat',     extra: {}, render: 'renderChat' },   // блок ID (11-16): чатботын менежер — cm_board (олдвор, хариуны хурд, юүлүүр)
     dos:      { data: 'dos',      extra: {}, render: 'renderDos' },    // блок DOS (12-08): тестгүй шууд захиалга — dos_board (сан, нотолгооны хаалга)
+    sysrev:   { data: 'sysrev',   extra: {}, render: 'renderSysrev' }, // блок SYSREV (12-08): Claude-ийн бараа олох шугамыг дүгнэх — sysrev_board (бэлэн багц, хурд, оносон, сан, шийдвэр↔дүн)
     mine:     { data: 'wp',       extra: {}, render: 'renderWp' },     // блок MA (11-30): бараа хайлт v6 — wp_page (карт, чиний нүд, Монголын нотолгоо «Мөн/Биш»)
     mine_old: { data: 'mine',     extra: {}, render: 'renderMine' },   // блок LK (11-22): бараа хайлт — mine_page (эзний харах жагсаалт, юүлүүр, системийн өөрийн шалгалт); хувь хадгалах = ssRpc mine_eye_save
     money_old: { data: 'money',   extra: {}, render: 'renderMoney', passQuery: true }  // блок C2: хуучин мөнгө — ангилал, дэвтэр, сан (v2-ийн «Дэлгэрэнгүй»)
