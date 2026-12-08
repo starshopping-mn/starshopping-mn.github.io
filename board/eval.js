@@ -103,7 +103,7 @@
       var lo = nn(e.lo), hi = nn(e.hi);
       h += '<div class="ep"><div class="l">Тестэд ялах магадлал</div><div class="v">' + p + '%</div>'
         + '<div class="eb"><i style="left:' + lo + '%;width:' + Math.max(2, hi - lo) + '%"></i><em style="left:' + p + '%"></em></div>'
-        + '<div class="r">хүрээ ' + lo + '–' + hi + '% · эхлэл ' + Math.round(nn(e.prior) * 100) + '%</div></div>';
+        + '<div class="r">хүрээ ' + lo + '–' + hi + '% · эхлэл ' + Math.round(nn(e.prior) * 100) + '% · <span title="12/08 Fable: урагш шалгагдаагүй — бодит тестийн дүнтэй хараахан тулгагдаагүй">урагш шалгагдаагүй</span></div></div>';
     } else if (has(e.gate)) h += '<div class="ep x"><div class="l">Магадлал тооцохгүй</div><div class="v"><small>' + esc(e.gate) + '</small></div></div>';
     else h += '<div class="ep x"><div class="l">Тестэд ялах магадлал</div><div class="v"><small>үнэлгээ хийгдэж байна</small></div><div class="r">хайгч эсвэл Claude бөглөнө</div></div>';
     h += '</div>';
