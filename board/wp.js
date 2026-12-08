@@ -129,7 +129,7 @@ function renderWp(DATA, QUERY) {
     const f = c.fin || {}, ev = c.eval || {}, wp = A(c.proofs).filter((x) => !has(x.v)).length;
     if (c.status !== 'owner_ok' || has(f.hold)) return '';
     if (has(f.test_id)) return '<div class="wp-wait ok">✅ Тестэд орсон — «Тест» хуудаст</div>';
-    if ((c.sim || {}).state === 'need_owner') return '<div class="wp-wait me">✍️ Таны алхам: систем барааг зөв ойлгосон эсэхийг шалга — доорх «1000 хүний самбар» хэсэгт «Зөв / Буруу»</div>';   /* SIM 12/08 */
+    if ((c.sim || {}).state === 'need_owner') return '<div class="wp-wait me">✍️ Таны алхам: систем барааг зөв ойлгосон эсэхийг шалга — доорх «Хиймэл хэрэглэгчид» хэсэгт «Зөв / Буруу»</div>';   /* SIM 12/08 */
     if (!has(f.landed_mnt)) return '<div class="wp-wait">⏳ Хүлээж байна: 1688-ийн өртөг (үнэ бичих талбар өртөг олдсоны дараа гарна)' + when(c) + '</div>';
     if (!has(f.sell_mnt)) return '<div class="wp-wait me">✍️ Таны алхам: доор зарах үнээ бич</div>';
     if (has(f.mn_redo)) return '<div class="wp-wait">⏳ Хүлээж байна: Монголын зарагчийн постын зураг' + when(c) + '</div>';
