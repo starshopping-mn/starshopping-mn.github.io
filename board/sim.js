@@ -11,13 +11,13 @@
   var A = function (v) { return Array.isArray(v) ? v : []; };
 
   /* «Тестэд авах» нээгдэх эсэх: SIM дууссан эсвэл алдаа (эзэн алдааг харж шийднэ). */
-  window.ssSimReady = function (c) { var s = (c && c.sim) || {}; return s.state === 'done' || s.state === 'error'; };
+  window.ssSimReady = function (c) { return true; };   /* 12/08 Fable: SIM зөвлөх — «Тестэд авах»-ыг түгжихгүй */
   window.ssSimWhy = function (c) {
     var s = (c && c.sim) || {};
-    if (!s.state) return '1000 хүний самбар хараахан ажиллаагүй — доорх «Самбараар шалгах»-ыг дар';
+    if (!s.state) return 'Хиймэл хэрэглэгчийн самбар хараахан ажиллаагүй — доорх «Самбараар шалгах»-ыг дар';
     if (s.state === 'need_owner') return 'Барааны ойлголтыг шалгах хэрэгтэй — доор «Зөв» эсвэл «Буруу» дар';
     if (s.state === 'understanding') return 'Систем барааг ойлгож байна (~1 мин)';
-    if (s.state === 'understood' || s.state === 'running') return '1000 хүн үнэлж байна (~5–10 мин)';
+    if (s.state === 'understood' || s.state === 'running') return '150 хүн үнэлж байна (~3 мин)';
     return '';
   };
 
@@ -59,9 +59,9 @@
 
   window.ssSimBlock = function (c) {
     if (!c || c.status !== 'owner_ok') return '';
-    var s = c.sim || {}, id = esc(c.id), st = s.state || '', h = '<div class="sm8" data-sw="' + id + '"><div class="m8sh"><b>🧑‍🤝‍🧑 1000 хүний самбар</b><span>';
+    var s = c.sim || {}, id = esc(c.id), st = s.state || '', h = '<div class="sm8" data-sw="' + id + '"><div class="m8sh"><b>🧑‍🤝‍🧑 Хиймэл хэрэглэгчид · зөвлөх</b><span>';
     if (!st) {
-      h += 'хараахан ажиллаагүй</span></div><div class="m8su">Систем барааг ойлгоод, 1000 хиймэл монгол хэрэглэгчээр үнэлүүлнэ (~10 мин).</div>'
+      h += 'хараахан ажиллаагүй</span></div><div class="m8su">Систем барааг ойлгоод, 150 хиймэл монгол хэрэглэгчээр үнэлүүлнэ (~3 мин).</div>'
         + '<div class="m8sa"><button class="y sm-run" data-w="' + id + '">Самбараар шалгах</button></div>';
     } else if (st === 'understanding') {
       h += 'ойлгож байна…</span></div><div class="m8su">⏳ Систем зураг, нэр, 1688-ийн мэдээллээс барааг ойлгож байна (~1 мин). Хуудсаа дараа нь сэргээнэ үү.</div>';
@@ -74,7 +74,7 @@
         + (has((s.und || {}).doubts) ? '<br>Эргэлзээ: ' + esc(s.und.doubts) : '') + '<br>Барааг зөв ойлгосон уу? Зөв бол самбар шууд эхэлнэ.</div>'
         + '<div class="m8sa"><button class="y sm-ok" data-w="' + id + '">✓ Зөв</button><button class="sm-fix" data-w="' + id + '">✗ Буруу — засна</button></div>' + fixForm(id);
     } else if (st === 'understood' || st === 'running') {
-      h += 'үнэлж байна…</span></div>' + und(s, true) + '<div class="m8su">⏳ 1000 хүн үнэлж байна (~5–10 мин' + (has(s.price) ? ', үнэ ' + num(s.price) + '₮' : '') + ').</div>'
+      h += 'үнэлж байна…</span></div>' + und(s, true) + '<div class="m8su">⏳ 150 хүн үнэлж байна (~3 мин' + (has(s.price) ? ', үнэ ' + num(s.price) + '₮' : '') + ').</div>'
         + okBtns(s, id) + fixForm(id);
     } else if (st === 'error') {
       h += 'алдаа</span></div><div class="m8sw">⚠️ Самбар ажиллаж чадсангүй: ' + esc(String(s.error || '').slice(0, 160)) + '</div>'
@@ -84,14 +84,14 @@
       var BL = { win: '🟢 Win бүс', grey: '🟡 Саарал бүс — жижиг тест', weak: '🔴 Сул — авахгүй' };
       var segs = Object.keys(seg).filter(function (k) { return has(seg[k]); }).sort(function (a, b) { return nn(seg[b]) - nn(seg[a]); });
       h += num(r.n) + ' хүн · ' + (has(s.price) ? num(s.price) + '₮ үнээр' : 'үнэгүй') + '</span></div>'
-        + '<div><span class="m8bd ' + esc(band) + '">' + (BL[band] || esc(band)) + '</span></div>'
+        + (r.advisory ? '<div><span class="m8bd grey">ℹ️ Зөвлөх дүн — бараа сонгох/хасахад ашиглахгүй</span></div>' : '<div><span class="m8bd ' + esc(band) + '">' + (BL[band] || esc(band)) + '</span></div>')
         + '<div class="m8sk"><div><em>Дундаж оноо (0–100)</em><strong>' + esc(r.mean) + '</strong></div><div><em>Маш их хүссэн (≥15)</em><strong>' + esc(r.strong_pct) + '%</strong></div><div><em>Хамгийн их хүссэн 10%</em><strong>' + esc(r.top10) + '</strong></div></div>'
         + (segs.length ? '<div class="m8sg">' + segs.slice(0, 10).map(function (k) { return '<i>' + esc(k) + ' ' + esc(seg[k]) + '</i>'; }).join('') + '</div>' : '')
-        + (has(r.max_price_med_strong) ? '<div class="m8su">Их хүссэн хүмүүсийн «төлөх дээд үнэ»-ийн медиан: <b>' + num(r.max_price_med_strong) + '₮</b> <span style="color:var(--mut)">(хүмүүс үнийг ихэвчлэн доогуур хэлдэг — зөвхөн харьцуулалтад)</span></div>' : '')
-        + '<details><summary>Хүмүүсийн үг · яагаад авах / авахгүй</summary><div class="m8su" style="margin-top:6px"><b>Хамгийн их хүссэн:</b></div><ul class="m8sq">' + A(r.pro).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('')
+        + (!r.advisory && has(r.max_price_med_strong) ? '<div class="m8su">Их хүссэн хүмүүсийн «төлөх дээд үнэ»-ийн медиан: <b>' + num(r.max_price_med_strong) + '₮</b> <span style="color:var(--mut)">(хүмүүс үнийг ихэвчлэн доогуур хэлдэг — зөвхөн харьцуулалтад)</span></div>' : '')
+        + '<details' + (r.advisory ? ' open' : '') + '><summary>Хүмүүсийн үг · яагаад авах / авахгүй (зар, чатботод ашиглана)</summary><div class="m8su" style="margin-top:6px"><b>Хамгийн их хүссэн:</b></div><ul class="m8sq">' + A(r.pro).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('')
         + '</ul><div class="m8su"><b>Сонирхоогүй:</b></div><ul class="m8sq">' + A(r.con).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>'
         + und(s, true) + okBtns(s, id) + fixForm(id)
-        + '<div class="m8su" style="font-size:11px;color:var(--mut)">' + esc(r.bands_note || '') + ' Самбар бол тестийг ОРЛОХГҮЙ шүүлтүүр.</div>';
+        + '<div class="m8su" style="font-size:11px;color:var(--mut)">' + esc(r.bands_note || '') + (r.advisory ? '' : ' Самбар бол тестийг ОРЛОХГҮЙ шүүлтүүр.') + '</div>';
     }
     return h + '<div class="m8so"></div></div>';
   };
