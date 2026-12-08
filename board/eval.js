@@ -97,7 +97,11 @@
     var vurl = http(c.video) || http((e.video || {}).url), surl = http(c.src);
     var lk = (surl ? '<a class="bt" href="' + surl + '" target="_blank" rel="noopener">🔗 Эх сурвалж · ' + esc(dom(surl)) + '</a>' : '')
       + (vurl && vurl !== surl ? '<a class="bt" href="' + vurl + '" target="_blank" rel="noopener">▶ Бичлэг · ' + esc(dom(vurl)) + '</a>' : '')
-      + (http(f.offer_url) ? '<a class="bt" href="' + http(f.offer_url) + '" target="_blank" rel="noopener">🛒 1688' + (has(f.cny) ? ' · ¥' + esc(f.cny) : '') + '</a>' : '');
+      + (http(f.offer_url) ? '<a class="bt" href="' + http(f.offer_url) + '" target="_blank" rel="noopener">🛒 1688' + (has(f.cny) ? ' · ¥' + esc(f.cny) : '') + '</a>' : '')
+      /* T24 (12/08): бэлэн багцын бичлэгүүд — эзэн нээгээд татна */
+      + A((f.pack || {}).videos).slice(0, 8).map(function (v, i) { return http(v && v.url) ? '<a class="bt" href="' + http(v.url) + '" target="_blank" rel="noopener" title="' + esc((v && v.what) || '') + '">🎬 Бичлэг ' + (i + 1) + ' · ' + esc((v && v.src) || dom(v.url)) + '</a>' : ''; }).join('')
+      + (f.pack_ok ? '<span class="bt" style="opacity:1;color:var(--good);border-color:var(--good)">✅ Бэлэн багц</span>' : '')
+      + (f.propose_close ? '<span class="bt" style="opacity:1;color:var(--warn);border-color:var(--warn)" title="' + esc(f.propose_close.why || '') + '">⚠ Судлаач хасахыг санал болгосон: ' + esc(String(f.propose_close.why || '').slice(0, 90)) + '</span>' : '');
     h += (lk ? '<div class="eh el">' + lk + '</div>' : '') + '</div>';
     if (p !== null) {
       var lo = nn(e.lo), hi = nn(e.hi);
