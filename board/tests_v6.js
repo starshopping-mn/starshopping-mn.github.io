@@ -81,6 +81,8 @@ function testsV6Top(d, V5) {
   else if (W.length) { head = W.length + ' бараа тестэд бэлэн — таны шийдвэр хүлээж байна'; sub = 'Хайлтын систем ашиг ба Монголын шалгалтыг давсан. Доороос «Тестэд авах» эсвэл «Хасах».'; }  /* MU */
   else { head = C.length ? 'Тестэд бэлэн ' + C.length + ' бараа — сонгоход бэлэн' : 'Идэвхтэй тест алга'; sub = R.length ? 'Таны шийдвэр хүлээж буй ' + R.length + ' бараа доор байна' : 'Уурхайчин, досье бэлтгэгч өдөр бүр шинэ бараа хайж байна'; if (C.length) gcls = ' g'; }
   o('<div class="tx-vd' + gcls + '"><h1>' + esc(head) + '</h1><p>' + esc(sub) + '</p></div>');
+  /* T24 (12/08): 24 цагийн тест · 2 асуулт · хэн юу хийх — t24.js */
+  o(typeof window.ssT24Block === 'function' ? window.ssT24Block(d.t24) : '');
 
   /* 2 — KPI (MV: v7 — шийдвэр ба таамгийн тоо) */
   var EC = (d.wp && d.wp.evcal) || {}, fwdN = (EC.fwd || []).length;
