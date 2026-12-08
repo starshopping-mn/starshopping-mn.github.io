@@ -89,7 +89,7 @@ function renderSysrev(DATA, QUERY) {
   o('<div class="krow krow4">'
     + '<div class="k ' + (pack >= 1 ? 'good' : 'warn') + '"><div class="kl">Бэлэн багц</div><div class="kv">' + pack + '</div><div class="ks">зорилт ≥1 · хагас бэлэн ' + waiting + '</div></div>'
     + '<div class="k"><div class="kl">Нээснээс бараа ирэх хүртэл</div><div class="kv">' + esc(speed) + '</div><div class="ks">' + esc(speedS) + '</div></div>'
-    + '<div class="k"><div class="kl">Оносон</div><div class="kv">' + n(H.win) + ' / ' + (n(H.win) + n(H.loss)) + '</div><div class="ks">дүгнэгдсэн тест · явж буй ' + n(H.open) + ' · бүх тестийн зар ÷ ялагч ' + (won.length ? big(spendAll / won.length) : '—') + '</div></div>'
+    + '<div class="k"><div class="kl">Оносон</div><div class="kv">' + n(H.win) + ' / ' + (n(H.win) + n(H.loss)) + '</div><div class="ks">дүгнэгдсэн тест' + (n(H.owner_go) ? ' · дүрмээр биш, эзний шийдвэрээр ' + n(H.owner_go) : '') + ' · явж буй ' + n(H.open) + ' · бүх тестийн зар ÷ ялагч ' + (won.length ? big(spendAll / won.length) : '—') + '</div></div>'
     + '<div class="k ' + (pool > 0 ? 'good' : 'warn') + '"><div class="kl">Захиалгын сан</div><div class="kv">' + esc(big(pool)) + '</div><div class="ks">бэлэн ' + esc(big(M.cash)) + ' (USD карт орсон, гүйлгээ ' + esc(md(M.cash_as_of)) + ') − нөөц ' + esc(big(M.reserve_total)) + ' · замд ' + n(M.open_po_n) + ' PO ' + esc(big(M.open_po_mnt)) + '</div></div>'
     + '</div>');
 
