@@ -88,7 +88,7 @@
         + '<div class="m8sk"><div><em>Дундаж оноо (0–100)</em><strong>' + esc(r.mean) + '</strong></div><div><em>Маш их хүссэн (≥15)</em><strong>' + esc(r.strong_pct) + '%</strong></div><div><em>Хамгийн их хүссэн 10%</em><strong>' + esc(r.top10) + '</strong></div></div>'
         + (segs.length ? '<div class="m8sg">' + segs.slice(0, 10).map(function (k) { return '<i>' + esc(k) + ' ' + esc(seg[k]) + '</i>'; }).join('') + '</div>' : '')
         + (!r.advisory && has(r.max_price_med_strong) ? '<div class="m8su">Их хүссэн хүмүүсийн «төлөх дээд үнэ»-ийн медиан: <b>' + num(r.max_price_med_strong) + '₮</b> <span style="color:var(--mut)">(хүмүүс үнийг ихэвчлэн доогуур хэлдэг — зөвхөн харьцуулалтад)</span></div>' : '')
-        + '<details' + (r.advisory ? ' open' : '') + '><summary>Хүмүүсийн үг · яагаад авах / авахгүй (зар, чатботод ашиглана)</summary><div class="m8su" style="margin-top:6px"><b>Хамгийн их хүссэн:</b></div><ul class="m8sq">' + A(r.pro).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('')
+        + '<details><summary>Хүмүүсийн үг · яагаад авах / авахгүй (зар, чатботод ашиглана)</summary><div class="m8su" style="margin-top:6px"><b>Хамгийн их хүссэн:</b></div><ul class="m8sq">' + A(r.pro).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('')
         + '</ul><div class="m8su"><b>Сонирхоогүй:</b></div><ul class="m8sq">' + A(r.con).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>'
         + und(s, true) + okBtns(s, id) + fixForm(id)
         + '<div class="m8su" style="font-size:11px;color:var(--mut)">' + esc(r.bands_note || '') + (r.advisory ? '' : ' Самбар бол тестийг ОРЛОХГҮЙ шүүлтүүр.') + '</div>';
