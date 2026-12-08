@@ -181,7 +181,7 @@ function renderWp(DATA, QUERY) {
       h += '<div class="wp-pf"><div class="wp-im">' + (p.has_img ? '<img alt="" data-pimg="' + n(p.id) + '">' : 'зураггүй — постыг нээж харна уу') + '</div><div class="wp-pb">'
         + '<div class="wp-pn">' + esc(p.page) + (has(p.price) ? ' · ' + num(p.price) + '₮' : '') + '</div>'
         + (has(p.txt) ? '<div class="wp-px">' + esc(p.txt) + '</div>' : '')
-        + '<div class="wp-pa">' + (http(p.url) ? '<a href="' + esc(http(p.url)) + '" target="_blank" rel="noopener">Пост нээх ↗</a>' : '')
+        + '<div class="wp-pa">' + (http(p.url) ? '<a href="' + esc(http(p.url)) + '" target="_blank" rel="noopener">' + (/facebook\.com\/(profile\.php(\?id=\d+)?|[A-Za-z0-9.\-_]+|\d+|groups\/\d+(\/user\/\d+)?|search\/.*)\/?$/i.test(p.url) || /google\.[a-z.]+\/search/i.test(p.url) ? 'Хуудас нээх ↗ (постын холбоос алга)' : 'Пост нээх ↗') + '</a>' : '')
         + (p.v === 'same' ? '<span class="wp-vd s">Мөн — ижил бараа</span>' : p.v === 'diff' ? '<span class="wp-vd n">Биш — өөр бараа</span>'
           : '<button class="wp-y" data-pv="same" data-pid="' + n(p.id) + '">Мөн</button><button data-pv="diff" data-pid="' + n(p.id) + '">Биш</button>')
         + '</div><div class="wp-ot"></div></div></div>';
