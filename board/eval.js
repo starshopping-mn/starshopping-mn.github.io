@@ -84,7 +84,7 @@
     o = o || {}; var f = c.fin || {}, e = c.eval || {}, id = esc(c.id), st = ssStage(c);
     var img = http((c.val || {}).img), mn = c.mn || {}, sameN = nn(mn.same), p = has(e.p) ? nn(e.p) : null;
     var h = '<div class="ev7" data-w="' + id + '"><div class="et">'
-      + (img ? '<img class="ei" src="' + img + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<div class="ein">зураг алга</div>')
+      + (img ? '<img class="ei" src="' + img + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : nn((c.val || {}).peek_id) ? '<img class="ei" alt="" data-kimg="' + nn(c.val.peek_id) + '">' /* 12/08: «түргэн харц»-ын зураг (Хайлт дээр харагддаг байсан ч Тест дээр алга) */ : '<div class="ein">зураг алга</div>')
       + '<div style="min-width:0"><h3>' + esc(c.product) + '</h3><div class="es">'
       + (c.lane === 'owner' ? '<b>чиний олсон бараа</b>' : 'хайгч олсон') + (has(c.owner_pct) ? ' · чиний нүд ' + num(c.owner_pct) + '%' : '')
       + (has(e.at) ? ' · үнэлсэн ' + esc(String(e.at).slice(5, 16).replace('T', ' ')) : '') + '</div>'
@@ -158,6 +158,7 @@
   /* Тест хуудасны товчнууд (testsV6Client дотроос дуудагдана) */
   window.ssEvalBind = function (root, show, reload) {
     if (typeof ssSimBind === 'function') ssSimBind(root, reload);   /* SIM 12/08 */
+    if (window.ssRpc) root.querySelectorAll('img.ei[data-kimg]').forEach(function (im) { window.ssRpc('wp_peek_img', { id: im.getAttribute('data-kimg') }).then(function (j) { if (j && typeof j.img === 'string' && j.img.indexOf('data:image/') === 0) im.src = j.img; else im.outerHTML = '<div class="ein">зураг алга</div>'; }).catch(function () { im.outerHTML = '<div class="ein">зураг алга</div>'; }); });
     var rpc = function (body, btn, out) {
       if (typeof window.ssRpc !== 'function') { show(out, '⚠️ Хуудсаа дахин ачаална уу'); return Promise.reject(new Error('rpc')); }
       if (btn) { btn.disabled = true; btn.dataset.tx = btn.textContent; btn.textContent = '…'; }
