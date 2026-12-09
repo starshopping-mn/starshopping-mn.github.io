@@ -239,6 +239,14 @@ function renderWp(DATA, QUERY) {
   o('<div class="wp-cd wp-own"><div class="wp-ch"><b>➕ Өөрийн олсон бараа</b><span>FB, IG, TikTok-оос олсон барааны холбоосыг оруул — систем 1688, Монголын шалгалт, ялах магадлалыг гаргана</span></div>'
     + '<div class="wp-of"><input class="wp-on" maxlength="120" placeholder="Барааны нэр (жишээ: USB халаадаг нөмрөг)"><input class="wp-ou" maxlength="400" placeholder="Холбоос — https://…"><input class="wp-onote" maxlength="300" placeholder="Яагаад сонирхсон бэ (заавал биш)"><button data-oadd="1">Нэмэх</button></div>'
     + '<div class="wp-ot"></div></div>');
+  /* PF (2026-12-10): «Мөн / Биш» хүлээж буй нотолгоо — карт аль ч шатанд (Тест рүү шилжсэн ч) энд харагдана.
+     Өмнө нь «Тест» руу шилжсэн картын пост харагддаггүй тул эзэн «юу ч харагдахгүй» гэж хэлсэн. */
+  const pendP = finals.filter((c) => A(c.proofs).some((p) => !has(p.v)));
+  if (pendP.length) {
+    o('<div class="wp-cd" id="proofs"><div class="wp-ch"><b>«Мөн / Биш» — таны шийдвэр хүлээж байна</b><span>Монголд зарж буй пост манай бараатай ижил бол «Мөн», өөр бол «Биш»</span></div>');
+    pendP.forEach((c) => o('<div class="wp-it"><div class="wp-ih"><div class="wp-in">' + esc(c.product) + '</div></div>' + proofs(c) + '</div>'));
+    o('</div>');
+  }
   o('<div class="wp-g2"><div class="wp-col">');
   // ── чиний нүд
   o('<div class="wp-cd"><div class="wp-ch"><b>Чиний нүд хэрэгтэй</b><span>бичлэгийг үзээд хувиа өг · 70+ бол эцсийн шалгалт</span></div>');
