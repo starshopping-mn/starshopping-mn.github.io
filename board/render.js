@@ -1173,6 +1173,8 @@ root.addEventListener('change',function(e){if(!e.target.classList.contains('adck
   const ordersQ = (extra) => '/board/?view=orders' + (extra || '') + tq0;
   const cntBad = CNT.filter((c) => c[1] > 0).length;
 
+  // NY (2026-12-09, эзний баталсан mockup): «Таны оролцоо хэрэгтэй» — needs.js, owner_needs(). Хоосон бол юу ч зурахгүй.
+  if (window.ssNeedsHTML) P(window.ssNeedsHTML(d.needs, themeQ));
   P('<div class="st4" id="st4">');
   // Зүүн: Өнөөдөр
   P('<aside class="rail4" aria-label="Өнөөдөр"><div class="ph"><b>Өнөөдөр</b><span class="n">' + (cntBad ? cntBad + ' анхаарах' : 'бүгд хэвийн') + '</span></div><ol class="todo4">');
