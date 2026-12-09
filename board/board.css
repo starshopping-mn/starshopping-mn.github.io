@@ -202,3 +202,57 @@ table.adt tr.ak-on td{background:rgba(15,122,31,.04)}table.adt tr.ak-wait td{bac
 .out4 .out{font-size:12px;color:var(--crit);margin-top:6px}
 @media(max-width:900px){.out4 .og{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:12px}.out4 .oc:nth-child(3){border-right:0}.out4 .oc:nth-child(4){padding-left:0}.out4 .orule{margin-left:0}}
 @media(max-width:620px){.out4 .og{grid-template-columns:1fr 1fr}.out4 .oc{padding:0 10px;border-right:0}.out4 .oc:nth-child(odd){padding-left:0;border-right:1px solid var(--ln3)}.out4 .oc:nth-child(even){padding-left:12px}}
+
+/* ── NY (2026-12-09): Нүүр «Таны оролцоо хэрэгтэй» — needs.js. 3D-ийн дээр нэг мөр, жагсаалт зураглалын дээгүүр нээгдэнэ. ── */
+.ny4{position:relative;z-index:25;border-top:1px solid var(--ln);background:var(--s1)}
+.ny4bar{display:flex;align-items:center;gap:12px;padding:7px 16px;min-height:50px}
+.ny4h{font-size:13.5px;font-weight:800;white-space:nowrap}
+.ny4n{font:700 11px "JetBrains Mono",ui-monospace,monospace;color:var(--bg);background:var(--warn);border-radius:999px;padding:2px 8px;flex:none}
+.ny4n.ny4lc{background:var(--crit)}
+.ny4top{display:flex;align-items:center;gap:10px;min-width:0;flex:1;padding-left:12px;border-left:1px solid var(--ln3)}
+.ny4top .ny4th{width:34px;height:34px;font-size:16px;border-radius:8px}
+.ny4tt1{display:flex;flex-direction:column;min-width:0;line-height:1.3}
+.ny4tt1 b{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ny4tt1 span{font-size:11.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ny4th{width:52px;height:52px;border-radius:10px;background:var(--s2);border:1px solid var(--ln);display:grid;place-items:center;font-size:22px;flex:none;overflow:hidden}
+.ny4th img{width:100%;height:100%;object-fit:cover;display:block}
+.ny4go{font:700 12px "Manrope",system-ui,sans-serif;color:var(--ink);background:var(--s2);border:1px solid var(--ln2);border-radius:9px;padding:8px 12px;text-align:center;white-space:nowrap;text-decoration:none;flex:none;line-height:1.25}
+.ny4go small{display:block;font-weight:500;font-size:10.5px;opacity:.75}
+.ny4go.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ny4go:hover{border-color:var(--gold)}
+.ny4tog{font:600 12px "Manrope",system-ui,sans-serif;color:var(--ink2);background:transparent;border:1px solid var(--ln2);border-radius:9px;padding:8px 11px;cursor:pointer;white-space:nowrap;flex:none}
+.ny4tog span{display:inline-block;transition:transform .15s}.ny4.on .ny4tog span{transform:rotate(180deg)}
+.ny4tog:focus-visible,.ny4go:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.ny4p{position:absolute;left:12px;right:12px;top:100%;margin-top:6px;background:var(--s1);border:1px solid var(--ln2);border-radius:14px;box-shadow:var(--sh2);max-height:min(70vh,640px);overflow:auto}
+.ny4g{padding:7px 16px;font:700 10px "Manrope",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);background:var(--s2);border-bottom:1px solid var(--ln3);position:sticky;top:0;z-index:1}
+.ny4l{list-style:none;margin:0;padding:0}
+.ny4it{display:grid;grid-template-columns:4px 52px minmax(0,1fr) 150px 170px;gap:14px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--ln3)}
+.ny4l .ny4it:last-child{border-bottom:0}
+.ny4pr{width:4px;height:44px;border-radius:2px;background:var(--ln2)}.ny4pr.ny4lc{background:var(--crit)}.ny4pr.ny4lw{background:var(--warn)}
+.ny4tx{min-width:0}
+.ny4tt{font-weight:700;font-size:14px;line-height:1.35}
+.ny4ac{font-size:12.5px;color:var(--ink);margin-top:2px}
+.ny4wy{font-size:12px;color:var(--ink2);margin-top:2px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ny4bl{font-size:11.5px;color:var(--warn);margin-top:3px}
+.ny4tgs{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.ny4tg{font:600 10px "JetBrains Mono",ui-monospace,monospace;padding:2px 7px;border-radius:999px;background:var(--s2);color:var(--ink2)}
+.ny4tg.ny4lg{background:var(--good-a);color:var(--good)}.ny4tg.ny4lw{background:var(--warn-a);color:var(--warn)}.ny4tg.ny4lc{background:var(--crit-a);color:var(--crit)}.ny4tg.ny4lb{background:var(--blue-a);color:var(--f3)}
+.ny4wh{font-size:11.5px;color:var(--mut);line-height:1.35}
+.ny4wh b{display:block;color:var(--ink);font:700 13px "JetBrains Mono",ui-monospace,monospace}
+.ny4wh b.ny4lc{color:var(--crit)}.ny4wh b.ny4lw{color:var(--warn)}
+.ny4wh small{display:block;font-size:10.5px;margin-top:1px}
+.ny4wl{display:block}
+.ny4it .ny4go{justify-self:end}
+.ny4f{padding:9px 16px;color:var(--mut);font-size:11.5px;border-top:1px solid var(--ln3);display:flex;gap:18px;flex-wrap:wrap}
+.ny4~.st4{height:calc(100vh - 220px)}
+@media(max-width:980px){
+  .ny4bar{flex-wrap:wrap;padding:8px 14px;gap:8px 10px}
+  .ny4top{order:3;flex-basis:100%;padding-left:0;border-left:0}
+  .ny4bar>.ny4go{order:4}
+  .ny4tog{margin-left:auto}
+  .ny4p{position:static;margin:0 12px 10px;max-height:none;box-shadow:none}
+  .ny4it{grid-template-columns:4px 44px minmax(0,1fr);gap:10px}
+  .ny4th{width:44px;height:44px}
+  .ny4wh,.ny4it .ny4go{grid-column:3;justify-self:start}
+  .ny4~.st4{height:auto}
+}
