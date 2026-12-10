@@ -2009,3 +2009,13 @@ body { letter-spacing: -0.01em; }
 .heat .heat__stage { background: linear-gradient(180deg, rgba(4, 6, 12, 0.72) 0%, rgba(4, 6, 12, 0.25) 24%, rgba(4, 6, 12, 0) 34%, rgba(4, 6, 12, 0) 72%, rgba(4, 6, 12, 0.55) 100%), var(--bg) center / cover no-repeat, #0a0f1c; }
 .heat .mood__txt h2, .heat .mood__txt p { text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8); }
 .pdp__left--heat .pdp__dots, .pdp__left--heat .gnav, .pdp__left--heat .pdp__thumbs { display: none !important; }
+/* HT6 (эзэн 21:57 «гацалт мэдрэгдэж байна»): хүнд эффектүүдийг хасав — том зураг дээрх drop-shadow шүүлтүүр,
+   mix-blend-mode, backdrop-filter, хоёр дахь цасны давхарга. Сүүдрийг энгийн зууван хэлбэрээр. */
+.heat .heat__pic { filter: none; }
+.heat .heat__stage::after { content: ""; position: absolute; left: 30%; right: 30%; bottom: 13%; height: 5%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), transparent); z-index: 0; pointer-events: none; }
+.heat .heat__pic { z-index: 1; }
+.heat .heat__aura { mix-blend-mode: normal; }
+.heat .heat__temps span, .heat .heat__side { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgba(8, 12, 24, 0.78); }
+.heat .heat__snow--2 { display: none; }
+.heat .heat__snow { will-change: transform; animation-duration: 12s; }
+.heat .heat__img { will-change: opacity; }
