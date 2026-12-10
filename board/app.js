@@ -11,7 +11,7 @@ function ssNav(on, themeQ) {
     ['sysrev', '/board/?view=sysrev' + tq, 'Систем дүгнэлт'],
     ['orders', '/board/?view=orders' + tq, 'Захиалга'],
     ['money', '/board/?view=money' + tq, 'Мөнгө'],
-    ['ops', '/board/?view=ops' + tq, 'Нөөц · PO'],
+    ['nooc', '/board/?view=nooc' + tq, 'Нөөц'],   /* NC (12-11): шинэ том Нөөц хуудас; хуучин «Нөөц · PO» (?view=ops) дотроос холбоостой */
     ['growth', '/board/?view=growth' + tq, 'Өсөлт'],
     ['reach', '/board/?view=reach' + tq, 'Хүрээ'],
     ['leak', '/board/?view=leak' + tq, 'Алдагдал'],
@@ -42,9 +42,10 @@ function ssNav(on, themeQ) {
     tests:    { data: 'tests',    extra: { gaps: 'linkgaps', v4: 'v4cards', ws: 'testws', wp: 'wp', t24: 'test24' }, render: 'renderTests' },                           // тестийн урсгал (блок AR)
     research: { data: 'research', extra: {}, render: 'renderResearch' },
     board:    { data: 'board',    extra: { funnel_ads: 'funnel', meta: 'meta', adsctl: 'adsctl', budget: 'budget', money_m: { view: 'money', range: 'month' }, money_a: { view: 'money', range: 'all', lite: 1 }, rep_m: { view: 'report', range: 'month' }, sat: 'sat', output: 'output', outlook: 'outlook', nx: 'nxsettle', needs: 'needs' /* NY */ }, render: 'renderBoard' },  // блок BC: бараа × зар маягт
+    nooc:     { data: 'nooc',     extra: {}, render: 'renderNooc' },   // блок NC (12-11): бараа бүрийн амьдралын мөчлөг — stock_lifecycle
     ops:      { data: 'stock',    extra: { waitlist: 'waitlist', reorder: 'reorder' }, render: 'renderOps' }, // блок BF→C3: зөвхөн нөөц · PO (захиалга→orders, мөнгө→money)
     orders:   { data: 'orders2',  extra: { districts: 'districts', chat: 'chat', cguard: 'cguard' /* NE */ }, render: 'renderOrders', passQuery: true }, // блок C1: захиалга (хаягтай / сонирхол), шүүлт = URL query
-    money:    { data: 'money2',   extra: {}, render: 'renderMoney2', passQuery: true, keep: true }, // блок DB (10-31): мөнгө v2 — money_summary нэг дуудлага
+    money:    { data: 'money2',   extra: { wc: 'wcfloor' /* WF */ }, render: 'renderMoney2', passQuery: true, keep: true }, // блок DB (10-31): мөнгө v2 — money_summary нэг дуудлага
     growth:   { data: 'growth',   extra: {}, render: 'renderGrowth', keep: true },   // блок EK (11-03): өсөлтийн шат — growth_plan, дохио
     reach:    { data: 'reach',    extra: { outlook: 'outlook' }, render: 'renderReach' },    // блок FL (11-07): хүрээний хамгаалалт — reach_board, засварын бүртгэл
     leak:     { data: 'leak',     extra: { crm: 'crm' }, render: 'renderLeak' },  // блок GG (11-11): алдагдлын газрын зураг — leak_map; машин эзэмшигчдийн сан — car_owner_book
