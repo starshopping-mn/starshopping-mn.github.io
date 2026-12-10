@@ -135,6 +135,19 @@ function renderMoney2(DATA, QUERY) {
   const perOrder = sold ? contrib / sold : 0;
   const need = perOrder > 0 && result < 0 ? Math.ceil(-result / perOrder) : 0;
   const tools = A(PL.tools), toolsSum = tools.reduce((s, t) => s + n(t.mnt), 0), otherFixed = Math.max(fixed - toolsSum, 0);
+  /* WF (2026-12-11): эргэлтийн шал ба Байрны сан — wc_floor() (Байр 2027 төлөвлөгөө, эзэн OK 12/10) */
+  const WC = d.wc || null;
+  if (WC && has(WC.floor)) {
+    const mx = Math.max(n(WC.wc), n(WC.floor), 1), okF = n(WC.wc) >= n(WC.floor);
+    const PP = WC.parts || {}, PL = WC.plan_parts || {};
+    const over = n(WC.locked) - n(PL.stock_transit);
+    o('<section class="cd col" aria-label="Эргэлтийн шал" style="gap:10px"><div class="hr"><h2 class="h">Эргэлтийн шал · Байрны сан</h2><span class="sb">шал = дараа сарын борлуулалт × 0.8 · борлуулалт ' + bn(WC.target) + (WC.target_src === 'owner' ? ' (таны зорилт)' : ' (сүүлийн 30 хоног)') + '</span></div>');
+    o('<div class="sb" style="font-size:14px;color:var(--ink)">' + esc(WC.line) + '</div>');
+    o('<div style="position:relative;height:14px;border-radius:7px;background:var(--s2);overflow:hidden"><div style="height:100%;width:' + Math.round(100 * n(WC.wc) / mx) + '%;background:' + (okF ? 'var(--good)' : 'var(--crit)') + '"></div><div title="шал" style="position:absolute;top:-2px;bottom:-2px;left:' + Math.round(100 * n(WC.floor) / mx) + '%;width:2px;background:var(--ink)"></div></div>');
+    o('<div class="sb nm">Эргэлтийн хөрөнгө <b>' + bn(WC.wc) + '</b> · шал <b>' + bn(WC.floor) + '</b> · харьцаа ' + (has(WC.ratio) ? n(WC.ratio).toFixed(2) : '—') + ' · байрны санд боломжтой <b>' + mnt(WC.apartment_ok) + '</b></div>');
+    o('<div class="sb nm mu">Бүрэлдэхүүн: бэлэн ' + bn(PP.cash) + ' · авлага ' + bn(PP.receivable) + ' · агуулах ' + bn(PP.stock) + ' · замд ' + bn(PP.transit) + ' — бараанд ' + n(WC.locked_pct) + '%' + (over > 0 ? ' <b class="neg">(төлөвлөгөөний 45%-иас ' + bn(over) + ' илүү түгжигдсэн)</b>' : '') + '</div>');
+    o('</section>');
+  }
   o('<section class="g2" aria-label="Ашиг"><div class="cd col" style="gap:2px"><div class="hr" style="margin-bottom:6px"><h2 class="h">2 · Бизнес ашигтай юу</h2><span class="sb">зарагдсан бараагаар тооцсон</span></div>');
   o('<div class="ln"><span>Борлуулалт (мөнгө орсон · ' + sold + ' захиалга)</span><b class="nm">' + num(PL.revenue) + '</b></div>');
   o('<div class="ln"><span class="mu">− Зарагдсан барааны өртөг</span><span class="nm">' + num(PL.cogs) + '</span></div>');
