@@ -1762,6 +1762,7 @@ function bindCplay(el) {
 function heatHtml(m) {
   const L = m.levels;
   return `<section class="mood heat" id="mood" data-lvl="off" style="--h:0;--led:transparent">
+    <div class="heat__top">
     <div class="heat__stage" style="--bg:url('${esc(m.bg)}')">
       <div class="heat__pic">
         <img class="heat__img" src="${esc(m.cold)}" alt="Халаагчтай хантааз · бодит зураг" loading="lazy" decoding="async">
@@ -1787,14 +1788,36 @@ function heatHtml(m) {
       ${L.map((l, i) => `<button type="button" class="mood__mode${i === 0 ? " is-on" : ""}" data-i="${i}" style="--d:${l.led || "#8a93a6"}"><i class="heat__dot"></i>${esc(l.n)}</button>`).join("")}
     </div>
     <p class="heat__say">${L[0].txt}</p>
+    </div>
+    <div class="heat__rest">
     <h3 class="mood__h">Хаана өмсөх вэ?</h3>
     <div class="mood__chips">${m.places.map((x) => `<span>${esc(x)}</span>`).join("")}</div>
     <div class="heat__facts">${m.facts.map(([a, b]) => `<span><b>${esc(a)}</b>${esc(b)}</span>`).join("")}</div>
     ${m.box ? `<p class="mood__box"><b>Хайрцагт</b> ${esc(m.box)}</p>` : ""}
+    </div>
   </section>`;
+}
+/* HT5 (эзэн 21:48 «энэ хэсгийг барааны зурагны оронд — хэтэрхий доор байгаа тул олж харахгүй»):
+   тайз + товчнуудыг галерейн байранд (pdp__left) зөөнө; галерейг нууна (өнгө/размерын логик хэвээр),
+   нэр/үнийн давхаргыг тайзны дээр энгийн мөр болгоно; «Хаана өмсөх / баримт / хайрцагт» хуучин байрандаа. */
+function heatToHero(el) {
+  const left = el.closest(".pdp") && el.closest(".pdp").querySelector(".pdp__left");
+  const gal = left && left.querySelector(".pdp__gallery");
+  const rest = el.querySelector(".heat__rest");
+  if (!left || !gal || !rest) return;
+  const stay = document.createElement("section");
+  stay.className = "mood heat heat--info";
+  stay.appendChild(rest);
+  el.parentNode.insertBefore(stay, el);
+  const over = gal.querySelector(".pdp4__over");
+  if (over) { over.classList.add("heat__over"); el.insertBefore(over, el.firstChild); }
+  gal.hidden = true;
+  left.classList.add("pdp__left--heat");
+  left.insertBefore(el, gal);
 }
 let heatTick = null;
 function bindHeat(el, m) {
+  heatToHero(el);
   const deg = el.querySelector(".heat__deg"), say = el.querySelector(".heat__say");
   const btns = [...el.querySelectorAll(".heat__modes .mood__mode")];
   const set = (i, isAuto) => {
