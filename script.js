@@ -1812,12 +1812,23 @@ function heatToHero(el) {
   const over = gal.querySelector(".pdp4__over");
   if (over) { over.classList.add("heat__over"); el.insertBefore(over, el.firstChild); }
   gal.hidden = true;
+  gal.dataset.manual = "1"; // нуугдсан галерей автоматаар эргэхгүй (гацалт, 21:57)
+  stopFrames(); startFrames(document.body);
   left.classList.add("pdp__left--heat");
   left.insertBefore(el, gal);
 }
 let heatTick = null;
 function bindHeat(el, m) {
   heatToHero(el);
+  /* гацалт (эзэн 21:57): тайз дэлгэцэнд байхад сайтын хөдөлгөөнт дэвсгэрийг зогсооно, гарахад сэргээнэ */
+  if (window.ssDither && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver((es) => {
+      if (!document.body.contains(el)) { io.disconnect(); window.ssDither.resume(); return; }
+      es.some((x) => x.isIntersecting) ? window.ssDither.pause() : window.ssDither.resume();
+    }, { threshold: 0.05 });
+    io.observe(el);
+    addEventListener("hashchange", () => { io.disconnect(); window.ssDither.resume(); }, { once: true });
+  }
   const deg = el.querySelector(".heat__deg"), say = el.querySelector(".heat__say");
   const btns = [...el.querySelectorAll(".heat__modes .mood__mode")];
   const set = (i, isAuto) => {
