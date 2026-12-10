@@ -1936,7 +1936,7 @@ body { letter-spacing: -0.01em; }
 .heat__pic { position: absolute; left: 50%; top: 56%; width: 96%; aspect-ratio: 1 / 1; transform: translate(-50%, -50%); -webkit-mask-image: radial-gradient(closest-side, #000 74%, transparent 100%); mask-image: radial-gradient(closest-side, #000 74%, transparent 100%); }
 .heat__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .heat__hot { opacity: var(--h); transition: opacity 0.9s ease; }
-.heat__aura { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(14% 12% at 36% 71%, rgba(255, 120, 40, calc(var(--h) * 0.42)), transparent 70%), radial-gradient(14% 12% at 64% 71%, rgba(255, 120, 40, calc(var(--h) * 0.42)), transparent 70%), radial-gradient(16% 8% at 50% 27%, rgba(255, 120, 40, calc(var(--h) * 0.34)), transparent 70%); mix-blend-mode: screen; transition: background 0.9s ease; }
+.heat__aura { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(14% 12% at 38% 68%, rgba(255, 120, 40, calc(var(--h) * 0.42)), transparent 70%), radial-gradient(14% 12% at 62% 68%, rgba(255, 120, 40, calc(var(--h) * 0.42)), transparent 70%), radial-gradient(16% 8% at 50% 29%, rgba(255, 120, 40, calc(var(--h) * 0.34)), transparent 70%); mix-blend-mode: screen; transition: background 0.9s ease; }
 .heat__led { position: absolute; z-index: 2; width: 3.2%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 4px; background: var(--led); box-shadow: 0 0 8px 2px var(--led), 0 0 22px 6px color-mix(in srgb, var(--led) 55%, transparent); opacity: 0.95; transition: background 0.3s ease, box-shadow 0.3s ease; }
 .heat[data-lvl="off"] .heat__led { opacity: 0; }
 .heat__snow { position: absolute; inset: -100% 0 0; z-index: 1; pointer-events: none; background-image: radial-gradient(2px 2px at 12% 18%, #fff9, transparent 60%), radial-gradient(1.6px 1.6px at 34% 62%, #fff8, transparent 60%), radial-gradient(2.4px 2.4px at 71% 28%, #fffa, transparent 60%), radial-gradient(1.4px 1.4px at 86% 74%, #fff7, transparent 60%), radial-gradient(2px 2px at 52% 88%, #fff8, transparent 60%), radial-gradient(1.8px 1.8px at 6% 80%, #fff7, transparent 60%); background-size: 100% 50%; animation: heatSnow 9s linear infinite; }
@@ -1985,3 +1985,13 @@ body { letter-spacing: -0.01em; }
 /* HT3: хотын өвлийн дэвсгэр + дэвсгэргүй бараа */
 .heat .heat__stage { background: linear-gradient(180deg, rgba(4, 6, 12, 0.55) 0%, rgba(4, 6, 12, 0) 26%, rgba(4, 6, 12, 0) 72%, rgba(4, 6, 12, 0.55) 100%), var(--bg) center / cover no-repeat, #0a0f1c; }
 .heat .heat__pic { top: 54%; width: 86%; -webkit-mask-image: none; mask-image: none; filter: drop-shadow(0 26px 22px rgba(0, 0, 0, 0.55)); }
+/* HT4: урд/ар тал — ар талд нурууны халаалт */
+.heat__pic--back { opacity: 0; transform: translate(-50%, -50%) scale(0.96); transition: opacity 0.6s ease, transform 0.6s ease; }
+.heat[data-side="back"] .heat__pic--back { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.heat__pic:not(.heat__pic--back) { transition: opacity 0.6s ease; }
+.heat[data-side="back"] .heat__pic:not(.heat__pic--back) { opacity: 0; }
+.heat__side { position: absolute; right: 12px; top: 34px; z-index: 4; display: flex; padding: 3px; gap: 2px; border-radius: 999px; background: rgba(8, 10, 16, 0.6); border: 1px solid rgba(201, 169, 110, 0.35); backdrop-filter: blur(6px); }
+.heat__side button { font: inherit; font-size: 0.76rem; font-weight: 500; letter-spacing: 0.04em; color: #d6d1c6; background: transparent; border: 0; padding: 0.38rem 0.75rem; border-radius: 999px; cursor: pointer; }
+.heat__side button.is-on { background: #c9a96e; color: #12100c; font-weight: 600; }
+.heat[data-side="back"] .heat__aura { background: radial-gradient(22% 18% at 50% 46%, rgba(255, 120, 40, calc(var(--h) * 0.45)), transparent 70%), radial-gradient(16% 8% at 50% 27%, rgba(255, 120, 40, calc(var(--h) * 0.3)), transparent 70%); }
+.heat .heat__pic.heat__pic--back { width: 72%; top: 55%; }
