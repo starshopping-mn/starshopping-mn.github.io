@@ -1553,13 +1553,15 @@ const MOOD = {
     bg: "/img/hantaaz-city-bg.webp",
     cold: "/img/hantaaz-cut-1200.webp",
     hot: "/img/hantaaz-heat-1200.webp",
+    backCold: "/img/hantaaz-back-cut-1200.webp",
+    backHot: "/img/hantaaz-back-heat-1200.webp",
     btn: { x: 58, y: 35.6 },
     title: "−25°-д ч дулаахан",
     sub: "Доорх товчийг дараад халаалтыг асаагаад үзээрэй",
     cue: "Товч дээр дар — хантааз халж эхэлнэ",
     outside: -25,
     levels: [
-      { t: 0, k: "off", n: "Унтраах", led: "", h: 0, txt: "Энгийн нимгэн хантааз — хүрэмнийхээ доогуур өмсөөд асаахад л болно." },
+      { t: 0, k: "off", n: "Унтраах", led: "", h: 0, txt: "Энгийн нимгэн хантааз — хүрэмнийхээ доогуур өмсөөд асаахад л болно. <b>Ар</b> товчоор нурууны халаалтыг харна." },
       { t: 25, k: "lo", n: "25°", led: "#3d8bff", h: 0.42, txt: "<b>Цэнхэр гэрэл · 25°</b> — зөөлөн дулаан, power bank хамгийн удаан барина (≈8 цаг хүртэл)." },
       { t: 35, k: "mid", n: "35°", led: "#f4f7ff", h: 0.72, txt: "<b>Цагаан гэрэл · 35°</b> — өдөр тутам: ажил, сургууль, автобусны буудал." },
       { t: 45, k: "hi", n: "45°", led: "#ff3b2f", h: 1, txt: "<b>Улаан гэрэл · 45°</b> — гадаа удаан зогсох, загасчлах, хамгийн хүйтэн өдөр. 2 талын халаас нь халдаг тул гараа хийгээд дулаацуулна." },
@@ -1766,6 +1768,11 @@ function heatHtml(m) {
         <img class="heat__img heat__hot" src="${esc(m.hot)}" alt="" aria-hidden="true" loading="lazy" decoding="async">
         <i class="heat__led" style="left:${m.btn.x}%;top:${m.btn.y}%" aria-hidden="true"></i>
       </div>
+      ${m.backCold ? `<div class="heat__pic heat__pic--back" aria-hidden="true">
+        <img class="heat__img" src="${esc(m.backCold)}" alt="" loading="lazy" decoding="async">
+        <img class="heat__img heat__hot" src="${esc(m.backHot)}" alt="" loading="lazy" decoding="async">
+      </div>
+      <div class="heat__side" role="group" aria-label="Тал"><button type="button" class="is-on" data-v="front">Урд</button><button type="button" data-v="back">Ар</button></div>` : ""}
       <div class="heat__snow" aria-hidden="true"></div><div class="heat__snow heat__snow--2" aria-hidden="true"></div>
       <div class="heat__aura" aria-hidden="true"></div>
       <div class="mood__txt"><h2>${esc(m.title)}</h2><p>${esc(m.sub)}</p></div>
@@ -1811,7 +1818,12 @@ function bindHeat(el, m) {
     if (!isAuto && window.fbq) try { fbq("trackCustom", "MoodMode", { mode: "heat-" + l.n }); } catch {}
   };
   btns.forEach((b) => b.addEventListener("click", () => set(Number(b.dataset.i), false)));
-  moodCoach(el, el.querySelector(".heat__modes"), btns, (i, isAuto) => set(i, isAuto));
+  /* Урд/Ар: ар талд нурууны халаалт харагдана. Авто үзүүлэлтэд 45°-д хүрэхэд ар тал руу эргэнэ. */
+  const sides = [...el.querySelectorAll(".heat__side button")];
+  const side = (v) => { el.dataset.side = v; sides.forEach((x) => x.classList.toggle("is-on", x.dataset.v === v)); };
+  sides.forEach((x) => x.addEventListener("click", (e) => { e.stopPropagation(); side(x.dataset.v); }));
+  side("front");
+  moodCoach(el, el.querySelector(".heat__modes"), btns, (i, isAuto) => { set(i, isAuto); if (isAuto && sides.length) side(m.levels[i].t === 45 ? "back" : "front"); });
 }
 function moodHtml(m) {
   if (m.kind === "retro") return retroHtml(m);
