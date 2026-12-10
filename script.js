@@ -358,8 +358,9 @@ function paintSizeStock(p, color) {
   document.querySelectorAll('.opt__row[data-opt="size"] .chip').forEach((ch) => {
     if (!on) { ch.removeAttribute("data-st"); return; }
     const a = skuAvail(p.slug, color, ch.textContent.trim());
-    ch.dataset.st = a === null ? "" : a <= 0 ? "дууссан" : a <= 5 ? `${a} үлдсэн` : "бэлэн";
-    ch.classList.toggle("is-low", a !== null && a > 0 && a <= 5);
+    /* WF (2026-12-11, эзэн): нөөц 10 ба түүнээс доош болоход бодит тоог харуулна (өмнө 5) */
+    ch.dataset.st = a === null ? "" : a <= 0 ? "дууссан" : a <= 10 ? `${a} үлдсэн` : "бэлэн";
+    ch.classList.toggle("is-low", a !== null && a > 0 && a <= 10);
   });
 }
 
@@ -777,7 +778,7 @@ function stockBadge(slug) {
   const left = availableOf(slug);
   if (left === null) return "";
   if (left === 0) return `<span class="tag tag--out">Дууссан</span>`;
-  if (left <= 5) return `<span class="tag tag--soft">Үлдсэн ${left}ш</span>`;
+  if (left <= 10) return `<span class="tag tag--soft">Үлдсэн ${left}ш</span>`; /* WF: ≤10 (эзэн 12/10) */
   return `<span class="tag tag--soft">24 цагт хүргэнэ</span>`;
 }
 
