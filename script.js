@@ -1521,6 +1521,26 @@ const MOOD = {
     facts: ["🎮 2 утасгүй джойстик", "📺 HDMI · ТВ-д залгаад л", "💾 Хадгалаад үргэлжлүүлнэ"],
     box: "Консол · 2 утасгүй джойстик · USB хүлээн авагч · HDMI ба Type-C кабель · адаптер · 128GB карт · заавар",
   },
+  /* CP (2026-12-10, эзэн «өмнөх 2 draft шиг бүтээлч»): машины дэлгэц — «Кабельтэй» ↔ «Утасгүй» товчоор
+     ялгааг үзүүлнэ (кабель, утас халаасанд, дэлгэц өөрөө асна), доор нь «Таны машинд таарах уу?» нэг асуулт
+     (Leshida-гийн нөхцөл: үйлдвэрийн утастай CarPlay/AA). Брэнд лого ашиглахгүй — дүрс нь энгийн SVG. */
+  "utasgui-carplay-adapter": {
+    kind: "cplay",
+    adp: "/img/carplay-adp.webp",
+    title: "Кабелиа мартаарай",
+    sub: "Доорх товчийг дараад ялгааг үзээрэй",
+    cue: "Товч дээр дар — кабельтэй ба утасгүйг харьцуул",
+    posters: [
+      ["/img/carplay-poster-1", "Кабелиа мартаарай"],
+      ["/img/carplay-poster-2", "iPhone ба Android"],
+      ["/img/carplay-poster-3", "Залгаад л болоо"],
+      ["/img/carplay-poster-4", "Таны машинд таарах уу?"],
+      ["/img/carplay-poster-5", "Жижигхэн · 14 грамм"],
+      ["/img/carplay-poster-6", "Бүгд том дэлгэцэн дээр"],
+    ],
+    makes: ["Hyundai 2016+", "Kia 2016+", "Genesis", "Toyota 2018+ (глобал)", "Lexus 2019+", "Honda", "Nissan", "Mazda", "Subaru", "Ford", "Volkswagen", "Mercedes", "Chevrolet"],
+    box: "Утасгүй CarPlay · Android Auto адаптер (USB) · заавар",
+  },
 };
 const MOOD_COLORS = [
   ["Ягаан", "#ff3df2"], ["Цэнхэр", "#2f6bff"], ["Оюу", "#19f0d0"], ["Ногоон", "#39ff5a"],
@@ -1638,8 +1658,80 @@ function bindRetro(el, m) {
     io.observe(tot);
   }
 }
+/* CP · утасгүй CarPlay адаптерын тайз. Дэлгэцийн дүрс = энгийн SVG (брэндийн лого биш). */
+const CPL_APPS = [
+  ["Газрын зураг", "#34c77b", '<path d="M12 2.5a6.5 6.5 0 0 0-6.5 6.5c0 4.9 6.5 12.5 6.5 12.5s6.5-7.6 6.5-12.5A6.5 6.5 0 0 0 12 2.5Zm0 9a2.6 2.6 0 1 1 0-5.2 2.6 2.6 0 0 1 0 5.2Z"/>'],
+  ["Хөгжим", "#ff4d6d", '<path d="M18 3v11.2a3.3 3.3 0 1 1-2-3V7.1L9 8.6v7.6a3.3 3.3 0 1 1-2-3V5.2L18 3Z"/>'],
+  ["Утас", "#3ccf5a", '<path d="M6.6 3.5 9.4 3l1.5 4.2-2 1.6a12 12 0 0 0 6.3 6.3l1.6-2 4.2 1.5-.5 2.8a2 2 0 0 1-2.2 1.6A16.5 16.5 0 0 1 5 5.7a2 2 0 0 1 1.6-2.2Z"/>'],
+  ["Мессеж", "#35b5ff", '<path d="M12 3.5c5 0 9 3.3 9 7.4s-4 7.4-9 7.4c-1 0-2-.1-2.9-.4L4.5 20l1.2-3.6C4 15 3 13.1 3 10.9 3 6.8 7 3.5 12 3.5Z"/>'],
+  ["Подкаст", "#a35cff", '<path d="M12 2.5a5.5 5.5 0 0 1 5.5 5.5c0 2-1 3.7-2.6 4.7l-.6-1.7A3.7 3.7 0 1 0 9.7 11l-.6 1.7A5.5 5.5 0 0 1 12 2.5Zm0 6a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6Zm-1.2 5h2.4l.9 8h-4.2l.9-8Z"/>'],
+  ["Тохиргоо", "#8e9aaf", '<path d="M12 8.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4Zm8.3 4.4-1.8 1 .2 2-2 1.2-1.6-1.2-1.9.7-.6 2h-2.4l-.6-2-1.9-.7-1.6 1.2-2-1.2.2-2-1.8-1v-2.4l1.8-1-.2-2 2-1.2 1.6 1.2 1.9-.7.6-2h2.4l.6 2 1.9.7 1.6-1.2 2 1.2-.2 2 1.8 1v2.4Z"/>'],
+];
+function cplayHtml(m) {
+  return `<section class="mood cpl" id="mood" data-mode="cable">
+    <div class="cpl__stage">
+      <div class="mood__txt"><h2>${esc(m.title)}</h2><p>${esc(m.sub)}</p></div>
+      <div class="cpl__scr" aria-hidden="true">
+        <div class="cpl__off"><svg viewBox="0 0 24 24"><path d="M9 2v5H7V2h2Zm8 0v5h-2V2h2ZM5 8h14v3a7 7 0 0 1-6 6.9V22h-2v-4.1A7 7 0 0 1 5 11V8Z"/></svg><b>Утсаа кабелиар залгана уу</b><small>Машинд суух бүрдээ</small></div>
+        <div class="cpl__on">
+          <div class="cpl__bar"><span>12:30</span><span>4G ▮▮▮</span></div>
+          <div class="cpl__grid">${CPL_APPS.map(([n, c, d], i) => `<div class="cpl__app" style="--g:${c};--i:${i}"><i><svg viewBox="0 0 24 24">${d}</svg></i><span>${esc(n)}</span></div>`).join("")}</div>
+          <div class="cpl__toast">✓ Утасгүй холбогдлоо · <b class="cpl__sec">6</b> сек</div>
+        </div>
+      </div>
+      <svg class="cpl__cable" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path d="M70 112 C 90 40, 250 120, 318 22"/></svg>
+      <div class="cpl__phone" aria-hidden="true"><i></i><em>халаасанд</em></div>
+      <div class="cpl__usb" aria-hidden="true"><img src="${esc(m.adp)}" alt="" loading="lazy" decoding="async"><b></b><b></b><b></b></div>
+    </div>
+    <p class="mood__cue" aria-hidden="true"><span>👇</span> ${esc(m.cue || "Товч дээр дараад үзээрэй")}</p>
+    <div class="mood__modes cpl__modes" role="group" aria-label="Холболт">
+      <button type="button" class="mood__mode is-on" data-m="cable">🔌 Кабельтэй</button>
+      <button type="button" class="mood__mode" data-m="wireless">📶 Утасгүй</button>
+    </div>
+    <div class="cpl__fit">
+      <h3>Таны машинд таарах уу?</h3>
+      <p>Утсаа кабелиар залгахад машины дэлгэц дээр <b>CarPlay</b> эсвэл <b>Android Auto</b> гардаг уу?</p>
+      <div class="cpl__ans"><button type="button" data-a="yes">✓ Тийм, гардаг</button><button type="button" data-a="no">Үгүй / мэдэхгүй</button></div>
+      <p class="cpl__res" hidden></p>
+      <p class="cpl__mk">Ихэвчлэн таардаг:</p>
+      <div class="mood__chips">${m.makes.map((x) => `<span>${esc(x)}</span>`).join("")}</div>
+    </div>
+    <h3 class="mood__h">Давуу талууд <small>гүйлгээд үзээрэй →</small></h3>
+    <div class="mood__strip">${m.posters.map(([u, cap]) => `<a class="mood__card" href="${esc(u)}-1200.webp" target="_blank" rel="noopener"><img src="${esc(u)}-600.webp" alt="${esc(cap)}" loading="lazy" decoding="async"><span>${esc(cap)}</span></a>`).join("")}</div>
+    ${m.box ? `<p class="mood__box"><b>📦 Хайрцагт:</b> ${esc(m.box)}</p>` : ""}
+  </section>`;
+}
+let cplTick = null;
+function bindCplay(el) {
+  const sec = el.querySelector(".cpl__sec");
+  const set = (mode, isAuto) => {
+    el.dataset.mode = mode;
+    el.querySelectorAll(".cpl__modes .mood__mode").forEach((b) => b.classList.toggle("is-on", b.dataset.m === mode));
+    if (cplTick) { clearInterval(cplTick); cplTick = null; }
+    if (mode === "wireless" && sec) {
+      let s = 0; sec.textContent = "0";
+      cplTick = setInterval(() => { s++; sec.textContent = String(s); if (s >= 6 || !document.body.contains(el)) { clearInterval(cplTick); cplTick = null; } }, 230);
+    }
+    if (!isAuto && window.fbq) try { fbq("trackCustom", "MoodMode", { mode }); } catch {}
+  };
+  const btns = [...el.querySelectorAll(".cpl__modes .mood__mode")];
+  btns.forEach((b) => b.addEventListener("click", () => set(b.dataset.m, false)));
+  moodCoach(el, el.querySelector(".cpl__modes"), btns, (i, isAuto) => set(btns[i].dataset.m, isAuto));
+  const res = el.querySelector(".cpl__res");
+  el.querySelectorAll(".cpl__ans button").forEach((b) => b.addEventListener("click", () => {
+    const yes = b.dataset.a === "yes";
+    el.querySelectorAll(".cpl__ans button").forEach((x) => x.classList.toggle("is-on", x === b));
+    res.hidden = false;
+    res.className = "cpl__res " + (yes ? "is-ok" : "is-no");
+    res.innerHTML = yes
+      ? "<b>Таарна ✓</b> Энэ адаптер таны машины CarPlay / Android Auto-г утасгүй болгоно. Дээрх <b>ЗАХИАЛАХ</b> товчоор захиалаарай."
+      : "<b>Анхаар:</b> энэ адаптер машинд CarPlay <u>нэмдэггүй</u> — зөвхөн байгаа CarPlay-г утасгүй болгоно. Дараа нь тавьсан Android дэлгэцэд ч ажиллахгүй. Эргэлзэж байвал машинаа (марк, загвар, он) чатаар бичээрэй — шалгаад хэлье.";
+    if (window.fbq) try { fbq("trackCustom", "FitCheck", { fit: yes ? "yes" : "no" }); } catch {}
+  }));
+}
 function moodHtml(m) {
   if (m.kind === "retro") return retroHtml(m);
+  if (m.kind === "cplay") return cplayHtml(m);
   const t = m.tube;
   return `<section class="mood" id="mood" data-mode="rainbow" style="--c:#ff3df2">
     <div class="mood__stage">
@@ -1670,6 +1762,7 @@ function bindMood(root, slug) {
   if (moodBeat) { clearInterval(moodBeat); moodBeat = null; }
   if (!el) return;
   if (el.classList.contains("retro")) return bindRetro(el, MOOD[slug]);
+  if (el.classList.contains("cpl")) return bindCplay(el);
   const sw = el.querySelector(".mood__sw");
   let solid = MOOD_COLORS[0][1];
   const set = (mode, isAuto) => {
