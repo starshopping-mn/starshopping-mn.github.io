@@ -1542,6 +1542,32 @@ const MOOD = {
     makes: ["Hyundai 2016+", "Kia 2016+", "Genesis", "Toyota 2018+ (глобал)", "Lexus 2019+", "Honda", "Nissan", "Mazda", "Subaru", "Ford", "Volkswagen", "Mercedes", "Chevrolet"],
     box: "Утасгүй CarPlay · Android Auto адаптер (USB) · заавар",
   },
+  /* HT3 (эзэн 21:32 «ар талын background-ийг хотын төвд гадаа өвөл болго»): дэвсгэр = Higgsfield-ийн УБ-ын төвийн
+     өвлийн шөнө (hantaaz-city-bg), бараа = бодит зургаас дэвсгэргүй болгосон (hantaaz-cut / hantaaz-heat).
+     HT (2026-12-10, эзэн «сүүлийн бараанууд шиг бүтээлч хэсэг»): шөнийн цастай тайз дээр манай бодит
+     хантаазны зураг (hantaaz-1); халаалтын шатлал сонгоход Higgsfield-ээр ЗӨВХӨН гэрэл нэмсэн хувилбар
+     (hantaaz-heat: хүзүү + 2 талын халаас гэрэлтэнэ — эзэн 21:29 «2 талын кармаагаараа халдаг», бараа өөрчлөгдөөгүй) гэрэлтэж, цээжний товчны гэрэл тухайн өнгөөр асна (25° цэнхэр ·
+     35° цагаан · 45° улаан — нийлүүлэгчийн заавар). «* дулааны дүрслэл» гэж тэмдэглэнэ. */
+  "Halaaguurtai-hantaaz": {
+    kind: "heat",
+    bg: "/img/hantaaz-city-bg.webp",
+    cold: "/img/hantaaz-cut-1200.webp",
+    hot: "/img/hantaaz-heat-1200.webp",
+    btn: { x: 58, y: 35.6 },
+    title: "−25°-д ч дулаахан",
+    sub: "Доорх товчийг дараад халаалтыг асаагаад үзээрэй",
+    cue: "Товч дээр дар — хантааз халж эхэлнэ",
+    outside: -25,
+    levels: [
+      { t: 0, k: "off", n: "Унтраах", led: "", h: 0, txt: "Энгийн нимгэн хантааз — хүрэмнийхээ доогуур өмсөөд асаахад л болно." },
+      { t: 25, k: "lo", n: "25°", led: "#3d8bff", h: 0.42, txt: "<b>Цэнхэр гэрэл · 25°</b> — зөөлөн дулаан, power bank хамгийн удаан барина (≈8 цаг хүртэл)." },
+      { t: 35, k: "mid", n: "35°", led: "#f4f7ff", h: 0.72, txt: "<b>Цагаан гэрэл · 35°</b> — өдөр тутам: ажил, сургууль, автобусны буудал." },
+      { t: 45, k: "hi", n: "45°", led: "#ff3b2f", h: 1, txt: "<b>Улаан гэрэл · 45°</b> — гадаа удаан зогсох, загасчлах, хамгийн хүйтэн өдөр. 2 талын халаас нь халдаг тул гараа хийгээд дулаацуулна." },
+    ],
+    places: ["Автобусны буудал", "Ажил дээр", "Загас агнуур", "Машинд", "Сургууль", "Гадаа зугаалга"],
+    facts: [["10,000mAh", "Power bank дагалдана"], ["4 бүс", "Хүзүү, нуруу, 2 халаас"], ["Угаагдана", "Power bank-аа салгаад"], ["S–4XL", "Жижигдүү — нэг размер том"]],
+    box: "Халаагчтай хантааз · 10,000mAh power bank · USB кабель",
+  },
 };
 const MOOD_COLORS = [
   ["Ягаан", "#ff3df2"], ["Цэнхэр", "#2f6bff"], ["Оюу", "#19f0d0"], ["Ногоон", "#39ff5a"],
@@ -1597,7 +1623,7 @@ function moodCoach(el, group, btns, pick) {
   };
   btns.forEach((b, i) => b.addEventListener("click", (e) => { if (e.isTrusted) { stop(); cur = i; } }));
   el.querySelectorAll(".mood__dot").forEach((d) => d.addEventListener("click", (e) => { if (e.isTrusted) stop(); }));
-  const stage = el.querySelector(".mood__stage, .retro__stage");
+  const stage = el.querySelector(".mood__stage, .retro__stage, .heat__stage");
   if (stage) {
     stage.style.cursor = "pointer";
     stage.addEventListener("click", () => { stop(); cur = next(); pick(cur, false); });
@@ -1730,9 +1756,67 @@ function bindCplay(el) {
     if (window.fbq) try { fbq("trackCustom", "FitCheck", { fit: yes ? "yes" : "no" }); } catch {}
   }));
 }
+/* HT · халаалтын тайз: хүйтэн ↔ халсан зураг гэрлээр солигдоно, шатлал = товч. */
+function heatHtml(m) {
+  const L = m.levels;
+  return `<section class="mood heat" id="mood" data-lvl="off" style="--h:0;--led:transparent">
+    <div class="heat__stage" style="--bg:url('${esc(m.bg)}')">
+      <div class="heat__pic">
+        <img class="heat__img" src="${esc(m.cold)}" alt="Халаагчтай хантааз · бодит зураг" loading="lazy" decoding="async">
+        <img class="heat__img heat__hot" src="${esc(m.hot)}" alt="" aria-hidden="true" loading="lazy" decoding="async">
+        <i class="heat__led" style="left:${m.btn.x}%;top:${m.btn.y}%" aria-hidden="true"></i>
+      </div>
+      <div class="heat__snow" aria-hidden="true"></div><div class="heat__snow heat__snow--2" aria-hidden="true"></div>
+      <div class="heat__aura" aria-hidden="true"></div>
+      <div class="mood__txt"><h2>${esc(m.title)}</h2><p>${esc(m.sub)}</p></div>
+      <div class="heat__temps" aria-live="polite">
+        <span class="heat__out">❄ Гадаа <b>${m.outside}°</b></span>
+        <span class="heat__in">🔥 Хантааз <b class="heat__deg">—</b></span>
+      </div>
+      <small class="heat__note">* дулааны дүрслэл</small>
+    </div>
+    <p class="mood__cue" aria-hidden="true"><span>👇</span> ${esc(m.cue)}</p>
+    <div class="mood__modes heat__modes" role="group" aria-label="Халаалтын шатлал">
+      ${L.map((l, i) => `<button type="button" class="mood__mode${i === 0 ? " is-on" : ""}" data-i="${i}" style="--d:${l.led || "#8a93a6"}"><i class="heat__dot"></i>${esc(l.n)}</button>`).join("")}
+    </div>
+    <p class="heat__say">${L[0].txt}</p>
+    <h3 class="mood__h">Хаана өмсөх вэ?</h3>
+    <div class="mood__chips">${m.places.map((x) => `<span>${esc(x)}</span>`).join("")}</div>
+    <div class="heat__facts">${m.facts.map(([a, b]) => `<span><b>${esc(a)}</b>${esc(b)}</span>`).join("")}</div>
+    ${m.box ? `<p class="mood__box"><b>Хайрцагт</b> ${esc(m.box)}</p>` : ""}
+  </section>`;
+}
+let heatTick = null;
+function bindHeat(el, m) {
+  const deg = el.querySelector(".heat__deg"), say = el.querySelector(".heat__say");
+  const btns = [...el.querySelectorAll(".heat__modes .mood__mode")];
+  const set = (i, isAuto) => {
+    const l = m.levels[i];
+    el.dataset.lvl = l.k;
+    el.style.setProperty("--h", String(l.h));
+    el.style.setProperty("--led", l.led || "transparent");
+    btns.forEach((b, j) => b.classList.toggle("is-on", j === i));
+    say.innerHTML = l.txt;
+    if (heatTick) { clearInterval(heatTick); heatTick = null; }
+    if (!l.t) { deg.textContent = "—"; }
+    else {
+      let v = Math.max(m.outside, Number(deg.textContent.replace(/[^-\d]/g, "")) || m.outside);
+      const goal = l.t, stepv = Math.max(1, Math.round(Math.abs(goal - v) / 14));
+      heatTick = setInterval(() => {
+        v = v < goal ? Math.min(goal, v + stepv) : Math.max(goal, v - stepv);
+        deg.textContent = `${v}°`;
+        if (v === goal || !document.body.contains(el)) { clearInterval(heatTick); heatTick = null; }
+      }, 45);
+    }
+    if (!isAuto && window.fbq) try { fbq("trackCustom", "MoodMode", { mode: "heat-" + l.n }); } catch {}
+  };
+  btns.forEach((b) => b.addEventListener("click", () => set(Number(b.dataset.i), false)));
+  moodCoach(el, el.querySelector(".heat__modes"), btns, (i, isAuto) => set(i, isAuto));
+}
 function moodHtml(m) {
   if (m.kind === "retro") return retroHtml(m);
   if (m.kind === "cplay") return cplayHtml(m);
+  if (m.kind === "heat") return heatHtml(m);
   const t = m.tube;
   return `<section class="mood" id="mood" data-mode="rainbow" style="--c:#ff3df2">
     <div class="mood__stage">
@@ -1764,6 +1848,7 @@ function bindMood(root, slug) {
   if (!el) return;
   if (el.classList.contains("retro")) return bindRetro(el, MOOD[slug]);
   if (el.classList.contains("cpl")) return bindCplay(el);
+  if (el.classList.contains("heat")) return bindHeat(el, MOOD[slug]);
   const sw = el.querySelector(".mood__sw");
   let solid = MOOD_COLORS[0][1];
   const set = (mode, isAuto) => {
