@@ -86,7 +86,7 @@ function renderNooc(DATA, QUERY) {
       + '<div><i>Замд</i><b>' + n(p.incoming) + 'ш' + (p.eta ? ' · ' + day(p.eta) : '') + '</b></div>'
       + '<div><i>Зарагдах/өдөр</i><b>' + n(p.sold_day).toFixed(1) + '</b></div>'
       + '<div><i>Нөөц хүрэх</i><b>' + (has(p.cover_days) ? n(p.cover_days) + ' хоног' : '—') + '</b></div>'
-      + '<div><i>14 хоногт</i><b>~' + n(p.f14) + 'ш</b></div>'
+      + '<div><i>14 хоногт</i><b>~' + n(p.f14) + 'ш' + (has(p.f14_lo) ? ' <span style="font-weight:400;font-size:11px;color:var(--mut)">' + n(p.f14_lo) + '–' + n(p.f14_hi) + '</span>' : '') + '</b></div>'
       + '<div><i>Түгжигдсэн</i><b>' + bn(p.locked_mnt) + '</b></div>'
       + '</div>');
     o('<div style="display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap"><div style="flex:1;min-width:200px"><div class="sb" style="margin-bottom:4px">14 хоногийн хаягтай захиалга (оргил ' + mx + ')</div><div class="spk">'
@@ -115,7 +115,7 @@ function renderNooc(DATA, QUERY) {
 
   // ── 6 · дүрэм, дэлгэрэнгүй
   o('<details><summary>Дүрэм ба хэрхэн тооцдог</summary><ol>' + A(d.rules).map((r) => '<li>' + esc(r) + '</li>').join('') + '</ol>'
-    + '<p class="sb">Хурд = хаягтай захиалга × хүргэгдсэн хувь (restock_plan). «14 хоногт» одоохондоо хурд × 14; Fable-тэй хийж буй SF таамаг (p10/p50/p90) орж ирэхэд солигдоно. Хэмжээ, размерын задаргаа, PO-ийн жагсаалт хуучин <a href="/board/?view=ops' + tq + '"><b>Нөөц · PO</b></a> хуудсанд.</p></details>');
+    + '<p class="sb">Хурд = хаягтай захиалга × хүргэгдсэн хувь (restock_plan). «14 хоногт» = SF v1 таамаг (Fable, 12/11): зарын ₮ × гарц × хүргэлтийн хувь, хүрээ p10–p90, тухайн барааны зар өдөрт ойролцоогоор 50,000₮ гэж (зар унтраалттай бол). Back-test: амьд бараа 14 хоног алдаа 10–22%, 12–24ц тест 47%. Хэмжээ, размерын задаргаа, PO-ийн жагсаалт хуучин <a href="/board/?view=ops' + tq + '"><b>Нөөц · PO</b></a> хуудсанд.</p></details>');
 
   o('</div></div></body></html>');
   return out.join('');
