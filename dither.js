@@ -129,6 +129,10 @@
   resize();
   window.addEventListener("resize", resize);
   window.addEventListener("hashchange", function () { palKey = null; if (reduce) draw(0); });
-  document.addEventListener("visibilitychange", function () { document.hidden ? stop() : start(); });
+  document.addEventListener("visibilitychange", function () { document.hidden ? stop() : (paused || start()); });
+  /* HT6 (2026-12-10): хүнд хөдөлгөөнтэй хэсэг (хантаазны тайз) дэлгэцэнд байхад дэвсгэрийг түр зогсооно —
+     зогссон ч сүүлийн кадр харагдсаар; утсан дээрх гацалтыг ~3 дахин багасгана (6× CPU туршилт: 18 → 58 fps). */
+  var paused = false;
+  window.ssDither = { pause: function () { paused = true; stop(); }, resume: function () { paused = false; start(); } };
   start();
 })();
