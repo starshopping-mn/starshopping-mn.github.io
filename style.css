@@ -1930,3 +1930,58 @@ body { letter-spacing: -0.01em; }
 .cpl .mood__card img { aspect-ratio: 4 / 5; }
 @media (min-width: 900px) { .cpl__stage { height: 460px; } .cpl__scr { left: 12%; right: 12%; height: 200px; } .cpl__cable { top: 300px; } .cpl__usb { top: 306px; right: 14%; } }
 @media (prefers-reduced-motion: reduce) { .cpl__app, .cpl__toast, .cpl__phone { transition: none; } .cpl[data-mode="wireless"] .cpl__usb b { animation: none; } }
+
+/* HT · хантаазны халаалтын тайз (2026-12-10) — .mood дээр суурилна; шатлал = --h (0…1), товчны гэрэл = --led */
+.heat__stage { position: relative; aspect-ratio: 4 / 5; max-height: 560px; margin: 0 auto; border-radius: 22px; overflow: hidden; background: radial-gradient(70% 55% at 50% 58%, #0d2550 0%, #06112a 55%, #03070f 100%); isolation: isolate; }
+.heat__pic { position: absolute; left: 50%; top: 56%; width: 96%; aspect-ratio: 1 / 1; transform: translate(-50%, -50%); -webkit-mask-image: radial-gradient(closest-side, #000 74%, transparent 100%); mask-image: radial-gradient(closest-side, #000 74%, transparent 100%); }
+.heat__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.heat__hot { opacity: var(--h); transition: opacity 0.9s ease; }
+.heat__aura { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(14% 12% at 36% 71%, rgba(255, 120, 40, calc(var(--h) * 0.42)), transparent 70%), radial-gradient(14% 12% at 64% 71%, rgba(255, 120, 40, calc(var(--h) * 0.42)), transparent 70%), radial-gradient(16% 8% at 50% 27%, rgba(255, 120, 40, calc(var(--h) * 0.34)), transparent 70%); mix-blend-mode: screen; transition: background 0.9s ease; }
+.heat__led { position: absolute; z-index: 2; width: 3.2%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 4px; background: var(--led); box-shadow: 0 0 8px 2px var(--led), 0 0 22px 6px color-mix(in srgb, var(--led) 55%, transparent); opacity: 0.95; transition: background 0.3s ease, box-shadow 0.3s ease; }
+.heat[data-lvl="off"] .heat__led { opacity: 0; }
+.heat__snow { position: absolute; inset: -100% 0 0; z-index: 1; pointer-events: none; background-image: radial-gradient(2px 2px at 12% 18%, #fff9, transparent 60%), radial-gradient(1.6px 1.6px at 34% 62%, #fff8, transparent 60%), radial-gradient(2.4px 2.4px at 71% 28%, #fffa, transparent 60%), radial-gradient(1.4px 1.4px at 86% 74%, #fff7, transparent 60%), radial-gradient(2px 2px at 52% 88%, #fff8, transparent 60%), radial-gradient(1.8px 1.8px at 6% 80%, #fff7, transparent 60%); background-size: 100% 50%; animation: heatSnow 9s linear infinite; }
+.heat__snow--2 { animation-duration: 14s; opacity: 0.6; transform: scale(1.3); }
+@keyframes heatSnow { to { transform: translateY(50%); } }
+.heat__snow--2 { animation-name: heatSnow2; } @keyframes heatSnow2 { from { transform: scale(1.3) translateY(0); } to { transform: scale(1.3) translateY(50%); } }
+.heat .mood__txt { z-index: 3; }
+.heat__temps { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 3; display: flex; justify-content: space-between; gap: 8px; }
+.heat__temps span { font-size: 0.8rem; font-weight: 600; color: #fff; padding: 0.45rem 0.75rem; border-radius: 999px; background: rgba(8, 14, 32, 0.62); backdrop-filter: blur(6px); border: 1px solid rgba(255, 255, 255, 0.14); }
+.heat__temps b { font-family: var(--font-display); font-size: 1rem; }
+.heat__out b { color: #8cc8ff; }
+.heat__in { transition: background 0.6s ease, box-shadow 0.6s ease; }
+.heat:not([data-lvl="off"]) .heat__in { background: rgba(120, 32, 6, 0.7); box-shadow: 0 0 18px rgba(255, 110, 40, calc(var(--h) * 0.7)); border-color: rgba(255, 160, 90, 0.5); }
+.heat__in b { color: #ffb37a; font-variant-numeric: tabular-nums; }
+.heat__note { position: absolute; right: 12px; top: 14px; z-index: 3; font-size: 0.66rem; color: rgba(255, 255, 255, 0.55); }
+.heat__modes { grid-template-columns: 1.25fr 1fr 1fr 1fr; position: relative; }
+.heat__modes .mood__mode { display: flex; align-items: center; justify-content: center; gap: 0.35rem; padding-left: 0.3rem; padding-right: 0.3rem; }
+.heat__dot { width: 10px; height: 10px; border-radius: 3px; background: var(--d); box-shadow: 0 0 6px var(--d); flex: none; }
+.heat__modes .mood__mode.is-on { box-shadow: 0 6px 18px color-mix(in srgb, var(--d) 45%, transparent); }
+.heat__say { margin-top: 10px; font-size: 0.86rem; line-height: 1.45; padding: 0.7rem 0.9rem; border-radius: 14px; background: var(--card); min-height: 3.2em; }
+.heat__facts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 12px; }
+.heat__facts span { font-size: 0.8rem; font-weight: 600; padding: 0.6rem 0.7rem; border-radius: 12px; background: var(--frame); border: 1px solid var(--line); }
+@media (prefers-reduced-motion: reduce) { .heat__snow { animation: none; } .heat__hot { transition: none; } }
+
+/* HT2 (2026-12-10, эзэн «ар талын фоныг minimal luxury болго»): хэсэг бүхэлдээ өөрийн харанхуй самбар —
+   сайтын өнгөлөг дэвсгэр харагдахгүй; шампань өнгийн нимгэн хүрээ, бага жинтэй үсэг, emoji-гүй. */
+.mood.heat { --lux: #c9a96e; --ink: #ece8df; --mute: #9b968c; padding: 14px 14px 18px; border-radius: 28px; color: var(--ink);
+  background: radial-gradient(120% 60% at 50% 0%, #121826 0%, #090b11 55%, #060709 100%); border: 1px solid rgba(201, 169, 110, 0.18);
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.6); }
+.heat .heat__stage { border-radius: 20px; }
+.heat .mood__txt h2 { font-weight: 600; letter-spacing: -0.01em; }
+.heat .mood__txt p { color: rgba(236, 232, 223, 0.66); }
+.heat .mood__cue { animation: none; background: transparent; color: var(--lux); border: 1px solid rgba(201, 169, 110, 0.35); box-shadow: none; font-weight: 500; letter-spacing: 0.02em; }
+.heat .mood__mode { background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(255, 255, 255, 0.1); color: var(--ink); font-weight: 500; letter-spacing: 0.02em; }
+.heat .mood__mode.is-on { background: linear-gradient(180deg, #1c1813, #12100c); border-color: var(--lux); color: #f6ead0; box-shadow: 0 0 0 1px rgba(201, 169, 110, 0.25), 0 8px 22px -10px rgba(201, 169, 110, 0.45); }
+.heat .heat__say { background: rgba(255, 255, 255, 0.03); color: #d6d1c6; border: 1px solid rgba(255, 255, 255, 0.06); border-left: 2px solid var(--lux); border-radius: 12px; font-size: 0.84rem; }
+.heat .heat__say b { color: #f6ead0; font-weight: 600; }
+.heat .mood__h { margin-top: 1.4rem; font-family: var(--font-body); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: var(--lux); }
+.heat .mood__chips span { background: transparent; border: 1px solid rgba(255, 255, 255, 0.12); color: #d6d1c6; font-weight: 400; letter-spacing: 0.01em; }
+.heat .heat__facts { gap: 1px; margin-top: 1.2rem; border-radius: 16px; overflow: hidden; background: rgba(201, 169, 110, 0.16); }
+.heat .heat__facts span { display: flex; flex-direction: column; gap: 2px; background: #0b0d13; border: 0; border-radius: 0; padding: 0.85rem 0.9rem; font-size: 0.74rem; font-weight: 400; color: var(--mute); }
+.heat .heat__facts b { font-family: var(--font-display); font-size: 1.02rem; font-weight: 600; color: var(--ink); letter-spacing: -0.01em; }
+.heat .mood__box { background: transparent; color: var(--mute); border-top: 1px solid rgba(255, 255, 255, 0.08); border-radius: 0; padding: 0.9rem 0.2rem 0; margin-top: 1rem; font-size: 0.8rem; }
+.heat .mood__box b { display: block; margin-bottom: 0.25rem; font-size: 0.68rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--lux); font-weight: 600; }
+
+/* HT3: хотын өвлийн дэвсгэр + дэвсгэргүй бараа */
+.heat .heat__stage { background: linear-gradient(180deg, rgba(4, 6, 12, 0.55) 0%, rgba(4, 6, 12, 0) 26%, rgba(4, 6, 12, 0) 72%, rgba(4, 6, 12, 0.55) 100%), var(--bg) center / cover no-repeat, #0a0f1c; }
+.heat .heat__pic { top: 54%; width: 86%; -webkit-mask-image: none; mask-image: none; filter: drop-shadow(0 26px 22px rgba(0, 0, 0, 0.55)); }
