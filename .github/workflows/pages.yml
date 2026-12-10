@@ -67,7 +67,7 @@ jobs:
     if: always()
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       # checked out after the card job has pushed, so the run publishes the
@@ -88,7 +88,19 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: "."
+      # 12/10-11: deploy-pages sometimes cannot see the artifact it was just given
+      # («No artifacts named github-pages … re-run later»; runs #1042 #1044 #1045 #1047)
+      # although the upload succeeded. Wait and try once more instead of leaving the
+      # site on the old version until someone presses «Re-run failed jobs».
       - name: Deploy to GitHub Pages
         id: deployment
         if: github.event_name != 'schedule' || needs.cards.outputs.changed == 'true'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Wait before retrying the deploy
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 45
+      - name: Deploy to GitHub Pages (retry)
+        id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
