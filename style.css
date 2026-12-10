@@ -1995,3 +1995,17 @@ body { letter-spacing: -0.01em; }
 .heat__side button.is-on { background: #c9a96e; color: #12100c; font-weight: 600; }
 .heat[data-side="back"] .heat__aura { background: radial-gradient(22% 18% at 50% 46%, rgba(255, 120, 40, calc(var(--h) * 0.45)), transparent 70%), radial-gradient(16% 8% at 50% 27%, rgba(255, 120, 40, calc(var(--h) * 0.3)), transparent 70%); }
 .heat .heat__pic.heat__pic--back { width: 72%; top: 55%; }
+/* HT5: тайз галерейн байранд */
+.pdp__left--heat .pdp__gallery[hidden] { display: none !important; }
+.pdp__left--heat .mood.heat { margin-top: 0; border-radius: 0 0 28px 28px; border-top: 0; padding-top: 12px; }
+@media (min-width: 900px) { .pdp__left--heat .mood.heat { border-radius: 28px; border-top: 1px solid rgba(201, 169, 110, 0.18); } }
+.heat .heat__over { position: static; padding: 4px 6px 12px; background: none; color: var(--ink); pointer-events: auto; }
+.heat .heat__over .pdp4__eyebrow { color: var(--mute); }
+.heat .heat__over .pdp4__name { color: #f4efe4; }
+.heat .heat__over .pdp4__sub { color: rgba(236, 232, 223, 0.7); }
+.heat .heat__over .shipline { color: var(--lux); }
+.mood.heat.heat--info { margin-top: 1.2rem; padding-top: 4px; }
+.heat--info .mood__h { margin-top: 0.9rem; }
+.heat .heat__stage { background: linear-gradient(180deg, rgba(4, 6, 12, 0.72) 0%, rgba(4, 6, 12, 0.25) 24%, rgba(4, 6, 12, 0) 34%, rgba(4, 6, 12, 0) 72%, rgba(4, 6, 12, 0.55) 100%), var(--bg) center / cover no-repeat, #0a0f1c; }
+.heat .mood__txt h2, .heat .mood__txt p { text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8); }
+.pdp__left--heat .pdp__dots, .pdp__left--heat .gnav, .pdp__left--heat .pdp__thumbs { display: none !important; }
