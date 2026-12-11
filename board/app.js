@@ -2,13 +2,11 @@
    Нүүр (систем зураглал — бүх мэдээлэл нэг дор, 3D) / Тест / Захиалга / Мөнгө / Нөөц · PO / Судалгаа. Эзний шийдвэр 10-03: хуучин системийн нүүр = Нүүр. */
 function ssNav(on, themeQ) {
   var tq = themeQ ? '&theme=' + themeQ : '';
+  if (['tests', 'mine', 'dos', 'sysrev'].indexOf(on) >= 0) on = 'win';   /* WN: дэд табууд Win Product-ийг тодруулна */
   var items = [
     ['home', '/board/' + (themeQ ? '?theme=' + themeQ : ''), 'Нүүр'],
     ['brief', '/board/?view=brief' + tq, '☀ Тайлан'],
-    ['tests', '/board/?view=tests' + tq, 'Тест'],
-    ['mine', '/board/?view=mine' + tq, 'Хайлт'],
-    ['dos', '/board/?view=dos' + tq, 'Шууд захиалга'],
-    ['sysrev', '/board/?view=sysrev' + tq, 'Систем дүгнэлт'],
+    ['win', '/board/?view=win' + tq, 'Win Product'],   /* WN (12-11): Тест · Хайлт · Шууд захиалга · Систем дүгнэлт нэг хуудсанд (табаар) */
     ['orders', '/board/?view=orders' + tq, 'Захиалга'],
     ['money', '/board/?view=money' + tq, 'Мөнгө'],
     ['nooc', '/board/?view=nooc' + tq, 'Нөөц'],   /* NC (12-11): шинэ том Нөөц хуудас; хуучин «Нөөц · PO» (?view=ops) дотроос холбоостой */
@@ -42,6 +40,7 @@ function ssNav(on, themeQ) {
     tests:    { data: 'tests',    extra: { gaps: 'linkgaps', v4: 'v4cards', ws: 'testws', wp: 'wp', t24: 'test24' }, render: 'renderTests' },                           // тестийн урсгал (блок AR)
     research: { data: 'research', extra: {}, render: 'renderResearch' },
     board:    { data: 'board',    extra: { funnel_ads: 'funnel', meta: 'meta', adsctl: 'adsctl', budget: 'budget', money_m: { view: 'money', range: 'month' }, money_a: { view: 'money', range: 'all', lite: 1 }, rep_m: { view: 'report', range: 'month' }, sat: 'sat', output: 'output', outlook: 'outlook', nx: 'nxsettle', needs: 'needs' /* NY */ }, render: 'renderBoard' },  // блок BC: бараа × зар маягт
+    win:      { data: 'win',      extra: {}, render: 'renderWin' },    // блок WN (12-11): Win Product — win_hub (Claude-ийн шийдвэр, батлах/хасах, санах ой, сайжруулалт)
     nooc:     { data: 'nooc',     extra: {}, render: 'renderNooc' },   // блок NC (12-11): бараа бүрийн амьдралын мөчлөг — stock_lifecycle
     ops:      { data: 'stock',    extra: { waitlist: 'waitlist', reorder: 'reorder' }, render: 'renderOps' }, // блок BF→C3: зөвхөн нөөц · PO (захиалга→orders, мөнгө→money)
     orders:   { data: 'orders2',  extra: { districts: 'districts', chat: 'chat', cguard: 'cguard' /* NE */ }, render: 'renderOrders', passQuery: true }, // блок C1: захиалга (хаягтай / сонирхол), шүүлт = URL query
@@ -87,6 +86,22 @@ function ssNav(on, themeQ) {
     var t = document.documentElement.getAttribute('data-theme');
     if (t === 'dark' || t === 'light') return t;
     return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  /* WN (2026-12-11): Win Product-ийн табын мөр — ?view=win, tests, mine, dos, sysrev хуудсуудын навигацын доор нэг ижил мөр. */
+  var WIN_TABS = [['win', '', 'Шийдвэр'], ['mine', '', 'Хайлт'], ['tests', '', 'Тест'], ['dos', '', 'Шууд захиалга'], ['sysrev', '', 'Систем дүгнэлт'], ['win', 'improve', 'Сайжруулалт']];
+  function winTabs(html) {
+    if (['win', 'tests', 'mine', 'dos', 'sysrev'].indexOf(view) < 0) return html;
+    var cur = view === 'win' && q.tab === 'improve' ? 'improve' : view;
+    var tq2 = q.theme ? '&theme=' + q.theme : '';
+    var strip = '<nav class="wtabs" aria-label="Win Product" style="display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 12px;padding:8px;border:1px solid var(--gold-ln);border-radius:14px;background:var(--gold-a)">'
+      + '<span style="font:800 11px/2.2 system-ui,sans-serif;letter-spacing:.12em;color:var(--gold);padding:0 6px">WIN PRODUCT</span>'
+      + WIN_TABS.map(function (t) {
+          var on = (t[1] ? t[1] : t[0]) === cur || (t[0] === 'win' && !t[1] && cur === 'win');
+          return '<a href="/board/?view=' + t[0] + (t[1] ? '&amp;tab=' + t[1] : '') + tq2 + '" style="padding:6px 12px;border-radius:999px;font:600 13px/1.4 system-ui,sans-serif;text-decoration:none;'
+            + (on ? 'background:var(--ink);color:var(--bg)' : 'color:var(--ink2);border:1px solid var(--ln2);background:var(--s1)') + '">' + t[2] + '</a>';
+        }).join('') + '</nav>';
+    var k = html.indexOf('</nav>');
+    return k > 0 ? html.slice(0, k + 6) + strip + html.slice(k + 6) : html;
   }
   function stamp(html) {
     var t = themePref();
@@ -287,6 +302,7 @@ function ssNav(on, themeQ) {
       try { html = window[V.render](d, q); if (typeof html !== 'string' || !html) throw new Error('хоосон хуудас'); }
       catch (er) { er.render = true; throw er; }   // өгөгдөл ирсэн ч зурж чадаагүй — дахин татаад нэмэргүй
       html = stamp(html.replace('<style>', EH + '<meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="board.css?t=' + (Date.now() / 60000 | 0) + '"><style>'));
+      html = winTabs(html);   /* WN */
       remember(html); stash(html);
       if (lost.length) report('data', 'хэсгийн өгөгдөл ирсэнгүй: ' + lost.join(', '));
       return html;
