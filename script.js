@@ -3142,9 +3142,9 @@ async function renderOrder() {
            and people left there, believing they had finished (owner, 2026-09-29).
            It now reads as the second of two steps; the ✓ comes on the done page. -->
       <div class="step2__head">
-        <div class="qform__step">АЛХАМ 2/2 · ХҮРГЭЛТИЙН ХАЯГ</div>
-        <h1 class="step2__title">Хаягаа оруулаад захиалгаа батална уу</h1>
-        <p class="step2__lead">Утасны дугаар тань бүртгэгдсэн. Хаягаа оруулснаар захиалга албан ёсоор бүртгэгдэнэ.</p>
+        <div class="qform__step">АЛХАМ 2/2 · СҮҮЛИЙН АЛХАМ</div>
+        <h1 class="step2__title">Хаягаа оруулбал захиалга баталгаажна</h1>
+        <p class="step2__lead">Утас ✓ бүртгэгдсэн. <b>Хаяггүй захиалга хүргэгдэхгүй</b> — дүүрэг, хороогоо сонгоод байраа бичихэд 1 минут.</p>
         <p class="step2__when"><b>${esc(shipIncluded ? "🚚 Хүргэлт үнэгүй" : "🚚 Хүргэлт")}</b> · ${esc(step2Banner(d))}</p>
       </div>
     <div class="order-grid" style="margin-top:1.2rem">
@@ -3268,9 +3268,9 @@ async function renderOrder() {
 
         <button class="buy" type="submit" id="addrBtn">
           <span class="buy__total" id="submitTotal"></span>
-          <span class="buy__label">ЗАХИАЛГА БАТЛАХ</span>
+          <span class="buy__label">ЗАХИАЛГАА БАТАЛГААЖУУЛАХ</span>
         </button>
-        <a class="skip" href="#/done" id="addrSkip">Хаягаа дараа оруулна (хаяггүй бол захиалга баталгаажихгүй)</a>
+        <!-- WF (2026-12-11, эзэн OK): «Хаягаа дараа оруулна» алгасах холбоосыг хассан — хаяггүй захиалга хүргэгдэхгүй (45 хоногт вэбийн 28% хаяггүй). -->
       </div>
     </div>
     </form>`;
@@ -3791,7 +3791,7 @@ async function renderOrder() {
   const finish = () => {
     try { sessionStorage.removeItem(STEP2_KEY); } catch (e) { /* nothing to forget */ }
   };
-  $("addrSkip").addEventListener("click", finish);
+  if ($("addrSkip")) $("addrSkip").addEventListener("click", finish); /* WF: холбоос хасагдсан */
 
   const addrBtn = $("addrBtn");
   let sendingAddr = false;
