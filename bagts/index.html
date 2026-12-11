@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#fbf7f0">
+<meta name="robots" content="noindex">
+<title>Хантаазтай багц · Starshopping</title>
+<!-- CB (2026-12-11): чатаар хантааз захиалсан хүнд хаалганы гэрлийг 59,000₮-өөр нэмэх хуудас.
+     Холбоос: /bagts/?t=<token> (bundle_chat_offer.token). Өгөгдөл: rpc bundle_tok_get, нэмэх: rpc bundle_addon_tok (анон, токеноор). -->
+<style>
+:root{--bg:#fbf7f0;--card:#fff;--ink:#141414;--mut:#6b655d;--ln:#e6e0d6;--gold:#b8914a;--ok:#0f7a1f;--err:#b42318}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.w{max-width:520px;margin:0 auto;padding:18px 16px 40px}
+.br{font-size:12px;letter-spacing:.16em;font-weight:700;color:var(--mut)}
+h1{font-size:24px;line-height:1.25;margin:10px 0 4px;letter-spacing:-.01em}
+.pr{font-size:15px;color:var(--mut)}.pr b{color:var(--ink);font-size:22px;font-weight:800;margin-right:6px}.pr s{color:#aaa}
+.ord{margin:14px 0 6px;background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:12px 14px;font-size:14px;color:var(--mut)}
+.ord b{color:var(--ink);font-weight:650}
+.sec{background:var(--card);border:1.5px solid var(--ln);border-radius:22px;padding:16px;margin-top:14px}
+.lb{font-size:13px;font-weight:700;color:var(--mut);margin:2px 0 10px}
+.seg{display:flex;background:#f2f0ed;border-radius:12px;padding:4px}
+.seg button{flex:1;border:0;background:none;font:inherit;font-weight:650;font-size:15px;color:#666;padding:10px 0;border-radius:9px;cursor:pointer}
+.seg button.on{background:#fff;color:#111;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.ops{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.op{border:2px solid var(--ln);border-radius:14px;overflow:hidden;background:#fff;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.op.on{border-color:var(--gold);box-shadow:0 4px 14px rgba(184,145,74,.25)}
+.op .ph{display:block;aspect-ratio:1/1;background:#0b0b0b center 82%/cover no-repeat}
+.op .nm{display:flex;justify-content:space-between;align-items:center;padding:9px 11px;font-weight:650;font-size:15px}
+.op .nm em{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#fff;font-size:13px;display:grid;place-items:center}
+.op .nm small{color:var(--err);font-weight:600;font-size:12px}
+.op:disabled{opacity:.45;cursor:default}
+select{width:100%;font:inherit;font-size:16px;padding:12px;border:1.5px solid #e2ddd6;border-radius:12px;background:#fff;color:#111;margin-top:2px}
+.fine{font-size:12.5px;color:#8a837a;margin-top:10px;line-height:1.45}
+.go{display:block;width:100%;margin-top:16px;border:0;border-radius:16px;background:#111;color:#fff;font:inherit;font-weight:750;font-size:17px;padding:16px;cursor:pointer}
+.go:disabled{background:#bdb7ae;cursor:default}
+.err{color:var(--err);font-size:14px;font-weight:600;margin-top:10px}
+.done{background:var(--card);border:1.5px solid var(--ok);border-radius:22px;padding:22px 18px;margin-top:16px;text-align:center}
+.done .ic{font-size:40px}.done h2{margin:6px 0;font-size:21px}.done p{color:var(--mut);margin:6px 0}
+.back{display:inline-block;margin-top:14px;color:var(--ink);font-weight:650;text-decoration:underline}
+.msg{text-align:center;color:var(--mut);padding:40px 10px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main class="w" id="app"><p class="msg">Ачаалж байна…</p></main>
+<script>
+(function () {
+  "use strict";
+  var URL0 = "https://tdnjnqftxschbliumwwm.supabase.co/rest/v1/rpc/";
+  var ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRkbmpucWZ0eHNjaGJsaXVtd3dtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkzNzExNTgsImV4cCI6MjEwNDk0NzE1OH0.lND_YBbjyCNT-yIa27OZ3V-1_fn76i9JUYrOfrXbC1w";
+  var app = document.getElementById("app");
+  var tok = (new URLSearchParams(location.search).get("t") || "").replace(/[^a-f0-9]/gi, "").slice(0, 40);
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var money = function (v) { return Math.round(Number(v) || 0).toLocaleString("en-US") + "₮"; };
+  function rpc(fn, body) {
+    return fetch(URL0 + fn, { method: "POST", headers: { apikey: ANON, Authorization: "Bearer " + ANON, "Content-Type": "application/json" }, body: JSON.stringify({ p: body }) })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+  }
+  function fail(t) { app.innerHTML = '<p class="msg">' + esc(t) + '</p>'; }
+  if (!tok) return fail("Холбоос буруу байна. Чат руугаа буцаж машиныхаа марк, загварыг бичээрэй 🙏");
+
+  var D = null, gi = 0, pick = null, car = null, busy = false, rural = false;
+  rpc("bundle_tok_get", { t: tok }).then(function (d) {
+    if (!d || d.ok === false && d.error === "token") return fail("Холбоос хүчингүй байна. Чат руугаа буцаж машиныхаа марк, загварыг бичээрэй 🙏");
+    D = d; rural = !!(d.order && /^Орон/.test(d.order.district || ""));
+    if (d.state === "added") return done(true);
+    if (d.state !== "open" || !Array.isArray(d.groups)) return fail("Энэ санал дууссан байна 🙏 Асуух зүйл байвал чатаар бичээрэй.");
+    draw();
+  }).catch(function () { fail("Сүлжээ саатлаа — дахин оролдоно уу."); });
+
+  function draw() {
+    var g = D.groups[gi] || { designs: [], models: [] };
+    var ds = (g.designs || []), ms = (g.models || []);
+    app.innerHTML =
+      '<div class="br">STARSHOPPING</div>' +
+      '<h1>Хантаазтай хамт машины хаалганы LED гэрэл</h1>' +
+      '<div class="pr"><b>' + money(D.price_mnt) + '</b>' + (D.list_mnt ? '<s>' + money(D.list_mnt) + '</s>' : '') + ' · 1 хос (урд 2 хаалга)</div>' +
+      (D.order ? '<div class="ord">Таны захиалга: <b>' + esc(D.order.item) + '</b>' + (D.order.district ? ' · ' + esc(D.order.district) : '') + '<br>Гэрэл нэмбэл хамт нэг хүргэлтээр ирнэ.</div>' : '') +
+      '<div class="sec"><div class="lb">1. Машины марк</div><div class="seg">' +
+        D.groups.map(function (x, i) { return '<button type="button" data-g="' + i + '" class="' + (i === gi ? "on" : "") + '">' + esc(x.label) + '</button>'; }).join("") + '</div>' +
+      '<div class="lb" style="margin-top:16px">2. Загвар</div><div class="ops">' +
+        ds.map(function (x) {
+          var out = Number(x.avail) <= 0;
+          return '<button type="button" class="op' + (pick && pick.sku_id === x.sku_id ? " on" : "") + '" data-sku="' + esc(x.sku_id) + '"' + (out ? " disabled" : "") + '>' +
+            '<span class="ph" style="background-image:url(\'' + esc(x.img || "") + '\')"></span>' +
+            '<span class="nm">' + esc(x.label) + (out ? '<small>дууссан</small>' : (pick && pick.sku_id === x.sku_id ? '<em>✓</em>' : '')) + '</span></button>';
+        }).join("") + '</div>' +
+      '<div class="lb" style="margin-top:16px">3. Таны машин</div>' +
+      '<select id="car"><option value="">— сонгоно уу —</option>' +
+        ms.map(function (m) { return '<option value="' + esc(m.model_key) + '"' + (car && car.model_key === m.model_key ? " selected" : "") + '>' + esc(m.label) + (m.year_from ? " (" + esc(m.year_from) + (m.year_to ? "–" + esc(m.year_to) : "+") + ")" : "") + '</option>'; }).join("") +
+      '</select>' +
+      '<p class="fine">Жагсаалтад таны машин байхгүй бол энэ гэрэл таарахгүй байж магадгүй — чат руугаа буцаж машиныхаа загварыг бичээрэй, ажилтан шалгаж хэлнэ.<br>Машины урд хаалганы доод талд үйлдвэрийн жижиг гэрэл байдаг бол тохирно.</p>' +
+      '</div>' +
+      '<p class="err" id="err" hidden></p>' +
+      '<button type="button" class="go" id="go"' + (pick && car ? "" : " disabled") + '>' + (pick && car ? "Захиалгадаа нэмэх · " + money(D.price_mnt) : "Загвар, машинаа сонгоно уу") + '</button>' +
+      '<p class="fine" style="text-align:center">' + (rural ? 'Төлбөрийг хантаазтай хамт нэг дор шилжүүлнэ.' : 'Төлбөрөө хантаазтайгаа хамт бараагаа авахдаа төлнө.') + '</p>';
+  }
+  app.addEventListener("click", function (e) {
+    var t = e.target.closest ? e.target.closest("button") : null;
+    if (!t || busy) return;
+    if (t.dataset.g != null) { gi = Number(t.dataset.g) || 0; pick = null; car = null; draw(); return; }
+    if (t.dataset.sku) { var g = D.groups[gi]; pick = (g.designs || []).filter(function (x) { return x.sku_id === t.dataset.sku; })[0] || null; draw(); return; }
+    if (t.id === "go" && pick && car) submit();
+  });
+  app.addEventListener("change", function (e) {
+    if (e.target.id !== "car") return;
+    var g = D.groups[gi]; car = (g.models || []).filter(function (m) { return m.model_key === e.target.value; })[0] || null; draw();
+  });
+  function submit() {
+    busy = true;
+    var b = document.getElementById("go"); b.disabled = true; b.textContent = "Нэмж байна…";
+    rpc("bundle_addon_tok", { t: tok, sku_id: pick.sku_id, model_key: car.model_key, model_label: car.label, year: car.year_from || null })
+      .then(function (r) {
+        busy = false;
+        if (r && r.ok) return done(false);
+        var m = { closed: "Энэ санал дууссан байна.", sku: "Энэ загварыг сонгох боломжгүй.", token: "Холбоос хүчингүй." }[r && r.error] || "Нэмж чадсангүй.";
+        var er = document.getElementById("err"); er.hidden = false; er.textContent = m + " Чат руугаа бичвэл ажилтан нэмж өгнө 🙏";
+        b.disabled = false; b.textContent = "Дахин оролдох";
+      })
+      .catch(function () { busy = false; var er = document.getElementById("err"); er.hidden = false; er.textContent = "Сүлжээ саатлаа — дахин оролдоно уу."; b.disabled = false; b.textContent = "Дахин оролдох"; });
+  }
+  function done(already) {
+    var total = (D.order ? Number(D.order.price_mnt) || 0 : 0) + (Number(D.price_mnt) || 0);
+    app.innerHTML = '<div class="br">STARSHOPPING</div><div class="done"><div class="ic">✅</div><h2>' + (already ? "Гэрэл таны захиалгад нэмэгдсэн байна" : "Нэмэгдлээ!") + '</h2>' +
+      (pick && car ? '<p><b>' + esc(D.groups[gi].label + " · " + pick.label) + '</b> — ' + esc(car.label) + '</p>' : '') +
+      '<p>Хантаазтайгаа хамт нэг хүргэлтээр ирнэ.' + (total && !already ? '<br>Нийт: <b>' + money(total) + '</b>' : '') + '</p>' +
+      '<p>' + (rural ? 'Төлбөрийг хантаазтай хамт нэг дор шилжүүлнэ.' : 'Төлбөрөө бараагаа авахдаа төлнө.') + '</p>' +
+      '<p class="fine">Энэ цонхыг хаагаад чат руугаа буцаж болно.</p></div>';
+  }
+})();
+</script>
+</body>
+</html>
