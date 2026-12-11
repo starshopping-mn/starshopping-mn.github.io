@@ -60,6 +60,13 @@ function renderWin(DATA, QUERY) {
       + kpi('Хайгч/судлаач', String(F.length), 'сүүлийн ажиллагаа · ' + (F[0] ? ub(F[0].at) : '—'), '')
       + kpi('Картууд', String(n(C.all)), 'таалагдсан ' + n(C.owner_ok) + ' · хаагдсан ' + n(C.closed), '')
       + '</div>');
+    // 2a · тест бэлтгэл (TL — Win Pro батлагдсанаас зар асах хүртэл; хэн юу хийх)
+    const PL = A(d.pipeline);
+    if (PL.length) {
+      o('<div class="cd"><h3>Тест бэлтгэл · зар 09:00-д асна</h3>' + PL.map((t) => '<div class="ln"><b>№' + esc(t.test_id) + ' · ' + esc(t.name || t.slug || '') + '</b><br>'
+        + '<span style="color:' + (t.who === 'owner' ? 'var(--warn)' : 'var(--good)') + ';font-weight:700">' + (t.who === 'owner' ? 'ТАНЫ АЛХАМ' : 'CLAUDE') + '</span> · ' + esc(t.next || '')
+        + (Array.isArray(t.missing) && t.missing.length ? '<br><small>Дутуу: ' + esc(t.missing.join(', ')) + '</small>' : '') + '</div>').join('') + '</div>');
+    }
     // 2b · явж буй тест (TR v1 test_read — 6ц эрүүл мэнд · 12ц эрт дохио · 24ц+ шийдвэр)
     const T = A(d.tests);
     if (T.length) {
