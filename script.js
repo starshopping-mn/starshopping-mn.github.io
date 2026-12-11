@@ -2571,6 +2571,7 @@ function renderProduct(slug) {
              </div>
            </div>`
     }
+    ${!dl && !soldOut && !noId ? `<div class="bnd" id="bundleBox" hidden></div>` : ""}
 
     ${
       soldOut
@@ -2782,11 +2783,14 @@ function renderProduct(slug) {
     );
   };
 
+  /* BN (2026-12-11, эзэн): багц — энэ бараатай хамт өөр бараа хямд үнээр (DB bundle_offer). bnd = бүрэн сонгосон үед л объект. */
+  let bnd = null, bndOn = false, bndCar = null;
   const refreshTotalLine = () => {
     // absent when the product is sold out — the button is replaced, not hidden
     if (!buyTotal) return;
-    buyTotal.textContent = `${qty} ${dl ? "хос" : "ширхэг"} · ${money(orderTotal())}`;
-    if (stickyPrice) stickyPrice.textContent = money(orderTotal());
+    const extra = bnd ? bnd.price : 0;
+    buyTotal.textContent = `${qty} ${dl ? "хос" : "ширхэг"}${bnd ? " + гэрэл" : ""} · ${money(orderTotal() + extra)}`;
+    if (stickyPrice) stickyPrice.textContent = money(orderTotal() + extra);
   };
 
   const refreshPrice = () => {
@@ -2870,6 +2874,61 @@ function renderProduct(slug) {
     return ph;
   };
 
+  /* BN (2026-12-11): «Машинтай юу?» багцын карт. Санал DB-ээс (bundle_offer_get) ирнэ; ирэхгүй бол карт нуугдмал. */
+  const bndBox = right.querySelector("#bundleBox");
+  if (bndBox) {
+    carRpc("bundle_offer_get", { p: { slug: p.slug } }, 8000)
+      .then((o) => {
+        if (!o || o.ok !== true || !Array.isArray(o.groups) || !o.groups.length) return;
+        let gi = 0, pick = null;
+        const avail = (g) => (g.designs || []).filter((x) => Number(x.avail) > 0);
+        const sync = () => {
+          const g = o.groups[gi];
+          bnd = bndOn && pick && bndCar
+            ? { sku_id: pick.sku_id, label: `${g.label} · ${pick.label}`, img: pick.img, price: Number(o.price_mnt) || 0, model_key: bndCar.model_key, model_label: bndCar.label, year: bndCar.year_from || null }
+            : null;
+          refreshTotalLine();
+        };
+        const draw = () => {
+          const g = o.groups[gi];
+          const ds = avail(g);
+          if (pick && !ds.some((x) => x.sku_id === pick.sku_id)) pick = null;
+          const models = Array.isArray(g.models) ? g.models : [];
+          bndBox.classList.toggle("is-on", bndOn);
+          bndBox.innerHTML =
+            `<div class="bnd__top">
+               <div class="bnd__ic" aria-hidden="true">🚗</div>
+               <div class="bnd__tx"><div class="bnd__q">${esc(o.title || "Машинтай юу?")}</div>
+                 <div class="bnd__pr">Хаалганы гэрэл хамт авбал <b>${money(o.price_mnt)}</b>${o.list_mnt ? ` <s>${money(o.list_mnt)}</s>` : ""}</div></div>
+               <button type="button" class="bnd__tg${bndOn ? " is-on" : ""}" role="switch" aria-checked="${bndOn}" aria-label="Хаалганы гэрэл нэмэх"><i></i></button>
+             </div>` +
+            (bndOn
+              ? `<div class="bnd__seg">${o.groups.map((x, i) => `<button type="button" class="${i === gi ? "is-on" : ""}" data-g="${i}">${esc(x.label)}</button>`).join("")}</div>
+                 <div class="bnd__opts">${ds.map((x) => `<button type="button" class="bnd__op${pick && pick.sku_id === x.sku_id ? " is-on" : ""}" data-sku="${esc(x.sku_id)}"><span class="bnd__ph" style="background-image:url('${esc(x.img)}')"></span><span class="bnd__nm">${esc(x.label)}${pick && pick.sku_id === x.sku_id ? "<em>✓</em>" : ""}</span></button>`).join("") || `<p class="bnd__fine">Энэ брэндийн загвар түр дууссан.</p>`}</div>
+                 <label class="bnd__car"><span>Таны машин</span><select><option value="">— сонгоно уу —</option>${models.map((m) => `<option value="${esc(m.model_key)}"${bndCar && bndCar.model_key === m.model_key ? " selected" : ""}>${esc(m.label)}${m.year_from ? ` · ${m.year_from}–${m.year_to || "одоо"}` : ""}</option>`).join("")}</select></label>
+                 <p class="bnd__err" hidden></p>
+                 <p class="bnd__fine">Зүүн + баруун хаалганы хос · энэ бараатай хамт нэг хүргэлтээр ирнэ</p>`
+              : "");
+          const sel = bndBox.querySelector("select");
+          if (sel) sel.addEventListener("change", () => { bndCar = models.find((m) => m.model_key === sel.value) || null; ckSlug = p.slug; ck("bundle_car", sel.value); sync(); });
+        };
+        bndBox.addEventListener("click", (e) => {
+          const t = e.target.closest("button");
+          if (!t || !bndBox.contains(t)) return;
+          ckSlug = p.slug;
+          if (t.classList.contains("bnd__tg")) { bndOn = !bndOn; ck(bndOn ? "bundle_on" : "bundle_off"); }
+          else if (t.dataset.g != null) { gi = Number(t.dataset.g) || 0; pick = null; bndCar = null; }
+          else if (t.dataset.sku) { pick = avail(o.groups[gi]).find((x) => x.sku_id === t.dataset.sku) || null; ck("bundle_pick", t.dataset.sku); }
+          draw();
+          sync();
+        });
+        draw();
+        bndBox.hidden = false;
+        ckSlug = p.slug; ck("bundle_view", o.id);
+      })
+      .catch(() => {});
+  }
+
   /* GR (2026-11-11, эзэн): «Угсрах бичлэг үзэх». Холбоосыг app_text-ээс
      (web_install_video) уншина — эзэн шинэ бичлэг тавихад сайт дахин build хийх
      шаардлагагүй. Холбоос ирээгүй бол товч нуугдмал хэвээр. */
@@ -2920,6 +2979,13 @@ function renderProduct(slug) {
         return;
       }
     }
+    /* BN: багцыг асаасан ч загвар/машинаа сонгоогүй бол хэлнэ (хагас сонголттой захиалга явуулахгүй) */
+    if (bndOn && !bnd) {
+      const er = bndBox && bndBox.querySelector(".bnd__err");
+      if (er) { er.textContent = "Гэрлийн загвар болон машинаа сонгоно уу — эсвэл товчийг унтраана уу."; er.hidden = false; }
+      if (bndBox) bndBox.scrollIntoView({ block: "center", behavior: "smooth" });
+      return;
+    }
     /* «open» = pressed «Захиалах», counted before the number is checked, so the
        funnel still shows how many wanted to order and how many then gave a number */
     ckSlug = p.slug;
@@ -2963,6 +3029,7 @@ function renderProduct(slug) {
       preorder: isPreorder(p),
       test: isTest(p),
       shipsInDays: p.shipsInDays || null,
+      bundle: bnd ? Object.assign({}, bnd) : null,
     });
     if (window.fbq)
       fbq("track", "InitiateCheckout", {
@@ -3103,6 +3170,7 @@ async function renderOrder() {
           </div>
         </div>
       </div>
+      ${d.bundle ? `<div class="sum sum--bnd"><div class="sum__img"><img src="${esc(d.bundle.img)}" alt="" decoding="async"></div><div><div class="sum__name">+ Хаалганы гэрэл · ${esc(d.bundle.label)}</div><div class="sum__meta">${esc(d.bundle.model_label || "")} · 1 хос · <b>${money(d.bundle.price)}</b></div></div></div>` : ""}
 
       <div class="field">
         <label class="field__label" for="fPhone">УТАСНЫ ДУГААР</label>
@@ -3122,6 +3190,7 @@ async function renderOrder() {
       }
       <div class="totals">
         <div class="totals__row totals__row--big"><span>Бараа (<span id="tQty">${d.qty}</span>${d.car ? " хос" : "ш"})</span><span id="tGoods"></span></div>
+        ${d.bundle ? `<div class="totals__row"><span>+ Хаалганы гэрэл (багц)</span><span>${money(d.bundle.price)}</span></div>` : ""}
         <div class="totals__row"><span>Хүргэлт</span><span>${shipIncluded ? "үнэгүй" : esc(deliverySummary()) + " · тусдаа"}</span></div>
       </div>
 
@@ -3686,7 +3755,17 @@ async function renderOrder() {
          дахин тогтооно). Унавал захиалга хэвээр, оператор «МАШИН ӨГӨӨГҮЙ» гэж харна. */
       if (d.car && out.order_id) await saveOrderCar(out.order_id, d.car, tell);
 
-      const total = Number(out.total_mnt) || 0;
+      /* BN: багц — үндсэн захиалга үүссэний дараа гэрлийг нэгтгэгдэх тусдаа захиалгаар нэмнэ (Nexpress-д нэг хүргэлт). Унавал үндсэн захиалга хэвээр. */
+      let bndAdded = 0;
+      if (d.bundle && out.order_id && !out.is_duplicate) {
+        try {
+          const ba = await carRpc("bundle_addon", { p: { order_id: String(out.order_id), phone, name: name || null, sku_id: d.bundle.sku_id, model_key: d.bundle.model_key, year: d.bundle.year, model_label: d.bundle.model_label } }, 20000);
+          if (ba && ba.ok) bndAdded = Number(ba.price_mnt) || Number(d.bundle.price) || 0;
+          else tell("bundle_fail", { e: (ba && ba.error) || "?" });
+        } catch (e3) { tell("bundle_fail", { e: "net" }); }
+      }
+
+      const total = (Number(out.total_mnt) || 0) + bndAdded;
       /* Purchase: once per real order, for the goods only (the delivery fee
          goes to the courier), never for a duplicate. Sent in dollars — Meta
          refuses MNT (pixelValue). The order id as eventID lets a server-side
