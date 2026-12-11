@@ -60,6 +60,15 @@ function renderWin(DATA, QUERY) {
       + kpi('Хайгч/судлаач', String(F.length), 'сүүлийн ажиллагаа · ' + (F[0] ? ub(F[0].at) : '—'), '')
       + kpi('Картууд', String(n(C.all)), 'таалагдсан ' + n(C.owner_ok) + ' · хаагдсан ' + n(C.closed), '')
       + '</div>');
+    // 2b · явж буй тест (TR v1 test_read — 6ц эрүүл мэнд · 12ц эрт дохио · 24ц+ шийдвэр)
+    const T = A(d.tests);
+    if (T.length) {
+      const vc = (v) => ({ win: 'var(--good)', early_win: 'var(--good)', not_win: 'var(--crit)', invalid: 'var(--crit)', fix: 'var(--crit)', extend: 'var(--warn)', quiet: 'var(--mut)', on_track: 'var(--gold)' })[v] || 'var(--ink2)';
+      o('<div class="cd"><h3>Явж буй тест · $10 / 24 цаг</h3>' + T.map((t) => '<div class="ln"><b style="color:' + vc(t.verdict) + '">' + esc(t.line || t.slug || '') + '</b>'
+        + (t.next ? '<br><small>Дараагийн алхам: ' + esc(t.next) + '</small>' : '')
+        + (Array.isArray(t.warnings) && t.warnings.length ? '<br><small>⚠ ' + esc(t.warnings.join(' · ')) + '</small>' : '') + '</div>').join('')
+        + '<div class="rk" style="margin-top:6px">Дүрэм: 12 цагт ≥3 хаягтай = эрт дохио (татгалзахгүй) · 24 цагт ≥3 хаягтай + ашигтай байх магадлал ≥85% = WIN · 1–2 бол +24ц сунгана (72ц хүртэл).</div></div>');
+    }
     // 3 · шийдвэрийн картууд
     if (!P.length) o('<div class="em">Шийдвэр хүлээж буй бараа алга.</div>');
     P.forEach((w) => {
