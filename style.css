@@ -2019,3 +2019,28 @@ body { letter-spacing: -0.01em; }
 .heat .heat__snow--2 { display: none; }
 .heat .heat__snow { will-change: transform; animation-duration: 12s; }
 .heat .heat__img { will-change: opacity; }
+
+/* BN (2026-12-11): «Машинтай юу?» багцын карт — хантаазны хуудас */
+.bnd{margin:18px 0 4px;background:#fff;border:1.5px solid #e4e0da;border-radius:22px;padding:16px;transition:border-color .2s,box-shadow .2s}
+.bnd.is-on{border-color:#141414;box-shadow:0 6px 22px rgba(0,0,0,.08)}
+.bnd__top{display:flex;align-items:center;gap:12px}
+.bnd__ic{width:42px;height:42px;border-radius:12px;background:#111;display:grid;place-items:center;font-size:20px;flex:none}
+.bnd__tx{flex:1;min-width:0}.bnd__q{font-weight:700;font-size:17px;color:#111}
+.bnd__pr{font-weight:500;font-size:13.5px;color:#555;margin-top:3px}.bnd__pr b{color:#111;font-weight:800}.bnd__pr s{color:#aaa;margin-left:4px}
+.bnd__tg{width:50px;height:30px;border-radius:99px;background:#ddd;position:relative;flex:none;border:0;cursor:pointer;padding:0;transition:background .2s}
+.bnd__tg i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s}
+.bnd__tg.is-on{background:#111}.bnd__tg.is-on i{left:23px}
+.bnd__seg{display:flex;background:#f2f0ed;border-radius:12px;padding:4px;margin:16px 0 12px}
+.bnd__seg button{flex:1;border:0;background:none;font:inherit;font-weight:600;font-size:14px;color:#666;padding:9px 0;border-radius:9px;cursor:pointer}
+.bnd__seg button.is-on{background:#fff;color:#111;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.bnd__opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bnd__op{border:2px solid #e4e0da;border-radius:14px;overflow:hidden;background:#fff;padding:0;cursor:pointer;text-align:left;font:inherit}
+.bnd__op.is-on{border-color:#c9a45c}
+.bnd__ph{display:block;height:118px;background:#0b0b0b center 78%/cover no-repeat}
+.bnd__nm{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;font-weight:600;font-size:14px;color:#111}
+.bnd__nm em{font-style:normal;width:20px;height:20px;border-radius:50%;background:#c9a45c;color:#fff;font-size:12px;display:grid;place-items:center}
+.bnd__car{display:flex;align-items:center;gap:10px;margin-top:12px}.bnd__car span{font-size:13px;font-weight:600;color:#555;flex:none}
+.bnd__car select{flex:1;min-width:0;font:inherit;font-size:15px;padding:11px 12px;border:1.5px solid #e2ddd6;border-radius:12px;background:#fff;color:#111}
+.bnd__err{color:#b42318;font-size:13px;font-weight:600;margin-top:10px}
+.bnd__fine{font-size:12px;color:#888;margin-top:10px;line-height:1.4}
+.sum--bnd{margin-top:.8rem}
