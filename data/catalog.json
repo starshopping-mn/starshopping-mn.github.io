@@ -106,28 +106,6 @@
       "maxPerOrder": 5
     },
     {
-      "slug": "utasgui-carplay-adapter",
-      "product_id": "9ab37afa-64e0-4609-81de-5cc01a1ae16a",
-      "category": "avto",
-      "name": "Утасгүй CarPlay · Android Auto адаптер",
-      "desc": "Утсаа халаасандаа үлдээгээд л машиндаа суу\n★ 🔌 Кабельгүй CarPlay ба Android Auto — машинд суумагц 5–10 секундэд өөрөө холбогдоно\n★ 📱 iPhone ба Android хоёуланд — нэг адаптер, хоёр систем\n🚗 Үйлдвэрийн CarPlay-тай машинд — утсаа кабелиар залгахад дэлгэц дээр CarPlay эсвэл Android Auto гардаг бол таарна\n🧩 Залгаад л болоо — машины USB-д залгана, апп суулгахгүй, багаж хэрэггүй\n🗺 Газрын зураг, хөгжим, дуудлага — машины дэлгэц, товчлуур, дуут удирдлагаар\n📏 Жижигхэн — 32 × 32 × 8.5 мм, 14 грамм, металл бие, шилэн нүүр\n🔄 Програм нь онлайнаар шинэчлэгдэнэ · Bluetooth 5.0 + WiFi\n✅ CE · FCC · RoHS гэрчилгээтэй\nАнхаар — машинд CarPlay нэмдэггүй: CarPlay-гүй машин, дараа нь тавьсан Android дэлгэцэд ажиллахгүй",
-      "price": 110000,
-      "discount": null,
-      "compareAt": null,
-      "images": [
-        "https://starshopping.mn/img/carplay-1-1200.webp",
-        "https://starshopping.mn/img/carplay-2-1200.webp",
-        "https://starshopping.mn/img/carplay-3-1200.webp",
-        "https://starshopping.mn/img/carplay-4-1200.webp"
-      ],
-      "featured": false,
-      "deliveryPaidBy": "included",
-      "fulfillment": "test",
-      "shipsInDays": 14,
-      "maxPerOrder": 3,
-      "active": true
-    },
-    {
       "slug": "rgb-bulangiin-gerel",
       "product_id": "b3b0fa27-a2bf-41cd-80c8-481f63a4c136",
       "category": "gerel",
@@ -229,7 +207,7 @@
   "bundles": [],
   "reviews": [],
   "stock": {
-    "Halaaguurtai-hantaaz": 64,
-    "mashiny-haalganii-gerel": 213
+    "Halaaguurtai-hantaaz": 47,
+    "mashiny-haalganii-gerel": 211
   }
 }
