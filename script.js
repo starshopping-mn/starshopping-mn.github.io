@@ -286,7 +286,9 @@ function capiCtx(orderId) {
 const MESSENGER_PAGE = "1300692469783051";
 /* Машины хаалганы гэрэл (тест #5) нь «Starshopping Auto Tools» page-ийн бараа — чат тэр page руу орно. */
 const AUTO_PAGE = "1253449267863040";
-const pageFor = (slug) => (String(slug || "").toLowerCase() === "mashiny-haalganii-gerel" ? AUTO_PAGE : MESSENGER_PAGE);
+/* PC6 (2026-12-12): CarPlay ч Auto Tools page-ийн бараа — өмнө нь Official (хантааз) page руу орж бот хантааз санал болгосон. */
+const AUTO_SLUGS = ["mashiny-haalganii-gerel", "utasgui-carplay-adapter"];
+const pageFor = (slug) => (AUTO_SLUGS.includes(String(slug || "").toLowerCase()) ? AUTO_PAGE : MESSENGER_PAGE);
 /* On a phone `m.me` hands straight to the Messenger app, where the visitor is
    already signed in. On a desktop it redirects to messenger.com, which keeps a
    session of its own: measured on 2026-09-23, someone signed in to facebook.com
