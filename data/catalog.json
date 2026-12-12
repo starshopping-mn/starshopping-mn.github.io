@@ -206,7 +206,6 @@
       "price": 79000,
       "discount": null,
       "compareAt": 95000,
-      "saleUntil": "2026-12-19T15:59:59Z",
       "images": [
         "https://starshopping.mn/img/dl-all-1200.webp",
         "https://starshopping.mn/img/dl-t1-1200.webp",
@@ -230,7 +229,7 @@
   "bundles": [],
   "reviews": [],
   "stock": {
-    "Halaaguurtai-hantaaz": 66,
-    "mashiny-haalganii-gerel": 214
+    "Halaaguurtai-hantaaz": 64,
+    "mashiny-haalganii-gerel": 213
   }
 }
