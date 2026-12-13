@@ -1,5 +1,5 @@
 /* Самбар · АЖИЛТНУУД (Агент Оффис · Үе 0, блок AO3, 2026-12-13)
-   Өгөгдөл: ?view=agents → board_read 'agents' = {office: agent_office(), learn: al_board()}. Зөвхөн УНШИНА.
+   Өгөгдөл: ?view=agents → board_read 'agents' = {office: agent_office(), learn: al_board(), wbr: wbr7()}. Зөвхөн УНШИНА.
    Бүтэц (самбарын стандарт): 1 мөр дүгнэлт → 4 KPI → ажилтны өрөөнүүд → 2 график (суралцсан дүрэм · таамаг/бодит)
    → 2 карт (ажлын дараалал · давтагдсан саад) → дэлгэрэнгүй (нээгддэг). 3D оффис дараа нь ижил өгөгдлөөр. */
 function renderAgents(DATA, QUERY) {
@@ -94,6 +94,12 @@ function renderAgents(DATA, QUERY) {
     + '.ag .agz.patched{background:var(--blue-a);color:var(--f3)}.ag .agz.queued,.ag .agz.new{background:var(--warn-a);color:var(--warn)}.ag .agz.reopened{background:var(--crit-a);color:var(--crit)}.ag .agz.fixed{background:var(--good-a);color:var(--good)}'
     + '.ag details.agmore{background:var(--s1);border:1px solid var(--ln);border-radius:14px;padding:12px 16px}.ag details.agmore>summary{cursor:pointer;font-weight:650;font-size:13px;color:var(--ink2)}'
     + '.ag .agnote{font-size:11.5px;color:var(--mut);line-height:1.5;margin:6px 0 0}'
+    + '.ag .agw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}@media(max-width:860px){.ag .agw{grid-template-columns:minmax(0,1fr)}}'
+    + '.ag .agwr{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--ln3)}'
+    + '.ag .agwr>i{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;background:var(--s2);color:var(--mut)}'
+    + '.ag .agwr>i.y{background:var(--good-a);color:var(--good)}.ag .agwr>i.n{background:var(--crit-a);color:var(--crit)}'
+    + '.ag .agwr b{display:block;font-size:12.5px;font-weight:650;line-height:1.3}.ag .agwr small{display:block;font-size:10.5px;color:var(--mut);line-height:1.35;margin-top:2px}'
+    + '.ag .agwv{text-align:right;white-space:nowrap}.ag .agwv b{font-size:16px;font-variant-numeric:tabular-nums}.ag .agwv small{text-align:right}'
     + '@media(max-width:560px){.ag .agbr{grid-template-columns:minmax(0,130px) minmax(0,1fr) 30px}.ag .agrooms{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ag .agr.crit,.ag .agr.warn{grid-column:1/-1}.ag .agr.ok .agrole,.ag .agr.ok .aglast,.ag .agr.plan .agrole,.ag .agr.plan .aglast,.ag .agr.ok .aglt,.ag .agr.plan .aglt{display:none}.ag .agr.ok,.ag .agr.plan{padding:10px 11px;gap:6px}.ag .agr.ok .agav,.ag .agr.plan .agav{width:24px;height:24px;font-size:11px;border-radius:7px}.ag .agr.ok .agnm b,.ag .agr.plan .agnm b{font-size:12.5px}.ag .agwin{text-align:left}}';
 
   o('<!doctype html><html lang="mn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Starshopping · Ажилтнууд</title><style>' + CSS + '</style></head><body><div class="w">');
@@ -142,6 +148,23 @@ function renderAgents(DATA, QUERY) {
     + k(err === null ? '' : err <= 25 ? 'good' : err <= 45 ? 'warn' : 'crit', '7 хоногийн таамаг', err === null ? '—' : err + '%', 'голч алдаа · муж дотор ' + (has(FC.sales7_in_range_pct) ? n(FC.sales7_in_range_pct) + '%' : '—') + ' · ' + n(FC.sales7_n) + ' оноо')
     + k(openQ > 8 ? 'warn' : '', 'Нээлттэй ажил', String(openQ), repQ + ' давтагдсан саад · менежер авна')
     + '</div>');
+
+  // 2б · Долоо хоногийн тойм (WBR · 7 хэмжүүр, блок WB1)
+  const WB = D.wbr || {};
+  const WM = A(WB.metrics);
+  if (WM.length) {
+    const md = (d) => (d ? String(d).slice(5).replace('-', '/') : '');
+    o('<div class="agcd"><div class="agch"><b>Долоо хоногийн тойм · 7 хэмжүүр</b><span>' + esc(md(WB.from)) + '–' + esc(md(WB.to)) + ' · зорилтод хүрсэн ' + n(WB.hit) + ' / ' + n(WB.measured) + ' (хэмжигдсэн)</span></div><div class="agw">');
+    WM.forEach((m) => {
+      const u = m.unit || '';
+      const v = has(m.now) ? m.now + u : '—';
+      const prev = has(m.prev) ? 'өмнөх 7 хоног ' + m.prev + u : '';
+      const ic = m.ok === true ? ['y', '✓'] : m.ok === false ? ['n', '✗'] : ['', '…'];
+      o('<div class="agwr"><i class="' + ic[0] + '">' + ic[1] + '</i><div><b>' + esc(m.label) + '</b><small>' + esc(m.detail || '') + (m.ok === null ? ' · хэмжилт хангалтгүй' : '') + '</small></div>'
+        + '<div class="agwv"><b style="color:' + (m.ok === true ? 'var(--good)' : m.ok === false ? 'var(--crit)' : 'var(--ink2)') + '">' + esc(v) + '</b><small>зорилт ' + esc(m.target) + (prev ? ' · ' + esc(prev) : '') + '</small></div></div>');
+    });
+    o('</div><div class="agnote">Ням гараг бүр шинэчлэгдэнэ. Эдгээр 7 тоо Агент Оффис ажиллаж байгаа эсэхийн хэмжүүр — мэдрэмжээр биш.</div></div>');
+  }
 
   // 3 · Өрөөнүүд
   o('<div class="agsec"><b>Өрөөнүүд</b><span>өнгөтэй тэмдэг = сүүлийн 3 ажиллагаа · асуудалтай нь эхэнд</span></div><div class="agrooms">');
