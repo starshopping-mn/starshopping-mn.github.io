@@ -105,7 +105,12 @@ function renderAgents(DATA, QUERY) {
     + '.ag .agab{display:flex;gap:8px}.ag .agab button{font:inherit;font-size:13px;font-weight:700;border-radius:10px;padding:9px 14px;cursor:pointer;border:1px solid var(--ln)}'
     + '.ag .agab .yes{background:var(--good);color:#fff;border-color:var(--good)}.ag .agab .no{background:var(--s2);color:var(--ink2)}.ag .agab button:disabled{opacity:.5;cursor:default}'
     + '.ag .agrec{font-size:11.5px;color:var(--mut);line-height:1.6}.ag .agrec b{color:var(--ink2);font-weight:650}'
-    + '@media(max-width:560px){.ag .agaq{grid-template-columns:minmax(0,1fr)}.ag .agab button{flex:1}}'
+    + '@media(max-width:560px){.ag .agbf{flex-direction:column;align-items:stretch}.ag .agbf textarea,.ag .agbf button{width:100%;box-sizing:border-box;flex:none}.ag .agaq{grid-template-columns:minmax(0,1fr)}.ag .agab button{flex:1}}'
+    + '.ag .agboss{background:var(--s1);border:1px solid var(--ln);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}'
+    + '.ag .agbf{display:flex;gap:8px;align-items:flex-end}.ag .agbf textarea{flex:1;min-height:46px;max-height:180px;resize:vertical;font:inherit;font-size:14px;line-height:1.45;padding:10px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--ink)}'
+    + '.ag .agbf button{font:inherit;font-size:13.5px;font-weight:700;border-radius:10px;padding:11px 16px;cursor:pointer;background:var(--ink);color:var(--bg);border:1px solid var(--ink);white-space:nowrap}.ag .agbf button:disabled{opacity:.5}'
+    + '.ag .agbl{display:flex;flex-direction:column}.ag .agbi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 2px;border-top:1px solid var(--ln3);font-size:12.5px;line-height:1.4}'
+    + '.ag .agbi small{display:block;color:var(--mut);font-size:10.5px}.ag .agbmsg{font-size:12px;color:var(--good);min-height:16px}.ag .agbmsg.err{color:var(--crit)}'
     + '.ag .agwv{text-align:right;white-space:nowrap}.ag .agwv b{font-size:16px;font-variant-numeric:tabular-nums}.ag .agwv small{text-align:right}'
     + '@media(max-width:560px){.ag .agbr{grid-template-columns:minmax(0,130px) minmax(0,1fr) 30px}.ag .agrooms{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ag .agr.crit,.ag .agr.warn{grid-column:1/-1}.ag .agr.ok .agrole,.ag .agr.ok .aglast,.ag .agr.plan .agrole,.ag .agr.plan .aglast,.ag .agr.ok .aglt,.ag .agr.plan .aglt{display:none}.ag .agr.ok,.ag .agr.plan{padding:10px 11px;gap:6px}.ag .agr.ok .agav,.ag .agr.plan .agav{width:24px;height:24px;font-size:11px;border-radius:7px}.ag .agr.ok .agnm b,.ag .agr.plan .agnm b{font-size:12.5px}.ag .agwin{text-align:left}}';
 
@@ -142,6 +147,19 @@ function renderAgents(DATA, QUERY) {
   const HC = { good: ['var(--good)', 'var(--good-a)', '✓'], warn: ['var(--warn)', 'var(--warn-a)', '!'], crit: ['var(--crit)', 'var(--crit-a)', '!'] }[lv];
   o('<div class="aghero" style="--hc:' + HC[0] + ';--ha:' + HC[1] + '"><div class="agic">' + HC[2] + '</div><div class="agtx"><div class="agt1">' + esc(t1) + '</div><div class="agt2">' + esc(t2) + '</div></div>'
     + '<div class="agwin">' + AG.length + ' ажилтан<br>' + active + ' идэвхтэй · ' + planned + ' төлөвлөгдсөн</div></div>');
+
+  // 1а · «Дарга» — эзний даалгавар шууд менежерийн дараалалд (блок BS1)
+  const BOSS = A(D.boss);
+  const BST = { new: ['шинэ', 'new'], planned: ['төлөвлөсөн', 'queued'], doing: ['хийж байна', 'queued'], waiting_owner: ['таны шийдвэр', 'reopened'], done: ['хийгдсэн', 'fixed'], dropped: ['хаагдсан', 'patched'], failed: ['бүтэлгүй', 'reopened'] };
+  o('<div class="agboss" id="boss"><div class="agch"><b>Дарга · даалгавар өгөх</b><span>менежер 08:21 · 17:21-д авч гүйцэтгэнэ, шар бүсийнхийг танаас асууна</span></div>'
+    + '<div class="agbf"><textarea id="bossTx" maxlength="4000" placeholder="Жишээ: Хаалганы гэрлийн зарыг яагаад буурсныг шалгаад санал гарга"></textarea><button id="bossGo">Илгээх</button></div><div class="agbmsg" id="bossMsg"></div>');
+  if (BOSS.length) {
+    o('<div class="agbl">');
+    BOSS.slice(0, 5).forEach((b) => { const s = BST[b.status] || [b.status, 'new'];
+      o('<div class="agbi"><div>' + esc(b.text) + '<small>' + esc(ago(b.at)) + (b.result ? ' · ' + esc(String(b.result).slice(0, 120)) : '') + '</small></div><span class="agz ' + s[1] + '">' + esc(s[0]) + '</span></div>'); });
+    o('</div>');
+  }
+  o('</div>');
 
   // 1б · Таны шийдвэр хүлээж буй (нэг товшилтын батлалт, блок OA1)
   const AS = D.asks || {};
@@ -255,6 +273,13 @@ function renderAgents(DATA, QUERY) {
   o('</table></div><div class="agnote">Өгөгдөл: agent_office() (ажилтан, дараалал), al_board() (суралцах систем). Шар тэмдэг = сүүлийн ажиллагаа муу; улаан = 3 дараалан муу эсвэл хуваариасаа хоцорсон — Харуул танд сануулна.</div></details>');
 
   o('</div></div>');
+  o('<script>(function(){var t=document.getElementById("bossTx"),g=document.getElementById("bossGo"),m=document.getElementById("bossMsg");if(!t||!g)return;'
+    + 'function send(){var v=(t.value||"").trim();if(v.length<3){m.className="agbmsg err";m.textContent="Даалгавраа бичнэ үү";return}'
+    + 'if(!window.ssRpc){m.className="agbmsg err";m.textContent="Хуудсаа дахин ачаална уу";return}g.disabled=true;g.textContent="…";'
+    + 'window.ssRpc("boss_say",{text:v}).then(function(j){if(!j||j.ok===false)throw new Error(j&&j.error==="limit"?"24 цагт 30-аас олон даалгавар":(j&&j.error)||"алдаа");'
+    + 't.value="";m.className="agbmsg";m.textContent="✓ Дараалалд орлоо (#"+j.id+") — менежер дараагийн ажиллагаандаа авна";})'
+    + '.catch(function(e){m.className="agbmsg err";m.textContent="Илгээж чадсангүй: "+e.message}).then(function(){g.disabled=false;g.textContent="Илгээх"})}'
+    + 'g.addEventListener("click",send);t.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.metaKey||e.ctrlKey))send()});})();</script>');
   o('<script>document.querySelectorAll(".agaq .agab button").forEach(function(b){b.addEventListener("click",function(){'
     + 'var row=b.closest(".agaq"),id=row.dataset.id,d=b.dataset.d,note="";'
     + 'if(d==="reject"){note=prompt("Яагаад татгалзаж байна вэ? (заавал биш)")||"";}'
