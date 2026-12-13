@@ -219,7 +219,7 @@ function renderAgents(DATA, QUERY) {
       o('<div class="agwr"><i class="' + ic[0] + '">' + ic[1] + '</i><div><b>' + esc(NM[x.key]) + '</b><small>' + esc(det) + '</small></div>'
         + '<div class="agwv"><b style="color:' + (ok ? 'var(--good)' : bad ? 'var(--crit)' : 'var(--ink2)') + '">' + esc(v) + '</b><small>' + esc(x.metric || '') + '</small></div></div>');
     });
-    const EVN = { researcher: 'Судлаач', product_hunter: 'Хайгч', nexpress: 'Nexpress', manager: 'Менежер', win_manager: 'Win менежер', chat_manager: 'Чат менежер' };
+    const EVN = { researcher: 'Судлаач', product_hunter: 'Хайгч', nexpress: 'Nexpress', manager: 'Менежер', win_stock: 'Win менежер', chat_manager: 'Чат менежер' };
     const EVL = A((D.eval || {}).agents).filter((x) => x && EVN[x.agent]);
     const evTxt = EVL.length ? '<div class="agnote">Өдрийн шалгагч (EV2, ' + n((D.eval || {}).days || 7) + ' хоног, тэнцсэн %): ' + EVL.map((x) => esc(EVN[x.agent]) + ' <b style="color:' + (n(x.pass_pct) >= 80 ? 'var(--good)' : n(x.pass_pct) >= 50 ? 'var(--ink2)' : 'var(--crit)') + '">' + n(x.pass_pct) + '%</b>').join(' · ') + '</div>' : '';
     o('</div>' + evTxt + (um ? '<div class="agnote">Хэмжүүргүй (зөвхөн өөрийн статус): ' + esc(A(um.agents).join(', ')) + ' — эвалаар нэмнэ.</div>' : '') + '</div>');
