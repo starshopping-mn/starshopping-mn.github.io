@@ -299,7 +299,12 @@ function ssNav(on, themeQ) {
     var lost = [];
     var ex = Object.keys(V.extra).map(function (name) { return { name: name, p: xget(V.extra[name]).catch(function () { lost.push(name); return null; }) }; });
     if (view === 'research' && q.tab === 'pack' && q.c) ex.push({ name: 'pack', p: get('pack', '&c=' + encodeURIComponent(q.c)) });
-    return Promise.all([get(V.data, PQ)].concat(ex.map(function (x) { return x.p; }))).then(function (res) {
+    /* OF1: index.html 10 минут кэшлэгддэг тул шинэ хуудасны зурагч (жишээ office.js) хуучин index-д байхгүй байж болно → хэрэгтэй үед өөрөө татна */
+    var needR = typeof window[V.render] === 'function' ? Promise.resolve() : new Promise(function (res, rej) {
+      var sc = document.createElement('script'); sc.src = (V.file || view) + '.js?t=' + (Date.now() / 60000 | 0);
+      sc.onload = res; sc.onerror = function () { rej(new Error((V.file || view) + '.js ачаалагдсангүй')); }; document.head.appendChild(sc);
+    });
+    return needR.then(function () { return Promise.all([get(V.data, PQ)].concat(ex.map(function (x) { return x.p; }))); }).then(function (res) {
       var d = scrub(res[0] || {});
       ex.forEach(function (x, i) { if (res[i + 1]) d[x.name] = scrub(res[i + 1]); });
       var html;
