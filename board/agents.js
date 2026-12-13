@@ -274,7 +274,7 @@ function renderAgents(DATA, QUERY) {
   o('</table></div><div class="agnote">Өгөгдөл: agent_office() (ажилтан, дараалал), al_board() (суралцах систем). Шар тэмдэг = сүүлийн ажиллагаа муу; улаан = 3 дараалан муу эсвэл хуваариасаа хоцорсон — Харуул танд сануулна.</div></details>');
 
   o('</div></div>');
-  o('<script>(function(){var t=document.getElementById("bossTx"),g=document.getElementById("bossGo"),m=document.getElementById("bossMsg"),mic=document.getElementById("bossMic");if(!t||!g)return;var voice=false;'
+  o('<script>(function(){var t=document.getElementById("bossTx"),g=document.getElementById("bossGo"),m=document.getElementById("bossMsg"),mic=document.getElementById("bossMic");if(!t||!g)return;var voice=false,vid=null;'
     + 'function msg(x,err){m.className="agbmsg"+(err?" err":"");m.textContent=x}'
     + 'var rec=null;'
     + 'function wav(ch,rate){var n=0;ch.forEach(function(c){n+=c.length});var all=new Float32Array(n),o=0;ch.forEach(function(c){all.set(c,o);o+=c.length});'
@@ -283,7 +283,7 @@ function renderAgents(DATA, QUERY) {
     + 'ws(0,"RIFF");dv.setUint32(4,36+len*2,true);ws(8,"WAVE");ws(12,"fmt ");dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,16000,true);dv.setUint32(28,32000,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);ws(36,"data");dv.setUint32(40,len*2,true);'
     + 'for(var j=0;j<len;j++)dv.setInt16(44+j*2,pcm[j],true);var u=new Uint8Array(buf),s="";for(var k=0;k<u.length;k+=32768)s+=String.fromCharCode.apply(null,u.subarray(k,k+32768));return btoa(s)}'
     + 'function poll(id,n){window.ssRpc("boss_voice_get",{id:id}).then(function(j){if(!j||j.ok===false)throw new Error("алдаа");'
-    + 'if(j.status==="done"&&j.text){t.value=(t.value?t.value+" ":"")+j.text;voice=true;msg("✓ Танилаа — шалгаж, засаад «Илгээх» дарна уу");t.focus();return}'
+    + 'if(j.status==="done"&&j.text){t.value=(t.value?t.value+" ":"")+j.text;voice=true;vid=j.id;msg("✓ Танилаа — буруу үгийг засаад «Илгээх» дарна уу (таны засвараас танигч суралцана)");t.focus();return}'
     + 'if(j.status==="fail"||(j.status==="done"&&!j.text)){msg(j.error==="silent"?"Дуу сонсогдсонгүй — микрофон руу ойртож дахин ярина уу":"Танихад алдаа гарлаа — дахин оролдоно уу",true);return}'
     + 'if(n>=4&&!j.worker_alive&&n%5===4)msg("Танигч хариу өгөхгүй байна — Mac асаалттай эсэхийг шалгана уу (хүлээж байна…)",true);'
     + 'if(n>60){msg("Удаж байна — Mac дээрх танигч унтраалттай байж магадгүй. Бичвэрээр бичнэ үү.",true);return}setTimeout(function(){poll(id,n+1)},2000)})'
@@ -301,8 +301,8 @@ function renderAgents(DATA, QUERY) {
     + '.catch(function(){msg("Микрофон ашиглах зөвшөөрөл өгөөгүй байна",true)})})}'
     + 'function send(){var v=(t.value||"").trim();if(v.length<3){m.className="agbmsg err";m.textContent="Даалгавраа бичнэ үү";return}'
     + 'if(!window.ssRpc){m.className="agbmsg err";m.textContent="Хуудсаа дахин ачаална уу";return}g.disabled=true;g.textContent="…";'
-    + 'window.ssRpc("boss_say",{text:v,voice:voice}).then(function(j){if(!j||j.ok===false)throw new Error(j&&j.error==="limit"?"24 цагт 30-аас олон даалгавар":(j&&j.error)||"алдаа");'
-    + 't.value="";voice=false;m.className="agbmsg";m.textContent="✓ Дараалалд орлоо (#"+j.id+") — менежер дараагийн ажиллагаандаа авна";})'
+    + 'window.ssRpc("boss_say",{text:v,voice:voice,voice_id:vid}).then(function(j){if(!j||j.ok===false)throw new Error(j&&j.error==="limit"?"24 цагт 30-аас олон даалгавар":(j&&j.error)||"алдаа");'
+    + 't.value="";voice=false;vid=null;m.className="agbmsg";m.textContent="✓ Дараалалд орлоо (#"+j.id+") — менежер дараагийн ажиллагаандаа авна";})'
     + '.catch(function(e){m.className="agbmsg err";m.textContent="Илгээж чадсангүй: "+e.message}).then(function(){g.disabled=false;g.textContent="Илгээх"})}'
     + 'g.addEventListener("click",send);t.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.metaKey||e.ctrlKey))send()});})();</script>');
   o('<script>document.querySelectorAll(".agaq .agab button").forEach(function(b){b.addEventListener("click",function(){'
