@@ -6,6 +6,7 @@ function ssNav(on, themeQ) {
   var items = [
     ['home', '/board/' + (themeQ ? '?theme=' + themeQ : ''), 'Нүүр'],
     ['brief', '/board/?view=brief' + tq, '☀ Тайлан'],
+    ['agents', '/board/?view=agents' + tq, 'Ажилтнууд'],   /* AO3 (12-13): Агент Оффис — ажилтан бүрийн өрөө, суралцах систем */
     ['win', '/board/?view=win' + tq, 'Win Product'],   /* WN (12-11): Тест · Хайлт · Шууд захиалга · Систем дүгнэлт нэг хуудсанд (табаар) */
     ['orders', '/board/?view=orders' + tq, 'Захиалга'],
     ['money', '/board/?view=money' + tq, 'Мөнгө'],
@@ -41,6 +42,7 @@ function ssNav(on, themeQ) {
     research: { data: 'research', extra: {}, render: 'renderResearch' },
     board:    { data: 'board',    extra: { funnel_ads: 'funnel', meta: 'meta', adsctl: 'adsctl', budget: 'budget', money_m: { view: 'money', range: 'month' }, money_a: { view: 'money', range: 'all', lite: 1 }, rep_m: { view: 'report', range: 'month' }, sat: 'sat', output: 'output', outlook: 'outlook', nx: 'nxsettle', needs: 'needs' /* NY */ }, render: 'renderBoard' },  // блок BC: бараа × зар маягт
     win:      { data: 'win',      extra: {}, render: 'renderWin' },    // блок WN (12-11): Win Product — win_hub (Claude-ийн шийдвэр, батлах/хасах, санах ой, сайжруулалт)
+    agents:   { data: 'agents',   extra: {}, render: 'renderAgents' }, // блок AO3 (12-13): Ажилтнууд — agents_board (agent_office + al_board)
     nooc:     { data: 'nooc',     extra: {}, render: 'renderNooc' },   // блок NC (12-11): бараа бүрийн амьдралын мөчлөг — stock_lifecycle
     ops:      { data: 'stock',    extra: { waitlist: 'waitlist', reorder: 'reorder' }, render: 'renderOps' }, // блок BF→C3: зөвхөн нөөц · PO (захиалга→orders, мөнгө→money)
     orders:   { data: 'orders2',  extra: { districts: 'districts', chat: 'chat', cguard: 'cguard' /* NE */ }, render: 'renderOrders', passQuery: true }, // блок C1: захиалга (хаягтай / сонирхол), шүүлт = URL query
