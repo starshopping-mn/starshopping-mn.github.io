@@ -105,9 +105,10 @@ function renderAgents(DATA, QUERY) {
     + '.ag .agab{display:flex;gap:8px}.ag .agab button{font:inherit;font-size:13px;font-weight:700;border-radius:10px;padding:9px 14px;cursor:pointer;border:1px solid var(--ln)}'
     + '.ag .agab .yes{background:var(--good);color:#fff;border-color:var(--good)}.ag .agab .no{background:var(--s2);color:var(--ink2)}.ag .agab button:disabled{opacity:.5;cursor:default}'
     + '.ag .agrec{font-size:11.5px;color:var(--mut);line-height:1.6}.ag .agrec b{color:var(--ink2);font-weight:650}'
-    + '@media(max-width:560px){.ag .agbf{flex-direction:column;align-items:stretch}.ag .agbf textarea,.ag .agbf button{width:100%;box-sizing:border-box;flex:none}.ag .agaq{grid-template-columns:minmax(0,1fr)}.ag .agab button{flex:1}}'
+    + '@media(max-width:560px){.ag .agbf{flex-direction:column;align-items:stretch}.ag .agbf textarea{width:100%;box-sizing:border-box;flex:none}.ag .agbb{width:100%}.ag .agbb #bossGo{flex:1}.ag .agaq{grid-template-columns:minmax(0,1fr)}.ag .agab button{flex:1}}'
     + '.ag .agboss{background:var(--s1);border:1px solid var(--ln);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}'
     + '.ag .agbf{display:flex;gap:8px;align-items:flex-end}.ag .agbf textarea{flex:1;min-height:46px;max-height:180px;resize:vertical;font:inherit;font-size:14px;line-height:1.45;padding:10px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--ink)}'
+    + '.ag .agbb{display:flex;gap:8px}.ag .agbf button.mic{background:var(--s2);color:var(--ink);border-color:var(--ln);font-size:17px;padding:10px 14px}.ag .agbf button.mic.rec{background:var(--crit);border-color:var(--crit);color:#fff;animation:agpulse 1.2s infinite}@keyframes agpulse{50%{opacity:.6}}'
     + '.ag .agbf button{font:inherit;font-size:13.5px;font-weight:700;border-radius:10px;padding:11px 16px;cursor:pointer;background:var(--ink);color:var(--bg);border:1px solid var(--ink);white-space:nowrap}.ag .agbf button:disabled{opacity:.5}'
     + '.ag .agbl{display:flex;flex-direction:column}.ag .agbi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 2px;border-top:1px solid var(--ln3);font-size:12.5px;line-height:1.4}'
     + '.ag .agbi small{display:block;color:var(--mut);font-size:10.5px}.ag .agbmsg{font-size:12px;color:var(--good);min-height:16px}.ag .agbmsg.err{color:var(--crit)}'
@@ -152,7 +153,7 @@ function renderAgents(DATA, QUERY) {
   const BOSS = A(D.boss);
   const BST = { new: ['шинэ', 'new'], planned: ['төлөвлөсөн', 'queued'], doing: ['хийж байна', 'queued'], waiting_owner: ['таны шийдвэр', 'reopened'], done: ['хийгдсэн', 'fixed'], dropped: ['хаагдсан', 'patched'], failed: ['бүтэлгүй', 'reopened'] };
   o('<div class="agboss" id="boss"><div class="agch"><b>Дарга · даалгавар өгөх</b><span>менежер 08:21 · 17:21-д авч гүйцэтгэнэ, шар бүсийнхийг танаас асууна</span></div>'
-    + '<div class="agbf"><textarea id="bossTx" maxlength="4000" placeholder="Жишээ: Хаалганы гэрлийн зарыг яагаад буурсныг шалгаад санал гарга"></textarea><button id="bossGo">Илгээх</button></div><div class="agbmsg" id="bossMsg"></div>');
+    + '<div class="agbf"><textarea id="bossTx" maxlength="4000" placeholder="Жишээ: Хаалганы гэрлийн зарыг яагаад буурсныг шалгаад санал гарга"></textarea><div class="agbb"><button id="bossMic" class="mic" title="Ярьж бичүүлэх">🎤</button><button id="bossGo">Илгээх</button></div></div><div class="agbmsg" id="bossMsg"></div>');
   if (BOSS.length) {
     o('<div class="agbl">');
     BOSS.slice(0, 5).forEach((b) => { const s = BST[b.status] || [b.status, 'new'];
@@ -273,11 +274,35 @@ function renderAgents(DATA, QUERY) {
   o('</table></div><div class="agnote">Өгөгдөл: agent_office() (ажилтан, дараалал), al_board() (суралцах систем). Шар тэмдэг = сүүлийн ажиллагаа муу; улаан = 3 дараалан муу эсвэл хуваариасаа хоцорсон — Харуул танд сануулна.</div></details>');
 
   o('</div></div>');
-  o('<script>(function(){var t=document.getElementById("bossTx"),g=document.getElementById("bossGo"),m=document.getElementById("bossMsg");if(!t||!g)return;'
+  o('<script>(function(){var t=document.getElementById("bossTx"),g=document.getElementById("bossGo"),m=document.getElementById("bossMsg"),mic=document.getElementById("bossMic");if(!t||!g)return;var voice=false;'
+    + 'function msg(x,err){m.className="agbmsg"+(err?" err":"");m.textContent=x}'
+    + 'var rec=null;'
+    + 'function wav(ch,rate){var n=0;ch.forEach(function(c){n+=c.length});var all=new Float32Array(n),o=0;ch.forEach(function(c){all.set(c,o);o+=c.length});'
+    + 'var r=rate/16000,len=Math.floor(n/r),pcm=new Int16Array(len);for(var i=0;i<len;i++){var v=all[Math.floor(i*r)];v=v<-1?-1:v>1?1:v;pcm[i]=v<0?v*32768:v*32767}'
+    + 'var buf=new ArrayBuffer(44+len*2),dv=new DataView(buf);function ws(off,str){for(var i=0;i<str.length;i++)dv.setUint8(off+i,str.charCodeAt(i))}'
+    + 'ws(0,"RIFF");dv.setUint32(4,36+len*2,true);ws(8,"WAVE");ws(12,"fmt ");dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,16000,true);dv.setUint32(28,32000,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);ws(36,"data");dv.setUint32(40,len*2,true);'
+    + 'for(var j=0;j<len;j++)dv.setInt16(44+j*2,pcm[j],true);var u=new Uint8Array(buf),s="";for(var k=0;k<u.length;k+=32768)s+=String.fromCharCode.apply(null,u.subarray(k,k+32768));return btoa(s)}'
+    + 'function poll(id,n){window.ssRpc("boss_voice_get",{id:id}).then(function(j){if(!j||j.ok===false)throw new Error("алдаа");'
+    + 'if(j.status==="done"&&j.text){t.value=(t.value?t.value+" ":"")+j.text;voice=true;msg("✓ Танилаа — шалгаж, засаад «Илгээх» дарна уу");t.focus();return}'
+    + 'if(j.status==="fail"||(j.status==="done"&&!j.text)){msg(j.error==="silent"?"Дуу сонсогдсонгүй — микрофон руу ойртож дахин ярина уу":"Танихад алдаа гарлаа — дахин оролдоно уу",true);return}'
+    + 'if(n>=4&&!j.worker_alive&&n%5===4)msg("Танигч хариу өгөхгүй байна — Mac асаалттай эсэхийг шалгана уу (хүлээж байна…)",true);'
+    + 'if(n>60){msg("Удаж байна — Mac дээрх танигч унтраалттай байж магадгүй. Бичвэрээр бичнэ үү.",true);return}setTimeout(function(){poll(id,n+1)},2000)})'
+    + '.catch(function(e){msg("Шалгаж чадсангүй: "+e.message,true)})}'
+    + 'function stop(){if(!rec)return;var r=rec;rec=null;clearTimeout(r.to);mic.classList.remove("rec");mic.textContent="🎤";try{r.node.disconnect();r.src.disconnect();r.stream.getTracks().forEach(function(x){x.stop()});r.ctx.close()}catch(e){}'
+    + 'var dur=r.chunks.reduce(function(a,c){return a+c.length},0)/r.rate;if(dur<0.6){msg("Хэт богино — дахин оролдоно уу",true);return}'
+    + 'msg("Илгээж байна…");var b=wav(r.chunks,r.rate);window.ssRpc("boss_voice_put",{audio_b64:b,sr:16000}).then(function(j){if(!j||j.ok===false)throw new Error((j&&j.error)||"алдаа");msg("Танин байна… (~10–30 сек)");poll(j.id,0)})'
+    + '.catch(function(e){msg("Илгээж чадсангүй: "+e.message,true)})}'
+    + 'if(mic){if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))mic.style.display="none";'
+    + 'mic.addEventListener("click",function(){if(rec){stop();return}if(!window.ssRpc){msg("Хуудсаа дахин ачаална уу",true);return}'
+    + 'navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(function(stream){'
+    + 'var AC=window.AudioContext||window.webkitAudioContext,ctx=new AC(),src=ctx.createMediaStreamSource(stream),node=ctx.createScriptProcessor(4096,1,1),chunks=[];'
+    + 'node.onaudioprocess=function(e){chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)))};src.connect(node);node.connect(ctx.destination);'
+    + 'rec={ctx:ctx,src:src,node:node,stream:stream,chunks:chunks,rate:ctx.sampleRate,to:setTimeout(stop,90000)};mic.classList.add("rec");mic.textContent="■";msg("Ярьж байна… дуусмагц ■ дарна уу (≤90 сек)")})'
+    + '.catch(function(){msg("Микрофон ашиглах зөвшөөрөл өгөөгүй байна",true)})})}'
     + 'function send(){var v=(t.value||"").trim();if(v.length<3){m.className="agbmsg err";m.textContent="Даалгавраа бичнэ үү";return}'
     + 'if(!window.ssRpc){m.className="agbmsg err";m.textContent="Хуудсаа дахин ачаална уу";return}g.disabled=true;g.textContent="…";'
-    + 'window.ssRpc("boss_say",{text:v}).then(function(j){if(!j||j.ok===false)throw new Error(j&&j.error==="limit"?"24 цагт 30-аас олон даалгавар":(j&&j.error)||"алдаа");'
-    + 't.value="";m.className="agbmsg";m.textContent="✓ Дараалалд орлоо (#"+j.id+") — менежер дараагийн ажиллагаандаа авна";})'
+    + 'window.ssRpc("boss_say",{text:v,voice:voice}).then(function(j){if(!j||j.ok===false)throw new Error(j&&j.error==="limit"?"24 цагт 30-аас олон даалгавар":(j&&j.error)||"алдаа");'
+    + 't.value="";voice=false;m.className="agbmsg";m.textContent="✓ Дараалалд орлоо (#"+j.id+") — менежер дараагийн ажиллагаандаа авна";})'
     + '.catch(function(e){m.className="agbmsg err";m.textContent="Илгээж чадсангүй: "+e.message}).then(function(){g.disabled=false;g.textContent="Илгээх"})}'
     + 'g.addEventListener("click",send);t.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.metaKey||e.ctrlKey))send()});})();</script>');
   o('<script>document.querySelectorAll(".agaq .agab button").forEach(function(b){b.addEventListener("click",function(){'
