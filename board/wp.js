@@ -327,9 +327,9 @@ function renderWp(DATA, QUERY) {
     + 'root.querySelectorAll("button[data-oadd]").forEach(function(b){b.addEventListener("click",function(){var c=b.closest(".wp-own"),ot=c.querySelector(".wp-ot"),nm=c.querySelector(".wp-on").value.trim(),u=c.querySelector(".wp-ou").value.trim(),nt=c.querySelector(".wp-onote").value.trim();if(!nm&&!u){say(ot,"Нэр эсвэл холбоос оруул",true);return}if(u&&!/^https?:\\/\\//i.test(u)){say(ot,"Холбоос https://-ээр эхлэх ёстой",true);return}b.disabled=true;window.ssRpc("wp_owner_add",{product:nm,url:u,note:nt}).then(function(j){if(!j||j.ok===false)throw new Error((j&&j.error)||"алдаа");say(ot,"Нэмэгдлээ — дараагийн ажиллагаа (өдөр бүр 15:07) эсвэл Claude шалгана, Telegram мэдэгдэл ирнэ");fresh()}).catch(function(x){b.disabled=false;say(ot,String(x.message||x),true)})})});'
     + 'if(window.ssSimBind)window.ssSimBind(root,function(){fresh()});'   /* SIM 12/08 */
     + 'if(window.wpPeekMount)window.wpPeekMount(root);'
-    + 'if(window.ssRpc)root.querySelectorAll("img[data-kimg]").forEach(function(im){window.ssRpc("wp_peek_img",{id:im.getAttribute("data-kimg")}).then(function(j){if(j&&typeof j.img==="string"&&j.img.indexOf("data:image/")===0)im.src=j.img;else im.style.display="none"}).catch(function(){im.style.display="none"})});'
+    + 'if(window.ssRpc)root.querySelectorAll("img[data-kimg]").forEach(function(im){window.ssRpc("wp_peek_img",{id:im.getAttribute("data-kimg")}).then(function(j){if(j&&typeof j.img==="string"&&(j.img.indexOf("data:image/")===0||j.img.indexOf("https://")===0))im.src=j.img;else im.style.display="none"}).catch(function(){im.style.display="none"})});'
     + 'if(window.ssRpc)root.querySelectorAll("img[data-pimg]").forEach(function(im){window.ssRpc("wp_proof_img",{id:im.getAttribute("data-pimg")}).then(function(j){'
-    + 'if(j&&typeof j.img==="string"&&j.img.indexOf("data:image/")===0)im.src=j.img;else im.parentNode.textContent="зураг ачаалагдсангүй"}).catch(function(){im.parentNode.textContent="зураг ачаалагдсангүй"})});'
+    + 'if(j&&typeof j.img==="string"&&(j.img.indexOf("data:image/")===0||j.img.indexOf("https://")===0))im.src=j.img;else im.parentNode.textContent="зураг ачаалагдсангүй"}).catch(function(){im.parentNode.textContent="зураг ачаалагдсангүй"})});'
     + '})();</scr' + 'ipt>');
   o('</div></body></html>');
   return out.join('');
