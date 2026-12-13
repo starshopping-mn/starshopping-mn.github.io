@@ -94,6 +94,10 @@ function renderAgents(DATA, QUERY) {
     + '.ag .agz.patched{background:var(--blue-a);color:var(--f3)}.ag .agz.queued,.ag .agz.new{background:var(--warn-a);color:var(--warn)}.ag .agz.reopened{background:var(--crit-a);color:var(--crit)}.ag .agz.fixed{background:var(--good-a);color:var(--good)}'
     + '.ag details.agmore{background:var(--s1);border:1px solid var(--ln);border-radius:14px;padding:12px 16px}.ag details.agmore>summary{cursor:pointer;font-weight:650;font-size:13px;color:var(--ink2)}'
     + '.ag .agnote{font-size:11.5px;color:var(--mut);line-height:1.5;margin:6px 0 0}'
+    + '.ag .agca{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}.ag .agca details{border-bottom:1px solid var(--ln3);padding:7px 0}.ag .agca summary{list-style:none;cursor:pointer}.ag .agca summary::-webkit-details-marker{display:none}'
+    + '.ag .agca .agbr{grid-template-columns:minmax(0,190px) minmax(0,1fr) 62px}.ag .agca .agbr em small{font-weight:600;font-size:10px;margin-left:3px}.ag .agcx{font-size:11px;color:var(--mut);line-height:1.5;margin:6px 0 2px}.ag .agcx q{display:block;color:var(--ink2);quotes:none;margin-top:2px}'
+    + '.ag .agwant{display:flex;flex-wrap:wrap;gap:6px}.ag .agwant span{font-size:12px;padding:5px 9px;border-radius:999px;background:var(--s2);border:1px solid var(--ln3)}.ag .agwant span b{font-weight:700;margin-left:4px;color:var(--f3)}'
+    + '@media(max-width:760px){.ag .agca{grid-template-columns:1fr}}'
     + '.ag .agw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}@media(max-width:860px){.ag .agw{grid-template-columns:minmax(0,1fr)}}'
     + '.ag .agwr{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--ln3)}'
     + '.ag .agwr>i{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;background:var(--s2);color:var(--mut)}'
@@ -203,6 +207,29 @@ function renderAgents(DATA, QUERY) {
         + '<div class="agwv"><b style="color:' + (m.ok === true ? 'var(--good)' : m.ok === false ? 'var(--crit)' : 'var(--ink2)') + '">' + esc(v) + '</b><small>зорилт ' + esc(m.target) + (prev ? ' · ' + esc(prev) : '') + '</small></div></div>');
     });
     o('</div><div class="agnote">Ням гараг бүр шинэчлэгдэнэ. Эдгээр 7 тоо Агент Оффис ажиллаж байгаа эсэхийн хэмжүүр — мэдрэмжээр биш.</div></div>');
+  }
+
+  // 2в · Хэрэглэгч чатад юу асууж, юу хүсэж байна (блок AL4)
+  const CH = D.chat || {};
+  const CT = A(CH.topics).filter((t) => n(t.n) > 0);
+  const CW = A(CH.wants);
+  if (CT.length || CW.length) {
+    const maxC = Math.max(1, ...CT.map((t) => n(t.n)));
+    o('<div class="agcd"><div class="agch"><b>Хэрэглэгч чатад юу асууж байна</b><span>сүүлийн ' + n(CH.days || 7) + ' хоног · ' + n(CH.convs) + ' яриа · ' + n(CH.msgs) + ' мессеж</span></div><div class="agca"><div class="agbars">');
+    CT.forEach((t) => {
+      const d = n(t.n) - n(t.n_prev);
+      const up = n(t.n_prev) ? Math.round(100 * d / n(t.n_prev)) : null;
+      const big = n(t.n) >= 10 && (up === null ? n(t.n) >= 10 : up >= 50);
+      const pr = A(t.products)[0];
+      o('<details><summary><div class="agbr"><span>' + esc(t.label) + '</span><div class="agtr"><i style="width:' + Math.max(4, Math.round(100 * n(t.n) / maxC)) + '%;background:' + (big ? 'var(--warn)' : 'var(--f3)') + '"></i></div>'
+        + '<em>' + n(t.n) + '<small style="color:' + (d > 0 ? 'var(--warn)' : 'var(--mut)') + '">' + (d > 0 ? '▲' + d : d < 0 ? '▼' + (-d) : '') + '</small></em></div></summary>'
+        + '<div class="agcx">' + (pr ? 'Ихэвчлэн: ' + esc(pr.name) + ' (' + n(pr.n) + ')' : '') + ' · өмнөх ' + n(CH.days || 7) + ' хоногт ' + n(t.n_prev)
+        + A(t.ex).map((x) => '<q>«' + esc(x) + '»</q>').join('') + '</div></details>');
+    });
+    o('</div><div><div class="agcx" style="margin-top:0"><b style="color:var(--ink)">Бидний зардаггүй, асуусан бараа</b> · 30 хоног</div><div class="agwant">'
+      + (CW.length ? CW.map((w) => '<span>' + esc(w.text) + (n(w.n) > 1 ? '<b>' + n(w.n) + '</b>' : '') + '</span>').join('') : '<span>Одоогоор алга</span>')
+      + '</div><div class="agnote">Эдгээр нь хайгчийн «бодит эрэлт» дохио болж автоматаар орно. Давтагдсан асуултад креатив, бот, барааны хуудас урьдчилж хариулах ёстой — менежер ба чатбот менежер үүнийг уншина.</div></div></div>'
+      + '<div class="agnote">Мөр дээр дарвал жишээ асуулт гарна. Цаг тутам шинэчлэгдэнэ; утасны дугаарыг нууж харуулна.</div></div>');
   }
 
   // 3 · Өрөөнүүд
