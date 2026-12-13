@@ -199,12 +199,15 @@ function renderOps(DATA, QUERY) {
     const ageH = seen ? Math.floor((Date.now() - new Date(seen).getTime()) / 3600000) : null;
     const bad = A(CS.rows).filter((r) => r.status !== 'ok'), okR = A(CS.rows).filter((r) => r.status === 'ok');
     o('<section class="s2sec"><div class="s2sh"><h2 class="s2h">Nexpress-тэй тулгалт</h2><p class="s2why">Nexpress-ийн агуулахын тоо = манай тооцоо байх ёстой. Манай тооцоог Nexpress тоолсон үеийн байдлаар бодно. Сүүлийн 7 хоногт цуцлагдсан бараа «🔄 буцаж яваа» — жолоочоор буцаж ирэхэд тэнцэнэ. Өдөр бүр 21:25-д уншина.</p></div>');
-    o('<div class="s2tw"><table><thead><tr><th>Nexpress бараа</th><th>Nexpress</th><th>Манай тооцоо</th><th>Өгсөн</th><th>Замд</th><th>Хүргэгдсэн</th><th>Төлөв</th></tr></thead><tbody>');
+    o('<div class="s2tw"><table><thead><tr><th>Nexpress бараа</th><th>Nexpress</th><th title="NS2: тоолгоос хойш бүртгэсэн хүргэлтийг хасч, өгсөн барааг нэмсэн — одоо агуулахад байгаа. Nexpress дараалалд зөвхөн үүнээс хүрэлцвэл орно.">Тавиур одоо</th><th>Манай тооцоо</th><th>Өгсөн</th><th>Замд</th><th>Хүргэгдсэн</th><th>Төлөв</th></tr></thead><tbody>');
     bad.concat(okR).forEach((r) => {
-      o('<tr' + (r.status !== 'ok' ? ' class="bad"' : '') + '><td>' + esc(r.ext_name) + '</td><td class="nm">' + (has(r.reported) ? n(r.reported) : '—') + '</td><td class="nm">' + n(r.expected) + '</td><td class="nm">' + n(r.handed) + '</td><td class="nm">' + n(r.open) + '</td><td class="nm">' + n(r.delivered) + '</td>'
+      o('<tr' + (r.status !== 'ok' ? ' class="bad"' : '') + '><td>' + esc(r.ext_name) + '</td><td class="nm">' + (has(r.reported) ? n(r.reported) : '—') + '</td><td class="nm">' + (function () { const s = (CS.shelf || {})[r.ext_name]; if (!s) return '—'; const v = n(s.shelf); return '<b' + (v <= 0 ? ' style="color:var(--crit)"' : '') + '>' + v + '</b>' + (n(s.queued) ? ' <span class="sm mut">−' + n(s.queued) + ' дараалалд</span>' : '') + (n(s.returning_old) ? ' <span class="s2pl cr" title="5+ хоногийн өмнө цуцлагдсан бараа Nexpress-д буцаж тоологдоогүй байж магадгүй">5+ хоног · асуух</span>' : ''); })() + '</td><td class="nm">' + n(r.expected) + '</td><td class="nm">' + n(r.handed) + '</td><td class="nm">' + n(r.open) + '</td><td class="nm">' + n(r.delivered) + '</td>'
         + '<td>' + (r.status === 'ok' ? (r.transit ? '<span class="s2pl wr" title="Тоолохоос өмнөх 7 хоногт цуцлагдсан бараа жолоочоор буцаж байна">🔄 буцаж яваа ' + (n(r.expected) - n(r.reported)) + '</span>' : '<span class="s2pl ok">тэнцсэн</span>') : '<span class="s2pl cr">' + (has(r.diff_nx) ? (n(r.diff_nx) > 0 ? '+' : '') + n(r.diff_nx) : '⚠') + ' · асуух</span>') + '</td></tr>');
     });
-    o('</tbody></table></div><p class="s2why">Сүүлд уншсан: ' + (seen ? esc(dt(seen)) : '—') + (ageH !== null && ageH > 26 ? ' <span class="s2pl wr">' + ageH + ' цаг хуучирсан</span>' : ageH !== null ? ' <span class="s2pl ok">шинэ</span>' : '') + '</p></section>');
+    o('</tbody></table></div>');
+    /* NS2 (2026-12-13): Nexpress-д бараа хүрэлцээгүй тул дараалалд ороогүй захиалга */
+    if (A(CS.holds).length) o('<p class="s2why"><b>⏸ Nexpress-д бараа ирэхийг хүлээж буй ' + A(CS.holds).length + ':</b> ' + A(CS.holds).map((h) => esc(h.phone || '?') + ' · ' + A(h.short).map((x) => esc(x.ext_name)).join(', ')).join(' · ') + ' <span class="mut">— тоолгоор бараа нэмэгдмэгц автоматаар бүртгэнэ</span></p>');
+    o('<p class="s2why">Сүүлд уншсан: ' + (seen ? esc(dt(seen)) : '—') + (ageH !== null && ageH > 26 ? ' <span class="s2pl wr">' + ageH + ' цаг хуучирсан</span>' : ageH !== null ? ' <span class="s2pl ok">шинэ</span>' : '') + '</p></section>');
   }
 
   // ── 4 · Татан авалт (1688)
