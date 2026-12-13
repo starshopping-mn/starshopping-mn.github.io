@@ -368,8 +368,14 @@ function renderOrders(DATA, QUERY) {
         + '<button class="btn oa" data-id="' + id + '" data-do="prepaid_undo" title="Андуурч дарсан бол">↩ мөнгө орсонгүй</button> '
         + '<button class="btn oa" data-id="' + id + '" data-do="addr">Хаяг засах</button> ' + skuBtn(r) + addrForm(r);
     } else {
-      st = '<span class="pill">бараа ирээгүй</span>';
-      acts = '<span class="sm mut">Бараа ирмэгц «залгах» жагсаалтад орно</span>';
+      /* RSK 12/13 (эзэн: 99412441 — хаяг оруулсан ч бараа сонгож баталж чадаагүй): хувилбаргүй захиалга «бараа ирээгүй» биш — бараа сонгох товч заавал */
+      if (!has(r.variant)) {
+        st = '<span class="pill crit">бараа сонгоогүй</span>';
+        acts = skuBtn(r) + ' <button class="btn oa" data-id="' + id + '" data-do="addr">Хаяг засах</button> <button class="btn stop oa" data-id="' + id + '" data-do="cancel">Цуцлах</button>' + addrForm(r);
+      } else {
+        st = '<span class="pill">бараа ирээгүй</span>';
+        acts = '<span class="sm mut">Бараа ирмэгц «залгах» жагсаалтад орно</span>';
+      }
     }
     return '<tr class="' + (urgent ? 'urg' : '') + '" data-keep="r-' + id + '"><td>' + dt(mode === 'ship' ? r.prepaid_at : r.placed_at) + '<br><span class="sm mut">' + esc(ago(mode === 'ship' ? r.prepaid_at : r.placed_at)) + '</span></td>'
       + '<td>' + who + '</td><td>' + prod + '</td><td>' + where + '</td><td>' + st + '</td><td class="acts">' + acts + '</td></tr>';
