@@ -25,11 +25,17 @@ function renderAgents(DATA, QUERY) {
   const hm = (iso) => { const d = ubD(iso); return d ? d.toISOString().slice(5, 16).replace('-', '/').replace('T', ' ') : '—'; };
 
   // Ажилтны төлөв: crit = 3 дараалан муу эсвэл хоцорсон; warn = сүүлийнх муу; plan = төлөвлөгдсөн; ok
+  // EV1: «амжилт»-ыг агентын өөрийн статусаар биш, DB-ийн бодит үр дүнгээр (agent_outcome)
+  const OC = {};
+  A((D.outcome || {}).agents).forEach((x) => { if (x && x.key) OC[x.key] = x; });
   const stateOf = (a) => {
     if (a.status === 'planned') return 'plan';
+    const oc = OC[a.key];
+    if (oc && oc.verdict === 'silent_fail') return 'crit';
     const w = a.watch || {};
     if (w.streak_bad || has(w.overdue_min) || w.never) return 'crit';
     if (a.last && (a.last.status === 'warn' || a.last.status === 'fail')) return 'warn';
+    if (oc && oc.verdict === 'weak') return 'warn';
     return 'ok';
   };
   const ST = { crit: ['Анхаарал', 'var(--crit)', 'var(--crit-a)'], warn: ['Сүүлийнх муу', 'var(--warn)', 'var(--warn-a)'],
@@ -138,9 +144,9 @@ function renderAgents(DATA, QUERY) {
   let lv = 'good', t1, t2;
   if (bad.length) {
     lv = 'crit';
-    const b = bad[0], w = b.watch || {};
-    t1 = b.name + (w.streak_bad ? ' сүүлийн 3 ажиллагаандаа бүгд муу дууссан' : has(w.overdue_min) ? ' ' + Math.round(n(w.overdue_min) / 60) + ' цаг хоцорсон' : ' ажилласан ул мөргүй');
-    t2 = (b.last && b.last.summary ? String(b.last.summary).slice(0, 150) : '') + (bad.length > 1 ? ' · бас ' + (bad.length - 1) + ' ажилтан анхаарал хүлээж байна' : '');
+    const b = bad[0], w = b.watch || {}, bo = OC[b.key];
+    t1 = bo && bo.verdict === 'silent_fail' ? b.name + ' — 7 хоногийн ' + n(bo.runs) + ' ажиллагааны ' + n(bo.ok_pct) + '% нь л бодит үр дүнтэй' : b.name + (w.streak_bad ? ' сүүлийн 3 ажиллагаандаа бүгд муу дууссан' : has(w.overdue_min) ? ' ' + Math.round(n(w.overdue_min) / 60) + ' цаг хоцорсон' : ' ажилласан ул мөргүй');
+    t2 = (bo && bo.last && bo.last.why ? 'Сүүлийнх ' + n(bo.last.real_min) + ' мин ажилласан: ' + String(bo.last.why).slice(0, 130) : b.last && b.last.summary ? String(b.last.summary).slice(0, 150) : '') + (bad.length > 1 ? ' · бас ' + (bad.length - 1) + ' ажилтан анхаарал хүлээж байна' : '');
   } else if (warn.length) {
     lv = 'warn';
     t1 = warn.map((a) => a.name).join(', ') + ' — сүүлийн ажиллагаа муу дууссан';
@@ -191,6 +197,30 @@ function renderAgents(DATA, QUERY) {
     + k(err === null ? '' : err <= 25 ? 'good' : err <= 45 ? 'warn' : 'crit', '7 хоногийн таамаг', err === null ? '—' : err + '%', 'голч алдаа · муж дотор ' + (has(FC.sales7_in_range_pct) ? n(FC.sales7_in_range_pct) + '%' : '—') + ' · ' + n(FC.sales7_n) + ' оноо')
     + k(openQ > 8 ? 'warn' : '', 'Нээлттэй ажил', String(openQ), repQ + ' давтагдсан саад · менежер авна')
     + '</div>');
+
+  // 2а · Бодит үр дүн (EV1) — агент өөрөө «амжилттай» гэснийг биш, DB-д үлдсэн үр дүнг тоолно
+  const OCL = A((D.outcome || {}).agents);
+  if (OCL.length) {
+    const NM = { researcher: 'Судлаач', product_hunter: 'Бараа хайгч', nexpress: 'Nexpress бүртгэгч', manager: 'Менежер' };
+    const um = OCL.find((x) => x.key === 'unmeasured');
+    o('<div class="agcd"><div class="agch"><b>Бодит үр дүн · ' + n((D.outcome || {}).days || 7) + ' хоног</b><span>агентын өөрийн статусаар биш, өгөгдлийн санд үлдсэн үр дүнгээр</span></div><div class="agw">');
+    OCL.filter((x) => NM[x.key]).forEach((x) => {
+      const ok = x.verdict === 'ok', bad = x.verdict === 'silent_fail';
+      const ic = ok ? ['y', '✓'] : bad ? ['n', '✗'] : x.verdict === 'no_runs' ? ['', '…'] : ['', '!'];
+      let v, det;
+      if (x.key === 'manager') { v = n(x.done) + ' хаасан'; det = n(x.stale) + ' ажил 2+ хоног хөдлөөгүй'; }
+      else if (x.key === 'nexpress') { v = has(x.ok_pct) ? n(x.ok_pct) + '%' : '—'; det = n(x.runs) + ' захиалга · 90 мин дотор бүртгэсэн' + (n(x.stuck) ? ' · ' + n(x.stuck) + ' гацсан' : ''); }
+      else {
+        v = has(x.ok_pct) ? n(x.ok_pct) + '%' : '—';
+        const L = x.last || {};
+        det = n(x.runs) + ' ажиллагаа · ' + n(x.ok) + ' бодит, ' + n(x.silent_fail) + ' дэмий' + (n(x.overclaim) ? ' · ' + n(x.overclaim) + ' удаа ажилласнаасаа илүү гэж бичсэн' : '')
+          + (L.at ? ' · сүүлд ' + L.at + ': ' + n(L.real_min) + ' мин' + (has(L.said_min) && L.overclaim ? ' (өөрөө ' + n(L.said_min) + ' гэсэн)' : '') : '');
+      }
+      o('<div class="agwr"><i class="' + ic[0] + '">' + ic[1] + '</i><div><b>' + esc(NM[x.key]) + '</b><small>' + esc(det) + '</small></div>'
+        + '<div class="agwv"><b style="color:' + (ok ? 'var(--good)' : bad ? 'var(--crit)' : 'var(--ink2)') + '">' + esc(v) + '</b><small>' + esc(x.metric || '') + '</small></div></div>');
+    });
+    o('</div>' + (um ? '<div class="agnote">Хэмжүүргүй (зөвхөн өөрийн статус): ' + esc(A(um.agents).join(', ')) + ' — эвалаар нэмнэ.</div>' : '') + '</div>');
+  }
 
   // 2б · Долоо хоногийн тойм (WBR · 7 хэмжүүр, блок WB1)
   const WB = D.wbr || {};
