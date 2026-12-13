@@ -99,6 +99,13 @@ function renderAgents(DATA, QUERY) {
     + '.ag .agwr>i{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;background:var(--s2);color:var(--mut)}'
     + '.ag .agwr>i.y{background:var(--good-a);color:var(--good)}.ag .agwr>i.n{background:var(--crit-a);color:var(--crit)}'
     + '.ag .agwr b{display:block;font-size:12.5px;font-weight:650;line-height:1.3}.ag .agwr small{display:block;font-size:10.5px;color:var(--mut);line-height:1.35;margin-top:2px}'
+    + '.ag .agask{background:var(--s1);border:1px solid var(--warn);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}'
+    + '.ag .agaq{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--ln3)}.ag .agaq:first-of-type{border-top:0}'
+    + '.ag .agaq b{display:block;font-size:13.5px;line-height:1.35}.ag .agaq small{display:block;font-size:11px;color:var(--mut);margin-top:3px}'
+    + '.ag .agab{display:flex;gap:8px}.ag .agab button{font:inherit;font-size:13px;font-weight:700;border-radius:10px;padding:9px 14px;cursor:pointer;border:1px solid var(--ln)}'
+    + '.ag .agab .yes{background:var(--good);color:#fff;border-color:var(--good)}.ag .agab .no{background:var(--s2);color:var(--ink2)}.ag .agab button:disabled{opacity:.5;cursor:default}'
+    + '.ag .agrec{font-size:11.5px;color:var(--mut);line-height:1.6}.ag .agrec b{color:var(--ink2);font-weight:650}'
+    + '@media(max-width:560px){.ag .agaq{grid-template-columns:minmax(0,1fr)}.ag .agab button{flex:1}}'
     + '.ag .agwv{text-align:right;white-space:nowrap}.ag .agwv b{font-size:16px;font-variant-numeric:tabular-nums}.ag .agwv small{text-align:right}'
     + '@media(max-width:560px){.ag .agbr{grid-template-columns:minmax(0,130px) minmax(0,1fr) 30px}.ag .agrooms{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ag .agr.crit,.ag .agr.warn{grid-column:1/-1}.ag .agr.ok .agrole,.ag .agr.ok .aglast,.ag .agr.plan .agrole,.ag .agr.plan .aglast,.ag .agr.ok .aglt,.ag .agr.plan .aglt{display:none}.ag .agr.ok,.ag .agr.plan{padding:10px 11px;gap:6px}.ag .agr.ok .agav,.ag .agr.plan .agav{width:24px;height:24px;font-size:11px;border-radius:7px}.ag .agr.ok .agnm b,.ag .agr.plan .agnm b{font-size:12.5px}.ag .agwin{text-align:left}}';
 
@@ -135,6 +142,19 @@ function renderAgents(DATA, QUERY) {
   const HC = { good: ['var(--good)', 'var(--good-a)', '✓'], warn: ['var(--warn)', 'var(--warn-a)', '!'], crit: ['var(--crit)', 'var(--crit-a)', '!'] }[lv];
   o('<div class="aghero" style="--hc:' + HC[0] + ';--ha:' + HC[1] + '"><div class="agic">' + HC[2] + '</div><div class="agtx"><div class="agt1">' + esc(t1) + '</div><div class="agt2">' + esc(t2) + '</div></div>'
     + '<div class="agwin">' + AG.length + ' ажилтан<br>' + active + ' идэвхтэй · ' + planned + ' төлөвлөгдсөн</div></div>');
+
+  // 1б · Таны шийдвэр хүлээж буй (нэг товшилтын батлалт, блок OA1)
+  const AS = D.asks || {};
+  const OPEN = A(AS.open), REC = A(AS.recent);
+  if (OPEN.length || REC.length) {
+    o('<div class="agask" id="ask"><div class="agch"><b>' + (OPEN.length ? 'Таны шийдвэр хүлээж буй · ' + OPEN.length : 'Таны сүүлийн шийдвэрүүд') + '</b><span>менежер дараагийн ажиллагаандаа гүйцэтгэнэ · өдөрт ≤3 асуулт</span></div>');
+    OPEN.forEach((q) => {
+      o('<div class="agaq" data-id="' + n(q.id) + '"><div><b>' + esc(q.ask || q.title) + '</b><small>#' + n(q.id) + ' · ' + esc(q.title) + ' · ' + esc(ago(q.at)) + '</small></div>'
+        + '<div class="agab"><button class="yes" data-d="approve">✓ Зөвшөөрөх</button><button class="no" data-d="reject">✗ Татгалзах</button></div></div>');
+    });
+    if (REC.length) o('<div class="agrec">' + REC.map((r) => (r.decision === 'approve' ? '✓ ' : '✗ ') + '<b>' + esc(String(r.title || '').slice(0, 60)) + '</b>' + (r.note ? ' — ' + esc(r.note) : '') + ' · ' + esc(ago(r.at))).join('<br>') + '</div>');
+    o('</div>');
+  }
 
   // 2 · KPI
   const apPct = has(OA.last20_pct) ? n(OA.last20_pct) : null;
@@ -234,7 +254,17 @@ function renderAgents(DATA, QUERY) {
   QUE.forEach((q) => { o('<tr><td>' + n(q.id) + '</td><td style="white-space:normal">' + esc(q.title) + '</td><td>' + esc(q.zone) + '</td><td>' + esc(q.assignee || '—') + '</td><td>' + esc(q.due_on || '—') + '</td></tr>'); });
   o('</table></div><div class="agnote">Өгөгдөл: agent_office() (ажилтан, дараалал), al_board() (суралцах систем). Шар тэмдэг = сүүлийн ажиллагаа муу; улаан = 3 дараалан муу эсвэл хуваариасаа хоцорсон — Харуул танд сануулна.</div></details>');
 
-  o('</div></div></body></html>');
+  o('</div></div>');
+  o('<script>document.querySelectorAll(".agaq .agab button").forEach(function(b){b.addEventListener("click",function(){'
+    + 'var row=b.closest(".agaq"),id=row.dataset.id,d=b.dataset.d,note="";'
+    + 'if(d==="reject"){note=prompt("Яагаад татгалзаж байна вэ? (заавал биш)")||"";}'
+    + 'if(!window.ssRpc){alert("Хуудсаа дахин ачаална уу");return}'
+    + 'row.querySelectorAll("button").forEach(function(x){x.disabled=true});b.textContent="…";'
+    + 'window.ssRpc("work_queue_decide",{id:id,decision:d,note:note}).then(function(j){if(!j||j.ok===false)throw new Error((j&&j.error)||"алдаа");'
+    + 'row.innerHTML="<div><b>"+(d==="approve"?"✓ Зөвшөөрсөн":"✗ Татгалзсан")+" — менежер дараагийн ажиллагаандаа авна</b></div>";})'
+    + '.catch(function(e){row.querySelectorAll("button").forEach(function(x){x.disabled=false});b.textContent=d==="approve"?"✓ Зөвшөөрөх":"✗ Татгалзах";alert("Хадгалж чадсангүй: "+e.message)});'
+    + '})});</script>');
+  o('</body></html>');
   return out.join('');
 }
 if (typeof module !== 'undefined') module.exports = { renderAgents };
