@@ -4,10 +4,10 @@ function ssNav(on, themeQ) {
   var tq = themeQ ? '&theme=' + themeQ : '';
   if (['tests', 'mine', 'dos', 'sysrev'].indexOf(on) >= 0) on = 'win';   /* WN: дэд табууд Win Product-ийг тодруулна */
   var items = [
+    ['office', '/board/?view=office' + tq, '3D Оффис'],   /* OF1/OF2 (12-13): эзэн «бүх хуудаснаас хамгийн эхэнд» — 3D агент оффис, бодит төлөв 60 сек */
     ['home', '/board/' + (themeQ ? '?theme=' + themeQ : ''), 'Нүүр'],
     ['brief', '/board/?view=brief' + tq, '☀ Тайлан'],
     ['agents', '/board/?view=agents' + tq, 'Ажилтнууд'],
-    ['office', '/board/?view=office' + tq, '3D Оффис'],   /* OF1 (12-13): 3D агент оффис — ажилтан бүр өөрийн дүртэй, бодит төлөв 60 сек тутам */   /* AO3 (12-13): Агент Оффис — ажилтан бүрийн өрөө, суралцах систем */
     ['win', '/board/?view=win' + tq, 'Win Product'],   /* WN (12-11): Тест · Хайлт · Шууд захиалга · Систем дүгнэлт нэг хуудсанд (табаар) */
     ['orders', '/board/?view=orders' + tq, 'Захиалга'],
     ['money', '/board/?view=money' + tq, 'Мөнгө'],
