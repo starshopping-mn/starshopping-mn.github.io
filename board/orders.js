@@ -68,11 +68,14 @@ function renderOrders(DATA, QUERY) {
   // CZ (2026-10-29, эзэн): Gyals-д цаашид өгөхгүй → «Nexpress-д бүртгэх» = дараалалд (do=nexpress); хуваарьт Claude (Haiku, Mac+Chrome) 11:40-д
   // Nexpress вэбэд бүртгээд courier_queue_done → shipped (carrier nexpress, tracking = Nexpress дугаар). d.queue = courier_queue_view().
   const NXQ = {}; ((d.queue && d.queue.rows) || []).forEach((q) => { NXQ[q.order_id] = q; });
+  /* NS2 (2026-12-13): Nexpress-ийн агуулахад чөлөөт бараа хүрэлцэхгүй тул дараалалд оруулаагүй захиалга */
+  const NXH = {}; ((d.queue && d.queue.holds) || []).forEach((h) => { NXH[h.order_id] = h; });
+  const holdPill = (r) => { const h = NXH[r.order_id]; if (!h) return ''; return '<span class="pill warn" title="Манай системд үлдэгдэл бий ч Nexpress-ийн агуулахад одоо алга (цуцлагдсан бараа жолоочоор буцаж яваа байж магадгүй). Nexpress тоолгоор бараа нэмэгдмэгц автоматаар дараалалд орно. Яаралтай бол залгаж өөр размер санал болгох эсвэл «📦 Nexpress-д бүртгэх» гараар.">⏸ Nexpress-д ' + esc(((h.short || [])[0] || {}).ext_name || 'бараа') + ' алга — ирмэгц автоматаар</span> '; };
   const qPill = (r) => { const q = NXQ[r.order_id]; if (!q) return ''; if (q.registered_at) return '<span class="pill ok" title="Nexpress-д бүртгэгдсэн ' + esc(day(q.registered_at)) + '">Nexpress ' + esc(q.external_id || '✓') + '</span>';
     return (q.last_error ? '<span class="pill crit" title="' + esc(q.last_error) + '">⚠ Nexpress алдаа ×' + (q.attempts || 1) + '</span>' : '<span class="pill info" title="Хуваарьт ажил 11:40–11:57-д Nexpress-д бүртгэнэ (12:00-ийн хаалтаас өмнө)">⏳ Nexpress дараалалд</span>')
       + ' <button class="btn oa" data-id="' + esc(r.order_id) + '" data-do="nexpress_undo" title="Дарааллаас хасах">болих</button>'; };
   const nxBtn = (r) => NXQ[r.order_id] && !NXQ[r.order_id].registered_at ? qPill(r)
-    : autoPill(r) + '<button class="btn go oa" data-id="' + esc(r.order_id) + '" data-do="nexpress" title="Nexpress бүртгэлийн дараалалд — 11:40-д автоматаар бүртгэнэ">📦 Nexpress-д бүртгэх</button>';
+    : (NXH[r.order_id] ? holdPill(r) : autoPill(r)) + '<button class="btn go oa" data-id="' + esc(r.order_id) + '" data-do="nexpress" title="Nexpress бүртгэлийн дараалалд — 11:40-д автоматаар бүртгэнэ">📦 Nexpress-д бүртгэх</button>';
   // CZ9 (2026-10-30, эзэн): автомат дараалал — pg_cron 11:35/11:39-д courier_queue_autofill() ижил дүрмээр нэмнэ; энд зөвхөн урьдчилан харуулна
   const nxAuto = (r) => ['order', 'confirmed'].indexOf(r.stage) >= 0 && !r.shipped_at && r.has_address && !!(r.stock_ready_at || r.stock_ok)
     && (r.is_rural ? (r.stage === 'confirmed' || !!r.prepaid_at) : ((r.stage === 'confirmed' || r.placed_mode === 'live') && !(r.pay_requested_at && !r.prepaid_at)));
