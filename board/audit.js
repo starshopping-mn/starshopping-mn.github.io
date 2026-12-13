@@ -7,7 +7,7 @@ window.ssAudit = function (ctx) {
   var VIEWS = ctx.VIEWS, xget = ctx.xget, scrub = ctx.scrub, q = ctx.q || {};
   var themeQ = q.theme === 'dark' || q.theme === 'light' ? q.theme : '';
   var names = Object.keys(VIEWS).filter(function (n) { return n !== 'board'; });   // board = home-той ижил
-  var LABEL = { home: 'Нүүр', brief: '☀ Тайлан', tests: 'Тест', mine: 'Хайлт', orders: 'Захиалга', money: 'Мөнгө', ops: 'Нөөц · PO', growth: 'Өсөлт', reach: 'Хүрээ', leak: 'Алдагдал',
+  var LABEL = { home: 'Нүүр', brief: '☀ Тайлан', agents: 'Ажилтнууд', tests: 'Тест', mine: 'Хайлт', orders: 'Захиалга', money: 'Мөнгө', ops: 'Нөөц · PO', growth: 'Өсөлт', reach: 'Хүрээ', leak: 'Алдагдал',
     lessons: 'Туршлага', chat: 'Чат', research: 'Судалгаа', mine_old: 'Хайлт (хуучин)', money_old: 'Мөнгө (хуучин)' };
   var SLOW = 15000, BIG = 3000, HUGE = 6000;   // мс · KB (өгөгдөл) · KB (HTML). Самбарын дуудлагын хязгаар 30 сек.
   var rows = [], t00 = Date.now(), health = null, saved = '', done = false;
