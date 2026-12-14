@@ -39,7 +39,6 @@ function ssNav(on, themeQ) {
 
   var VIEWS = {
     home:     { data: 'board',    extra: { funnel_ads: 'funnel', meta: 'meta', adsctl: 'adsctl', budget: 'budget', money_m: { view: 'money', range: 'month' }, money_a: { view: 'money', range: 'all', lite: 1 }, rep_m: { view: 'report', range: 'month' }, sat: 'sat', output: 'output', outlook: 'outlook', nx: 'nxsettle', needs: 'needs' /* NY */ }, render: 'renderBoard' },  // НҮҮР: системийн зураглал (3D, бүх мэдээлэл нэг дор) — эзний шийдвэр 10-03
-    tests:    { data: 'tests',    extra: { gaps: 'linkgaps', v4: 'v4cards', ws: 'testws', wp: 'wp', t24: 'test24' }, render: 'renderTests' },                           // тестийн урсгал (блок AR)
     research: { data: 'research', extra: {}, render: 'renderResearch' },
     board:    { data: 'board',    extra: { funnel_ads: 'funnel', meta: 'meta', adsctl: 'adsctl', budget: 'budget', money_m: { view: 'money', range: 'month' }, money_a: { view: 'money', range: 'all', lite: 1 }, rep_m: { view: 'report', range: 'month' }, sat: 'sat', output: 'output', outlook: 'outlook', nx: 'nxsettle', needs: 'needs' /* NY */ }, render: 'renderBoard' },  // блок BC: бараа × зар маягт
     win:      { data: 'win',      extra: {}, render: 'renderWin' },    // блок WN (12-11): Win Product — win_hub (Claude-ийн шийдвэр, батлах/хасах, санах ой, сайжруулалт)
@@ -55,10 +54,7 @@ function ssNav(on, themeQ) {
     lessons:  { data: 'lessons',  extra: {}, render: 'renderLessons' },  // блок MQ (11-30): зарын туршлага — ad_lessons (хэлбэр бүрийн ₮/A, батлагдсан дүрэм)
     brief:    { data: 'brief',    extra: {}, render: 'renderBrief', keep: true },   // блок GM (11-11): өглөөний тайлан — morning_brief, «Сонсох»
     chat:     { data: 'chat',     extra: {}, render: 'renderChat' },   // блок ID (11-16): чатботын менежер — cm_board (олдвор, хариуны хурд, юүлүүр)
-    dos:      { data: 'dos',      extra: {}, render: 'renderDos' },    // блок DOS (12-08): тестгүй шууд захиалга — dos_board (сан, нотолгооны хаалга)
-    sysrev:   { data: 'sysrev',   extra: {}, render: 'renderSysrev' }, // блок SYSREV (12-08): Claude-ийн бараа олох шугамыг дүгнэх — sysrev_board (бэлэн багц, хурд, оносон, сан, шийдвэр↔дүн)
-    mine:     { data: 'wp',       extra: {}, render: 'renderWp' },     // блок MA (11-30): бараа хайлт v6 — wp_page (карт, чиний нүд, Монголын нотолгоо «Мөн/Биш»)
-    mine_old: { data: 'mine',     extra: {}, render: 'renderMine' },   // блок LK (11-22): бараа хайлт — mine_page (эзний харах жагсаалт, юүлүүр, системийн өөрийн шалгалт); хувь хадгалах = ssRpc mine_eye_save
+    mine:     { data: 'wf',       extra: {}, render: 'renderWf' },     // блок WF1 (12-14): Хайлт = Хайгч → Судлаач-МН → Судлаач-Гүн (wf_board)
     money_old: { data: 'money',   extra: {}, render: 'renderMoney', passQuery: true }  // блок C2: хуучин мөнгө — ангилал, дэвтэр, сан (v2-ийн «Дэлгэрэнгүй»)
   };
   // C3: хуучин хаягууд → шинэ хуудас (хуучин холбоос, Telegram мессеж ажилласаар)
@@ -66,6 +62,7 @@ function ssNav(on, themeQ) {
   if (q.view === 'mission' || q.view === 'category') { location.replace('/board/' + (q.theme ? '?theme=' + q.theme : '')); return; }
   if (q.view === 'ops' && q.tab === 'orders') { location.replace('/board/?view=orders' + tqq); return; }
   if (q.view === 'ops' && q.tab === 'cash') { location.replace('/board/?view=money' + tqq); return; }
+  if (['tests', 'dos', 'sysrev', 'mine_old'].indexOf(q.view) >= 0) { location.replace('/board/?view=win' + tqq); return; }   /* WR1 (12-14): хасагдсан табууд → Шийдвэр */
   var view = VIEWS[q.view] ? q.view : 'home';
   var V = VIEWS[view];
   // passQuery: хуудасны шүүлт (URL query) өгөгдлийн дуудлагад бүхэлдээ дамжина (view/theme/k-гүй)
@@ -92,9 +89,9 @@ function ssNav(on, themeQ) {
     return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
   /* WN (2026-12-11): Win Product-ийн табын мөр — ?view=win, tests, mine, dos, sysrev хуудсуудын навигацын доор нэг ижил мөр. */
-  var WIN_TABS = [['win', '', 'Шийдвэр'], ['mine', '', 'Хайлт'], ['tests', '', 'Тест'], ['dos', '', 'Шууд захиалга'], ['sysrev', '', 'Систем дүгнэлт'], ['win', 'improve', 'Сайжруулалт']];
+  var WIN_TABS = [['win', '', 'Шийдвэр'], ['mine', '', 'Хайлт'], ['win', 'improve', 'Сайжруулалт']];   /* WR1 (12-14): эзэн — 6 табаас 3 */
   function winTabs(html) {
-    if (['win', 'tests', 'mine', 'dos', 'sysrev'].indexOf(view) < 0) return html;
+    if (['win', 'mine'].indexOf(view) < 0) return html;
     var cur = view === 'win' && q.tab === 'improve' ? 'improve' : view;
     var tq2 = q.theme ? '&theme=' + q.theme : '';
     var strip = '<nav class="wtabs" aria-label="Win Product" style="display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 12px;padding:8px;border:1px solid var(--gold-ln);border-radius:14px;background:var(--gold-a)">'
