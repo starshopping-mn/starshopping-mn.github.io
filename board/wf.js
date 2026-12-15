@@ -77,11 +77,11 @@ function renderWf(DATA, QUERY) {
   const F = A(d.found), M = A(d.mn), RD = A(d.ready);
   o('<div class="cols">');
   o('<div class="col"><h3>1 · Хайгч олсон <span>' + n(C.found) + '</span></h3>' + (F.length ? F.slice(0, 25).map((x) => item(x,
-      (x.busy ? '<span class="busy">МН шалгаж байна · </span>' : '') + esc(SRC[x.src] || x.src || '') + ' · ' + kf(x.views) + ' үзэлт' + (has(x.sold_7d) ? ' · 7 хоногт ' + kf(x.sold_7d) + ' зарагдсан' : '')
+      (x.busy ? '<span class="busy">МН шалгаж байна · </span>' : '') + (has(x.sig) ? '<b style="color:' + (n(x.sig) >= n(R.sig_need || 2) ? 'var(--good)' : 'var(--warn)') + '">дохио ' + n(x.sig) + '/3</b> · ' : '') + esc(SRC[x.src] || x.src || '') + ' · ' + kf(x.views) + ' үзэлт' + (has(x.sold_7d) ? ' · 7 хоногт ' + kf(x.sold_7d) + ' зарагдсан' : '')
       + (has(x.creators) ? ' · ' + n(x.creators) + ' креатор' : '') + (x.posted ? ' · ' + esc(String(x.posted).slice(5).replace('-', '/')) : '') + (has(x.usd) ? ' · $' + n(x.usd) : ''))).join('')
       : '<div class="em">Хоосон — Хайгчийн дараагийн ажиллагаанд дүүрнэ.</div>') + '</div>');
   o('<div class="col"><h3>2 · МН шалгалт давсан <span>' + n(C.mn_ok) + '</span></h3>' + (M.length ? M.slice(0, 25).map((x) => item(x,
-      (x.busy ? '<span class="busy">Гүн судалж байна · </span>' : '') + 'Монголд ' + esc(x.sellers) + ' зарагч · Ad Library ' + esc(({ checked: 'шалгасан', down: 'унтарсан' })[x.adlib] || '—')
+      (x.busy ? '<span class="busy">Гүн судалж байна · </span>' : '') + (x.first ? '<b style="color:var(--good)">Монголд анхдагч (0 зарагч)</b>' : 'Монголд ' + esc(x.sellers) + ' зарагч') + (has(x.sig) ? ' · дохио ' + n(x.sig) + '/3' + (n(x.sig) < n(R.sig_need || 2) ? ' (хайгч баяжуулна)' : '') : '') + ' · Ad Library ' + esc(({ checked: 'шалгасан', down: 'унтарсан' })[x.adlib] || '—')
       + (A(x.missing).length ? '<br>Дутуу: ' + A(x.missing).map(esc).join(', ') : ''))).join('')
       : '<div class="em">Хоосон.</div>') + '</div>');
   o('<div class="col"><h3>3 · Гүн судалсан → Шийдвэр <span>' + n(C.ready) + '</span></h3>' + (RD.length ? RD.slice(0, 25).map((x) => item(x,
@@ -93,9 +93,9 @@ function renderWf(DATA, QUERY) {
   // 4 · хасагдсан (хураасан) ба дүрэм
   const RJ = A(d.rejected), ST = { hunt: 'Хайгчийн хаалга', mn: 'Монголд олон зарагч', deep: 'Гүн судалгаа', verdict: 'Win менежер' };
   o('<details><summary>Хасагдсан ' + RJ.length + ' — шалтгаантай</summary>' + (RJ.length ? RJ.map((x) => '<div class="rj"><b>' + esc(x.name) + '</b> — ' + esc(x.why || '') + ' <small>' + esc(ST[x.at_stage] || x.at_stage || '') + ' · ' + esc(ub(x.at)) + '</small></div>').join('') : '<div class="em">Алга.</div>') + '</details>');
-  o('<details><summary>Дүрэм (нэг эх сурвалж: cost_settings)</summary><div class="rule">Хайгч: зөвхөн TikTok · сүүлийн ' + n(R.days) + ' хоног · ≥' + kf(R.min_views) + ' үзэлт (эсвэл 7 хоногт ≥500 зарагдсан) · үнэ ≥$' + n(R.min_usd)
-    + '<br>Судлаач-МН: Ad Library + FB (пост, пэйж, групп, marketplace) — ' + n(R.mn_max) + ' зарагч = OK, ' + (n(R.mn_max) + 1) + '+ = хасна, зарагч бүрт нотолгоо'
-    + '<br>Судлаач-Гүн: 1688 ЗУРГААР · доод үнэ = буух өртөг + 7,000 + ' + mnt(R.profit_floor) + ' ашиг · үнэ цэнийн тааз · хүсэл 0–10 · бодит бичлэг ≥2'
+  o('<details><summary>Дүрэм (нэг эх сурвалж: cost_settings)</summary><div class="rule">Хайгч: зөвхөн TikTok · сүүлийн ' + n(R.days) + ' хоног · эрэлтийн 3 дохионоос ≥' + n(R.sig_need || 2) + ' (≥' + kf(R.min_views) + ' үзэлт · 7 хоногт ≥' + n(R.sold7 || 100) + ' зарагдсан · ≥' + n(R.creators || 3) + ' креатор) · үнэ ≥$' + n(R.min_usd) + ' · систем ≥' + n(R.hunt_min || 45) + ' мин ажиллуулна'
+    + '<br>Судлаач-МН: Ad Library + FB (пост, пэйж, групп, marketplace) — ' + n(R.mn_max) + ' зарагч = OK (1 зарагчтай бол хүсэл ≥' + n(R.desire_1 || 7) + '), 0 = анхдагч (давуу тал), ' + (n(R.mn_max) + 1) + '+ = хасна, зарагч бүрт нотолгоо'
+    + '<br>Судлаач-Гүн: 1688 ЗУРГААР · доод үнэ = буух өртөг + 7,000 + ' + mnt(R.profit_floor) + ' ашиг · үнэ цэнийн тааз · хүсэл 0–10 · бодит бичлэг ≥2 · Монголын зах зээлийн тааз ≥' + n(R.cap_min || 100) + ' ш/45 хоног · улирал'
     + '<br>Шийдвэр хуудсанд зөвхөн бүх зүйл бүрэн бараа гарна.</div></details>');
   o('</div></div></body></html>');
   return out.join('');
