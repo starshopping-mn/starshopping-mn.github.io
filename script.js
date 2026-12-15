@@ -2556,7 +2556,7 @@ function renderProduct(slug) {
 
     ${sizes.length ? `<div class="opt"><span class="opt__label">Хэмжээ${!G && F && F.rest.some((x) => /тойрог|урт|см/i.test(x.t + x.d)) ? ` <a class="opt__link" href="#pdpMore">Аль хэмжээ надад?</a>` : ""}</span>
       <div class="opt__row opt__row--sz" data-opt="size">
-        ${sizes.map((s, i) => `<button class="chip chip--sz${i === 0 ? " is-active" : ""}" data-i="${i}">${esc(s)}</button>`).join("")}
+        ${sizes.map((s, i) => `<button class="chip chip--sz${sizes.length === 1 && i === 0 ? " is-active" : ""}" data-i="${i}">${esc(s)}</button>`).join("")}
       </div>${G ? sizeGuideHtml(G) : ""}</div>` : ""}
     <p class="skuwait" id="skuWait" hidden></p>
 
@@ -2736,8 +2736,9 @@ function renderProduct(slug) {
   /* ---- selection state ---- */
   let qty = 1;
   let color = colors[0] || "";
-  let sizeIdx = sizes.length ? 0 : -1;
-  let size = sizes[0] || "";
+  /* RZ (2026-12-15, эзэн): олон размертай бол урьдчилан сонгохгүй — S автоматаар сонгогдож буруу размер очиж байсан */
+  let sizeIdx = sizes.length === 1 ? 0 : -1;
+  let size = sizes.length === 1 ? sizes[0] : "";
   const qtyVal = right.querySelector("#qtyVal");
   const buyTotal = right.querySelector("#buyTotal");
   const priceBox = wrap.querySelector("#pdpPrices"); // v4: үнэ hero дээр (left талд)
@@ -2964,6 +2965,16 @@ function renderProduct(slug) {
         nudge.textContent = "👇 Захиалахын өмнө машинаа товшоод сонгоно уу (1 товшилт). Олдохгүй бол 9550-5717 руу залгаарай.";
         nudge.classList.remove("is-flash"); void nudge.offsetWidth; nudge.classList.add("is-flash");
       }
+      return;
+    }
+    /* RZ (2026-12-15): размер сонгоогүй бол захиалга эхлэхгүй */
+    if (sizes.length > 1 && sizeIdx < 0) {
+      ckSlug = p.slug;
+      ck("size_missing");
+      const el = right.querySelector("#skuWait");
+      if (el) { el.textContent = "👆 Эхлээд размераа сонгоно уу."; el.hidden = false; }
+      const row = right.querySelector('.opt__row[data-opt="size"]');
+      if (row) row.scrollIntoView({ block: "center", behavior: "smooth" });
       return;
     }
     /* M8: нөөцтэй барааны дууссан хувилбарыг захиалуулахгүй (сервер ч дахин шалгана) */
