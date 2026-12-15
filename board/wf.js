@@ -46,7 +46,8 @@ function renderWf(DATA, QUERY) {
   // 0 · нэг мөрийн дүгнэлт — юу дутуу байна
   const never = AG.filter((a) => a.key !== 'win_stock' && !a.at);
   const late = AG.filter((a) => a.key !== 'win_stock' && a.at && ago(a.at) > 26);
-  const short = AG.filter((a) => a.key !== 'win_stock' && a.at && a.end && n(a.min) < 20);
+  const early = (a) => a.key !== 'win_stock' && a.end && n(a.min) < 20 && (a.left_at_end == null || n(a.left_at_end) > 0); // WF10: дараалал хоосон болж дууссан бол эрт зогссон биш
+  const short = AG.filter((a) => a.at && early(a));
   const flow = n(C.found) + n(C.mn_ok) + n(C.ready);
   let line, bad = false;
   if (!AG.some((a) => a.at && a.key !== 'win_stock')) { line = '<b>Шинэ урсгал хараахан ажиллаагүй.</b> Хайгч, Судлаач-МН, Судлаач-Гүн анхны ажиллагаагаа хийсний дараа энд бараа гарна.'; }
@@ -64,7 +65,7 @@ function renderWf(DATA, QUERY) {
 
   // 2 · агентууд — сүүлд хэзээ, юу хийсэн, юу дутуу
   const stc = (a) => { if (!a.at) return ['хараахан ажиллаагүй', 'var(--mut)']; if (!a.end) return ['ажиллаж байна', 'var(--gold)']; if (a.status === 'fail') return ['унасан', 'var(--crit)'];
-    if (a.key !== 'win_stock' && n(a.min) < 20) return ['эрт зогссон', 'var(--crit)']; if (ago(a.at) > 26) return ['хоцорсон', 'var(--warn)']; return ['хэвийн', 'var(--good)']; };
+    if (early(a)) return ['эрт зогссон', 'var(--crit)']; if (a.key !== 'win_stock' && n(a.min) < 20) return ['дараалал дууссан', 'var(--good)']; if (ago(a.at) > 26) return ['хоцорсон', 'var(--warn)']; return ['хэвийн', 'var(--good)']; };
   o('<div class="ags">' + AG.map((a) => { const s = stc(a), ot = a.out || {};
     const KN = { found: 'олсон', added: 'шинэ', dup: 'давхардсан', checked: 'шалгасан', passed: 'давсан', rejected: 'хасагдсан', ready: 'бэлэн', verdicts: 'шийдвэр', items: 'бараа' };
     const outs = Object.keys(ot).filter((x) => typeof ot[x] === 'number').map((x) => (KN[x] || x) + ' ' + ot[x]).join(' · ');
