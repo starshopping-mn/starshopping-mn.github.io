@@ -6,8 +6,8 @@
 window.ssAudit = function (ctx) {
   var VIEWS = ctx.VIEWS, xget = ctx.xget, scrub = ctx.scrub, q = ctx.q || {};
   var themeQ = q.theme === 'dark' || q.theme === 'light' ? q.theme : '';
-  var names = Object.keys(VIEWS).filter(function (n) { return n !== 'board'; });   // board = home-той ижил
-  var LABEL = { home: 'Нүүр', brief: '☀ Тайлан', agents: 'Ажилтнууд', office: '3D Оффис', tests: 'Тест', mine: 'Хайлт', orders: 'Захиалга', money: 'Мөнгө', ops: 'Нөөц · PO', growth: 'Өсөлт', reach: 'Хүрээ', leak: 'Алдагдал',
+  var names = Object.keys(VIEWS).filter(function (n) { return n !== 'board' || VIEWS.board.render !== VIEWS.home.render; });   // board = home-той ижил
+  var LABEL = { home: 'Нүүр', board: 'Систем зураг', flow: 'Урсгал', win: 'Win Product', nooc: 'Нөөц', brief: '☀ Тайлан', agents: 'Ажилтнууд', office: '3D Оффис', tests: 'Тест', mine: 'Хайлт', orders: 'Захиалга', money: 'Мөнгө', ops: 'Нөөц · PO', growth: 'Өсөлт', reach: 'Хүрээ', leak: 'Алдагдал',
     lessons: 'Туршлага', chat: 'Чат', research: 'Судалгаа', mine_old: 'Хайлт (хуучин)', money_old: 'Мөнгө (хуучин)' };
   var SLOW = 15000, BIG = 3000, HUGE = 6000;   // мс · KB (өгөгдөл) · KB (HTML). Самбарын дуудлагын хязгаар 30 сек.
   var rows = [], t00 = Date.now(), health = null, saved = '', done = false;
@@ -116,11 +116,14 @@ window.ssAudit = function (ctx) {
 
   function start() {
   document.open();
-  document.write('<!doctype html><html lang="mn"' + (themeQ ? ' data-theme="' + themeQ + '"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">'
+  var GX = window.ssGlass && window.ssGlass.on(q) ? window.ssGlass : null;   /* GX (12-16) */
+  var page = '<!doctype html><html lang="mn"' + (themeQ ? ' data-theme="' + themeQ + '"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">'
     + '<title>Starshopping · Шалгалт</title><link rel="stylesheet" href="board.css?t=' + (Date.now() / 60000 | 0) + '"><style>' + CSS + '</style></head><body><div class="w au">'
-    + (typeof window.ssNav === 'function' ? window.ssNav('audit', themeQ) : '') + '<div id="auBody" style="display:flex;flex-direction:column;gap:14px"></div></div></body></html>');
-  document.close();
-  try { var tp = localStorage.getItem('ss_board_theme'); if (tp === 'dark' || tp === 'light') document.documentElement.setAttribute('data-theme', tp); } catch (e) { /* private window */ }
+    + (typeof window.ssNav === 'function' ? window.ssNav('audit', themeQ) : '') + '<div id="auBody" style="display:flex;flex-direction:column;gap:14px"></div></div></body></html>';
+  if (GX) { try { page = GX.wrap(page, { view: 'audit', d: {} }); } catch (e) { GX = null; } }
+  document.write(page);
+  document.close(); if (GX) GX.mount();
+  if (!GX) try { var tp = localStorage.getItem('ss_board_theme'); if (tp === 'dark' || tp === 'light') document.documentElement.setAttribute('data-theme', tp); } catch (e) { /* private window */ }
   draw();
   xget('health').then(function (h) { health = h; draw(); }, function () { /* заавал биш */ });
 

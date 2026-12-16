@@ -37,8 +37,11 @@ function ssNav(on, themeQ) {
   var q = {};
   new URLSearchParams(location.search).forEach(function (v, k) { q[k] = v; });
 
+  var GLASS = !!(window.ssGlass && window.ssGlass.on(q));   /* GX (12-16): шилэн загвар (glass.js); «Хуучин загвар» сонгосон эсвэл glass.js ачаалагдаагүй бол хуучнаараа */
   var VIEWS = {
-    home:     { data: 'board',    extra: { funnel_ads: 'funnel', meta: 'meta', adsctl: 'adsctl', budget: 'budget', money_m: { view: 'money', range: 'month' }, money_a: { view: 'money', range: 'all', lite: 1 }, rep_m: { view: 'report', range: 'month' }, sat: 'sat', output: 'output', outlook: 'outlook', nx: 'nxsettle', needs: 'needs' /* NY */ }, render: 'renderBoard' },  // НҮҮР: системийн зураглал (3D, бүх мэдээлэл нэг дор) — эзний шийдвэр 10-03
+    home:     GLASS /* GX (12-16): шилэн нүүр; хуучин 3D нүүр = ?view=board */
+      ? { data: 'board', extra: { orders2: 'orders2', money_m: { view: 'money', range: 'month' }, outlook: 'outlook', nx: 'nxsettle', needs: 'needs' }, render: 'renderHome' }
+      : { data: 'board',    extra: { funnel_ads: 'funnel', meta: 'meta', adsctl: 'adsctl', budget: 'budget', money_m: { view: 'money', range: 'month' }, money_a: { view: 'money', range: 'all', lite: 1 }, rep_m: { view: 'report', range: 'month' }, sat: 'sat', output: 'output', outlook: 'outlook', nx: 'nxsettle', needs: 'needs' /* NY */ }, render: 'renderBoard' },  // НҮҮР: системийн зураглал (3D, бүх мэдээлэл нэг дор) — эзний шийдвэр 10-03
     research: { data: 'research', extra: {}, render: 'renderResearch' },
     board:    { data: 'board',    extra: { funnel_ads: 'funnel', meta: 'meta', adsctl: 'adsctl', budget: 'budget', money_m: { view: 'money', range: 'month' }, money_a: { view: 'money', range: 'all', lite: 1 }, rep_m: { view: 'report', range: 'month' }, sat: 'sat', output: 'output', outlook: 'outlook', nx: 'nxsettle', needs: 'needs' /* NY */ }, render: 'renderBoard' },  // блок BC: бараа × зар маягт
     win:      { data: 'win',      extra: {}, render: 'renderWin' },    // блок WN (12-11): Win Product — win_hub (Claude-ийн шийдвэр, батлах/хасах, санах ой, сайжруулалт)
@@ -54,6 +57,7 @@ function ssNav(on, themeQ) {
     lessons:  { data: 'lessons',  extra: {}, render: 'renderLessons' },  // блок MQ (11-30): зарын туршлага — ad_lessons (хэлбэр бүрийн ₮/A, батлагдсан дүрэм)
     brief:    { data: 'brief',    extra: {}, render: 'renderBrief', keep: true },   // блок GM (11-11): өглөөний тайлан — morning_brief, «Сонсох»
     chat:     { data: 'chat',     extra: {}, render: 'renderChat' },   // блок ID (11-16): чатботын менежер — cm_board (олдвор, хариуны хурд, юүлүүр)
+    flow:     { data: 'orders2',  extra: {}, render: 'renderFlow' },   // блок GX (12-16): Урсгал — захиалгын шатны самбар (зөвхөн унших)
     mine:     { data: 'wf',       extra: {}, render: 'renderWf' },     // блок WF1 (12-14): Хайлт = Хайгч → Судлаач-МН → Судлаач-Гүн (wf_board)
     money_old: { data: 'money',   extra: {}, render: 'renderMoney', passQuery: true }  // блок C2: хуучин мөнгө — ангилал, дэвтэр, сан (v2-ийн «Дэлгэрэнгүй»)
   };
@@ -63,6 +67,7 @@ function ssNav(on, themeQ) {
   if (q.view === 'ops' && q.tab === 'orders') { location.replace('/board/?view=orders' + tqq); return; }
   if (q.view === 'ops' && q.tab === 'cash') { location.replace('/board/?view=money' + tqq); return; }
   if (['tests', 'dos', 'sysrev', 'mine_old'].indexOf(q.view) >= 0) { location.replace('/board/?view=win' + tqq); return; }   /* WR1 (12-14): хасагдсан табууд → Шийдвэр */
+  if (!GLASS) delete VIEWS.flow;
   var view = VIEWS[q.view] ? q.view : 'home';
   var V = VIEWS[view];
   // passQuery: хуудасны шүүлт (URL query) өгөгдлийн дуудлагад бүхэлдээ дамжина (view/theme/k-гүй)
@@ -119,6 +124,7 @@ function ssNav(on, themeQ) {
     }
     var t = themeNow();
     b.textContent = t === 'dark' ? '☾ Харанхуй' : '☀ Цайвар';
+    if (window.ssGlass && !GLASS && !document.getElementById('gxgo')) { var g = document.createElement('button'); g.id = 'gxgo'; g.type = 'button'; g.textContent = '✦ Шинэ загвар'; g.onclick = window.ssGlass.back; g.style.cssText = 'position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9997;padding:9px 14px;border:0;border-radius:999px;background:#2a1f19;color:#f6a37f;font:700 12px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 12px rgba(0,0,0,.3)'; document.body.appendChild(g); }
     b.setAttribute('aria-label', 'Горим: ' + (t === 'dark' ? 'харанхуй' : 'цайвар') + ' — солих');
   }
   if (themePref()) document.documentElement.setAttribute('data-theme', themePref());
@@ -259,7 +265,7 @@ function ssNav(on, themeQ) {
     var block = function (e) {
       if (!stale) return;
       var b = e.type === 'submit' ? e.target : (e.target.closest && e.target.closest('button, input[type="submit"], input[type="button"]'));
-      if (!b || (b.closest && b.closest('.perseg')) || b.id === 'tb' || (b.hasAttribute && b.hasAttribute('data-say'))) return;
+      if (!b || (b.closest && b.closest('.perseg')) || b.id === 'tb' || (b.closest && b.closest('[data-gx],#gxo,#gxcall,#gxta')) || (b.hasAttribute && b.hasAttribute('data-say'))) return;
       e.preventDefault(); e.stopPropagation();
       var el = document.getElementById('ssWarm'); if (el) { el.style.outline = '2px solid #fff'; setTimeout(function () { el.style.outline = ''; }, 500); }
     };
@@ -305,10 +311,11 @@ function ssNav(on, themeQ) {
       var d = scrub(res[0] || {});
       ex.forEach(function (x, i) { if (res[i + 1]) d[x.name] = scrub(res[i + 1]); });
       var html;
-      try { html = window[V.render](d, q); if (typeof html !== 'string' || !html) throw new Error('хоосон хуудас'); }
+      try { html = window[V.render](d, GLASS && view === 'office' ? Object.assign({}, q, { theme: 'dark' }) : q); if (typeof html !== 'string' || !html) throw new Error('хоосон хуудас'); }
       catch (er) { er.render = true; throw er; }   // өгөгдөл ирсэн ч зурж чадаагүй — дахин татаад нэмэргүй
       html = stamp(html.replace('<style>', EH + '<meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="board.css?t=' + (Date.now() / 60000 | 0) + '"><style>'));
       html = winTabs(html);   /* WN */
+      if (GLASS) { try { html = window.ssGlass.wrap(html, { view: view, d: d }); } catch (er) { report('js', 'glass.wrap: ' + (er && er.message)); } }   /* GX: бүрхүүл унавал хуучин загвараар гарна */
       remember(html); stash(html);
       if (lost.length) report('data', 'хэсгийн өгөгдөл ирсэнгүй: ' + lost.join(', '));
       return html;
@@ -342,9 +349,11 @@ function ssNav(on, themeQ) {
       n.textContent = sc.textContent;
       sc.replaceWith(n);
     });
-    if (old) document.body.appendChild(old);
+    if (old) ((GLASS && document.querySelector('.gxh p')) || document.body).appendChild(old);
     var hs = doc.head.querySelectorAll('style'), cur = document.head.querySelectorAll('style');
     if (hs.length && cur.length && hs[hs.length - 1].textContent !== cur[cur.length - 1].textContent) cur[cur.length - 1].textContent = hs[hs.length - 1].textContent;
+    ['data-theme', 'data-gx', 'data-acc'].forEach(function (a) { if (GLASS && doc.documentElement.hasAttribute(a)) document.documentElement.setAttribute(a, doc.documentElement.getAttribute(a)); });
+    if (GLASS) window.ssGlass.mount();
     restore(st);
     themeBtn();
     errChip();
@@ -383,7 +392,7 @@ function ssNav(on, themeQ) {
         if (!el) {
           el = document.createElement('a'); el.id = 'ssHealth'; el.href = '/board/?view=audit';
           el.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:9999;font:12px/1 system-ui,sans-serif;padding:8px 12px;border-radius:999px;color:#fff;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.25)';
-          document.body.appendChild(el);
+          ((GLASS && document.querySelector('.gxh p')) || document.body).appendChild(el);
         }
         var n = (h.checks || []).filter(function (c) { return c.status !== 'ok'; }).length;
         el.style.background = h.overall === 'fail' ? '#c62828' : h.overall === 'warn' ? '#ef6c00' : '#2e7d32';
@@ -454,15 +463,22 @@ function ssNav(on, themeQ) {
     setInterval(tick, T); setInterval(health, 600000);
   }
 
-  function show(html) { document.open(); document.write(html); document.close(); live(); themeBtn(); window.ssErrFlush(); errChip(); }
+  function show(html) { document.open(); document.write(html); document.close(); if (GLASS) window.ssGlass.mount(); live(); themeBtn(); window.ssErrFlush(); errChip(); }
   function boot(attempt) {
     var warm = attempt === 0 ? unstash() : null;
+    /* GX: index.html ачаалж дуусаагүй байхад document.open() үл тоогдож хуудас хуучин <head> дотор бичигддэг (glass.css алга болно),
+       DOMContentLoaded дотор бичвэл гадны скрипт (3D Оффис) тасалддаг → бүрэн ачаалсны дараа зурна (≈0.1 сек) */
+    if (warm && GLASS && document.readyState !== 'complete') { window.addEventListener('load', function () { setTimeout(function () { boot(0); }, 0); }, { once: true }); return; }
     if (warm) {   // энэ табд өмнө нь зурсан хуудас: шууд харуулаад цаанаа шинэчилнэ
       stale = true;
       show(warm.html);
-      warmGuard();
-      warmChip('⟳ Шинэчилж байна… · ' + hhmm(warm.t) + '-ийн өгөгдөл', false);
-      return warmRefresh(warm.t, 0);
+      var rest = function () {
+        warmGuard();
+        warmChip('⟳ Шинэчилж байна… · ' + hhmm(warm.t) + '-ийн өгөгдөл', false);
+        warmRefresh(warm.t, 0);
+      };
+      if (document.body) rest(); else document.addEventListener('DOMContentLoaded', rest, { once: true });   /* GX: загвар/скрипт ачаалж байхад <body> хараахан үгүй */
+      return;
     }
     fetchAll().then(show, function (e) {
       var why = e && e.message ? String(e.message) : 'тодорхойгүй';
