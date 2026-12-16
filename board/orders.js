@@ -130,7 +130,7 @@ function renderOrders(DATA, QUERY) {
   (function () {
     const CH = d.chat && typeof d.chat === 'object' && d.chat.ok ? d.chat : null;
     if (!CH) return;
-    const KN = { unanswered: 'хариугүй үлдсэн', open_turn: 'ээлж хаагдаагүй', order_guard: 'захиалга ≠ чат', reg_fail: 'бүртгэл/хаяг хадгалагдаагүй', phone_no_lead: 'утас өгсөн — захиалгагүй' };
+    const KN = { exchange: 'солилт хүссэн', unanswered: 'хариугүй үлдсэн', open_turn: 'ээлж хаагдаагүй', order_guard: 'захиалга ≠ чат', reg_fail: 'бүртгэл/хаяг хадгалагдаагүй', phone_no_lead: 'утас өгсөн — захиалгагүй' };
     const seen = {}, rows = [];
     A(CH.todo).forEach((x) => { if (!x || n(x.sev) < 3) return; const key = String(x.phone || x.conv || x.order_id || rows.length); if (seen[key]) return; seen[key] = 1; rows.push(x); });
     if (!rows.length) return;
