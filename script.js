@@ -204,6 +204,14 @@ function ck(step, detail) {
     }).catch(() => {});
   } catch (e) { /* telemetry must never break the shop */ }
 }
+/* NI (2026-12-16): сайтын өөрийн кодын алдаа reel-ээс орсон утсан дээр гарвал энд мөр болж үлдэнэ.
+   Апп доторх хөтчийн шургуулдаг гадны скриптийн алдааг тоолохгүй; нэг ачаалалд 3-аас илүүг бичихгүй. */
+let ckJs = 0;
+window.addEventListener("error", (e) => {
+  if (!e || !/\/(script|word3d)\.js/.test(String(e.filename || "")) || ckJs >= 3) return;
+  ckJs++;
+  ck("error", "js: " + String(e.message || "").slice(0, 140) + " @" + (e.lineno || 0));
+});
 const ckLeave = () => { if (ckSeen.has("open") && !ckDone && !ckSeen.has("leave")) ck("leave", location.hash); };
 window.addEventListener("pagehide", ckLeave);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") ckLeave(); });
@@ -1112,7 +1120,7 @@ const RETURNING = COVER.visit > 1;
    тэгэхээр шинэ бараа нэмэхэд энд юу ч бичихгүй байж болно. `z` = цагаан зайг нь нөхөх томруулалт. */
 const ART = {
   "Halaaguurtai-hantaaz": { cut: "img/hantaaz-cut-1200.webp", z: 1.42, scene: "assets/home/hantaaz.webp", use: ["img/hantaaz-4-1200.webp"] },
-  "mashiny-haalganii-gerel": { cut: "assets/home/cut-door.jpg", scene: "assets/home/door.webp", use: ["assets/home/use-car.jpg"] },
+  "mashiny-haalganii-gerel": { cut: "assets/home/cut-door.jpg", use: ["assets/home/use-car.jpg"] },
   "rs5-togloomyn-konsol": { cut: "assets/home/cut-rs5.jpg", z: 1.06, scene: "assets/home/rs5.webp", use: ["img/rs5-4-1200.webp"] },
   "rgb-bulangiin-gerel": { cut: "img/rgb-lamp.webp", scene: "assets/home/rgb.webp", use: ["img/rgb-gerel-3-1200.webp", "img/rgb-gerel-2-1200.webp", "img/rgb-gerel-4-1200.webp"] },
 };
@@ -1220,11 +1228,12 @@ function drawGoods(rise) {
   goodsEl.replaceChildren(...list.map((p, i) => goodsCard(p, i, rise)));
 }
 
-/* Хоёр том зураг. Анх орсон хүнд гэрэл, консол; дахин орсон хүнд хантааз, хаалганы гэрэл. */
+/* Хоёр том зураг. Анх орсон хүнд гэрэл, консол; дахин орсон хүнд хантааз, гэрэл. */
 function drawBand() {
   const order = ["rgb-bulangiin-gerel", "rs5-togloomyn-konsol", "Halaaguurtai-hantaaz", "mashiny-haalganii-gerel"];
   const live = order.filter((slug) => { const p = productBy(slug); return p && p.active !== false; });
-  const pair = RETURNING && live.length > 3 ? live.slice(2, 4) : live.slice(0, 2);
+  const big = live.filter((slug) => ART[slug].scene); // хаалганы гэрэл үзэмжийн зураггүй (эзэн, 12-16)
+  const pair = RETURNING && big.length > 2 ? [big[2], big[0]] : big.slice(0, 2);
   const band = document.getElementById("band");
   band.hidden = pair.length < 2;
   band.innerHTML = band.hidden ? "" : pair.map((slug) => {
@@ -2030,6 +2039,12 @@ async function saveOrderCar(orderId, car, tellFn) {
   return null;
 }
 
+/* NI (2026-12-16): захиалж буй хувилбарын мөр — барааны хуудсын маягт, хаягийн алхам хоёулаа үүнийг харуулна. */
+const pickHtml = ({ image, title, sub }) => {
+  const f = image ? photoSrc(image, 400) : null;
+  return `${f ? `<img src="${esc(f.src)}" data-fallback="${esc(f.fallback || "")}" alt="" decoding="async">` : ""}<span><small>Таны захиалга</small><b>${esc(title)}</b>${sub ? `<i>${esc(sub)}</i>` : ""}</span>`;
+};
+
 const carText = (c) => (c ? (c.quick && c.range ? `${c.label} (${c.range})` : `${c.label}, ${c.year}`) : "");
 
 /* HB: хамгийн их шалгагддаг үеүүд (checkout_events car_sell + чатын conv_car, 30 хоног, 2026-11-13) — эрэмбээр.
@@ -2052,7 +2067,7 @@ function mountCarPicker(p, root, onState) {
   };
 
   const S = { catalog: null, make: null, group: null, key: null, year: "", res: null, lit: false, seq: 0, quick: false, range: "" };
-  try { ckSlug = p.slug; ck("car_view"); } catch (e) { /* telemetry */ }   // HB: хуудсанд орсон хүн (step «view»-г серверийн CHECK хаядаг байсан)
+  try { ckSlug = p.slug; ck("car_view", Math.round(performance.now()) + "ms"); } catch (e) { /* telemetry */ }   // HB: хуудсанд орсон хүн (step «view»-г серверийн CHECK хаядаг байсан)
   const failHtml = `<p class="carbox__msg carbox__msg--no">Машины жагсаалтыг одоогоор ачаалж чадсангүй. Утсаар захиална уу: <a href="tel:95505717">9550-5717</a></p>`;
 
   box.innerHTML = `
@@ -2109,9 +2124,9 @@ function mountCarPicker(p, root, onState) {
   const designBox = $c("cbDesignBox"), designRow = $c("cbDesign"), designName = $c("cbDesignName");
   const designOf = (v) => String((v && v.color) || "").split("·").pop().trim().replace(/^./, (c) => c.toUpperCase());
   const designsFor = (base) => (Array.isArray(p.variants) ? p.variants : []).filter((v) => v && v.sku_id && (v.sku_id === base || String(v.sku_id).indexOf(base + "-") === 0));
-  const hideDesigns = () => { S.dsku = null; S.dlabel = null; designBox.hidden = true; designRow.innerHTML = ""; };
+  const hideDesigns = () => { S.dsku = null; S.dlabel = null; S.dimg = ""; designBox.hidden = true; designRow.innerHTML = ""; };
   const pickDesign = (v, push) => {
-    S.dsku = v.sku_id; S.dlabel = v.color;
+    S.dsku = v.sku_id; S.dlabel = v.color; S.dimg = v.image || "";
     designName.textContent = designOf(v);
     designRow.querySelectorAll(".chip").forEach((c) => c.classList.toggle("is-active", c.dataset.sku === v.sku_id));
     if (push && v.image) root.dispatchEvent(new CustomEvent("dl:design", { detail: { src: v.image }, bubbles: true }));
@@ -2133,7 +2148,12 @@ function mountCarPicker(p, root, onState) {
     const b = e.target.closest("[data-sku]");
     if (!b || b.disabled) return;
     const v = designsFor((S.res && S.res.sku_id) || "").find((x) => x.sku_id === b.dataset.sku);
-    if (v) { pickDesign(v, true); emit(); }
+    if (v) {
+      pickDesign(v, true);
+      /* NI: car_design зөвхөн анхдагчийг бичдэг байсан тул хүн юу товшсон нь мэдэгддэггүй байв (12-04-ний «Зураас»). */
+      ckSlug = p.slug; ck("car_pick_" + ((String(v.sku_id).match(/^door-light-[a-z]+-([a-z]+)$/) || [])[1] || "dalavch"), v.sku_id);
+      emit();
+    }
   });
   /* «Тийм» дарсны дараа асуулт, хоёр товч нэг мөр болж хураагдана: хуудас маягт руу гүйхэд товчнууд дээд цэсний
      «Хүргэлтийн лавлах»-тай давхцаж харагддаг байсан, мөн маягт ойртоно. «өөрчлөх» → асуулт буцна, маягт түгжигдэнэ. */
@@ -2143,7 +2163,7 @@ function mountCarPicker(p, root, onState) {
     const r = S.res;
     const ok = !!(r && r.status === "resolved" && r.verdict === "sell" && S.lit === true);
     legal.hidden = !ok;
-    onState(ok ? { ok: true, model_key: (r.model_keys && r.model_keys[0]) || S.key, year: Number(r.year), label: r.label, design: S.dlabel || r.design, sku_id: S.dsku || r.sku_id, lit: true, make: S.make, group: S.group, quick: S.quick, range: S.range } : { ok: false });
+    onState(ok ? { ok: true, model_key: (r.model_keys && r.model_keys[0]) || S.key, year: Number(r.year), label: r.label, design: S.dlabel || r.design, image: S.dimg || "", sku_id: S.dsku || r.sku_id, lit: true, make: S.make, group: S.group, quick: S.quick, range: S.range } : { ok: false });
   };
   const clearLit = () => { S.lit = false; yesBtn.classList.remove("is-on"); help.hidden = true; litBox.hidden = true; litDone(false); };
   const resetFrom = (level) => {
@@ -2650,6 +2670,7 @@ function renderProduct(slug) {
                 the advert and the address. -->
            <div class="qform" id="qform">
              <div class="qform__step">ЗАХИАЛГА · АЛХАМ 1/2</div>
+             ${dl ? `<div class="qpick" id="qPick" hidden></div>` : ""}
              <label class="field__label" for="qPhone">УТАСНЫ ДУГААР</label>
              <input class="input input--big" id="qPhone" type="tel" inputmode="numeric" maxlength="14" placeholder="8 оронтой" autocomplete="tel">
              <p class="qform__ship">${esc(deliveryIncluded(p) ? "🚚 Хүргэлт үнэгүй · Монгол даяар" : "🚚 Хүргэлт " + deliverySummary())}</p>
@@ -2868,6 +2889,12 @@ function renderProduct(slug) {
     mountCarPicker(p, right, (st) => {
       car = st && st.ok ? st : null;
       right.classList.toggle("car-locked", !car);
+      /* NI: товч дарахын өмнө яг аль загвар захиалагдахыг зураг, нэрээр нь хэлнэ */
+      const pl = right.querySelector("#qPick");
+      if (pl) {
+        pl.hidden = !car;
+        pl.innerHTML = car ? pickHtml({ image: car.image, title: car.design, sub: carText(car) }) : "";
+      }
     });
     right.addEventListener("dl:design", (e) => { if (e.detail && e.detail.src) showVariantImage(variantPhoto(e.detail.src)); });   // MC
   }
@@ -3080,7 +3107,9 @@ function renderProduct(slug) {
       /* Whatever is on screen — the colour they picked, the angle they
          stopped on. It used to be the sheet's first photo no matter what,
          which on this shop is often the supplier's advert. */
-      image: rawImages[Number(gallery.dataset.index || 0) - vOff] || p.images[0] || "",
+      /* NI: the door light's designs are separate goods, so its picture is the
+         design being ordered and never whichever slide the gallery stopped on. */
+      image: (dl && car && car.image) || rawImages[Number(gallery.dataset.index || 0) - vOff] || p.images[0] || "",
       unit: pack ? Math.round(pack.price / pack.qty) : pr.now,
       qty,
       goods: orderTotal(),
@@ -3158,6 +3187,8 @@ const DRAFT_KEY = "ss_draft";
 /* the order made in step one, so a refresh returns to the address step */
 const STEP2_KEY = "ss_step2";
 const setDraft = (d) => sessionStorage.setItem(DRAFT_KEY, JSON.stringify(d));
+/* Which exact goods a draft asks for: design or colour and size, and the car. */
+const pickKey = (d) => [d.skuId || "", d.color || "", d.size || "", d.car ? d.car.model_key : ""].join("|");
 const getDraft = () => {
   try {
     return JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "null");
@@ -3208,7 +3239,12 @@ async function renderOrder() {
   let placed = null;
   try {
     const s = JSON.parse(sessionStorage.getItem(STEP2_KEY) || "null");
-    if (s && s.slug === d.slug && s.orderId) placed = s;
+    /* NI: …but only for the same pick. Someone who went back and chose another
+       design or size used to land on the old order's address step, and the order
+       kept the first choice (2026-12-12: S delivered, 2XL wanted). A different
+       pick now goes through step one again; the intake sees the repeat and moves
+       the first order to the new choice. */
+    if (s && s.slug === d.slug && s.orderId && (!s.pick || s.pick === pickKey(d))) placed = s;
   } catch (e) { /* no memory of it — step one again, and the intake catches a repeat */ }
 
   /* TWO STEPS (W8, 2026-09-23). Measured over 62 hours: 159 people opened
@@ -3280,6 +3316,7 @@ async function renderOrder() {
         <div class="qform__step">АЛХАМ 2/2 · СҮҮЛИЙН АЛХАМ</div>
         <h1 class="step2__title">Хаягаа оруулбал захиалга баталгаажна</h1>
         <p class="step2__lead">Утас ✓ бүртгэгдсэн. <b>Хаяггүй захиалга хүргэгдэхгүй</b> — дүүрэг, хороогоо сонгоод байраа бичихэд 1 минут.</p>
+        <div class="qpick qpick--mid">${pickHtml({ image: d.image, title: d.car ? d.color : d.name, sub: d.car ? carText(d.car) : [d.color, d.size].filter(Boolean).join(" · ") })}</div>
         <p class="step2__when"><b>${esc(shipIncluded ? "🚚 Хүргэлт үнэгүй" : "🚚 Хүргэлт")}</b> · ${esc(step2Banner(d))}</p>
       </div>
     <div class="order-grid" style="margin-top:1.2rem">
@@ -3744,6 +3781,7 @@ async function renderOrder() {
     e.preventDefault();
     if (sending) return;
     ck("submit_try");
+    if (d.car) ck("car_final", d.skuId);
 
     /* "8811 2233", "8811-2233", "+976 88112233", "976-8811-2233": the number
        is the number however it was typed. Only the digits are compared, and a
@@ -3863,7 +3901,7 @@ async function renderOrder() {
       /* A repeat inside a day comes back as a duplicate row pointing at the
          first; the address belongs on the first, the one the operator works. */
       const target = String((out.is_duplicate && out.duplicate_of) || out.order_id || "");
-      placed = { slug: d.slug, orderId: target, qty: Number(out.quantity) || qty, goods: total, ownerTest, dup: !!out.is_duplicate };
+      placed = { slug: d.slug, pick: pickKey(d), orderId: target, qty: Number(out.quantity) || qty, goods: total, ownerTest, dup: !!out.is_duplicate };
       if (!ownerTest) capiCtx(target);
       try { sessionStorage.setItem(STEP2_KEY, JSON.stringify(placed)); } catch (e2) { /* refresh returns to step one */ }
       saveDone({

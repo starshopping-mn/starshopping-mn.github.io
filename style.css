@@ -1669,7 +1669,6 @@ body { letter-spacing: -0.01em; }
 
 /* ковертой нэг ертөнцийн зураг: нэр, үнэ доод хэсэгт давхардах тул барааг нь дээш өргөж, доорх зайг тавцангийн өнгөөр нөхнө */
 .pdp4__hero .frame__track > img[src^="assets/home/"] { padding-bottom: 24%; object-position: 50% 100%; background: #86827c; }
-.pdp4__hero .frame__track > img[src^="assets/home/door"] { background: #2b303c; }
 .pdp4__hero .frame__track > img[src^="assets/home/rgb"] { background: #a09aa0; }
 
 /* ковер бутархай өндөртэй дэлгэц дээр доод ирмэгээрээ зураас үлдээхгүй */
@@ -1700,3 +1699,13 @@ body { letter-spacing: -0.01em; }
 }
 /* тунгалаг байдлыг багасгах тохиргоотой хүнд толгой бүрэн цагаан */
 @media (prefers-reduced-transparency: reduce) { .bar, .bar.is-light { background: #fff; color: #111; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+/* ---- захиалж буй хувилбар: маягт дээр, хаягийн алхамд (блок NI) ---- */
+.qpick { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.9rem; text-align: left; }
+.qpick[hidden] { display: none; }
+.qpick img { width: 64px; height: 64px; flex: none; object-fit: cover; border-radius: 12px; background: var(--surface); }
+.qpick span { display: grid; gap: 0.1rem; min-width: 0; }
+.qpick small { font-size: 0.72rem; color: var(--fg-dim); }
+.qpick b { font-size: 1rem; line-height: 1.25; }
+.qpick i { font-style: normal; font-size: 0.8rem; color: var(--fg-dim); }
+.qpick--mid { width: fit-content; max-width: 100%; margin: 0.9rem auto 0.2rem; }
