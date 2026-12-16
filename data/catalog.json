@@ -152,30 +152,6 @@
       "active": true
     },
     {
-      "slug": "changa-yarigch-taviur",
-      "product_id": "a2025a37-0583-424c-95dd-99e3f0811d05",
-      "category": "hogjim",
-      "name": "Утас тавихад дуугардаг чанга яригч тавиур",
-      "desc": "Утсаа тавь — дуу нь шууд гарна\n★ 🔊 Утсаа тавимагц дуу нь шууд гарна — Bluetooth холбох, апп суулгах, товч дарах хэрэггүй. Тавьсан даруйд утасны тань дуу чанга яригчаар гарна\n📢 Утасныхаас хамаагүй чанга — 5W, 52мм чанга яригч: кино, TikTok, хөгжим тод сонсогдоно\n🌈 Хэмнэлээр гэрэлтэнэ — RGB гэрэл хөгжмийн хэмнэлээр өнгө солино\n📱 Бүх утсанд тохирно — iPhone, Android, таблет\n🔋 2000mAh цэнэг — 4–5 цаг тоглоно, Type-C-ээр 2 цагт цэнэглэгдэнэ\nPower bank — USB кабелиар утсаа цэнэглэж болно\n360° эргэдэг — TikTok, кино, видео дуудлагад гар чөлөөтэй\nBluetooth 5.4 горим — 10 метрийн зайнаас ч тоглуулна\n6 өнгө — Хар · Цагаан · Ягаан · Ногоон · Цэнхэр · Улбар шар",
-      "price": 84000,
-      "discount": null,
-      "compareAt": null,
-      "images": [
-        "https://starshopping.mn/img/speaker-har-1200.webp",
-        "https://starshopping.mn/img/speaker-tsagaan-1200.webp",
-        "https://starshopping.mn/img/speaker-yagaan-1200.webp",
-        "https://starshopping.mn/img/speaker-nogoon-1200.webp",
-        "https://starshopping.mn/img/speaker-tsenher-1200.webp",
-        "https://starshopping.mn/img/speaker-ulbar-1200.webp"
-      ],
-      "featured": false,
-      "deliveryPaidBy": "included",
-      "fulfillment": "test",
-      "shipsInDays": 14,
-      "maxPerOrder": 5,
-      "active": true
-    },
-    {
       "slug": "mashiny-haalganii-gerel",
       "product_id": "f26c23d5-9898-46b3-b629-58a17b29a2b8",
       "category": "avto",
@@ -207,7 +183,7 @@
   "bundles": [],
   "reviews": [],
   "stock": {
-    "Halaaguurtai-hantaaz": 26,
+    "Halaaguurtai-hantaaz": 27,
     "mashiny-haalganii-gerel": 198
   }
 }
