@@ -21,7 +21,7 @@ html:not(.gxgl) #gxw{visibility:hidden}
 /* ---------- 2 · бүрхүүл ---------- */
 .gxp{border-radius:24px;position:relative}
 html:not(.gxgl) .gxp{background:linear-gradient(160deg,rgba(255,240,225,.10),rgba(255,240,225,.02) 40%),rgba(34,27,23,.80);box-shadow:inset 0 0 0 1px rgba(255,240,225,.16),inset 0 1px 0 rgba(255,246,236,.28)}
-html.gxcss .gxp{isolation:isolate}html.gxcss .gxp::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);pointer-events:none}
+html.gxcss .gxp{isolation:isolate}html.gxcss .gxp::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,240,225,.16),inset 0 1px 0 rgba(255,246,236,.34)}
 html[data-gx="frost"]:not(.gxgl) .gxp{background-color:rgba(34,27,23,.9)}html[data-gx="clear"]:not(.gxgl) .gxp{background-color:rgba(34,27,23,.68)}
 body[data-gxv] button,body[data-gxv] input,body[data-gxv] select,body[data-gxv] textarea{font-family:inherit}
 .gxi{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
