@@ -1140,17 +1140,20 @@ function wakeHome() {
    last tile that would otherwise stand alone in its row. A wide screen lays
    the lot in one row of up to four, or two rows of three (`--cols`).
 
-   Every category the sheet marks active is shown — that is the owner's switch.
-   One with nothing to sell yet is drawn quieter, says «УДАХГҮЙ» and is not a
-   link: a shelf that is coming reads better than a tap into an empty page, and
-   a young shop still shows the breadth it is building. The counts are real. */
+   A category the sheet marks active is shown once it has something to sell
+   (LX); only when nothing at all is on the shelf are the empty ones drawn,
+   quieter and not a link, saying «УДАХГҮЙ». The counts are real. */
 function renderCategories() {
   /* The host caches each file for ten minutes on its own clock, so for a few
      minutes after a deploy a visitor can hold a fresh script against a page
      from before the tiles. Drawing nothing is better than throwing here,
      which would take the whole catalogue paint down with it. */
   if (!catsStage) return;
-  const cats = DB.categories.filter((c) => c.active !== false).sort((a, b) => (a.order || 0) - (b.order || 0));
+  const shelves = DB.categories.filter((c) => c.active !== false).sort((a, b) => (a.order || 0) - (b.order || 0));
+  /* LX (2026-12-16, эзэн «loss барааг сайтаас бүгдийг хас»): бараагүй ангилал нүүрт гарахгүй — хавтангийнх нь
+     зураг зогссон барааны зураг байсан. Бараа нэмэгдмэгц ангилал өөрөө буцаж гарна. Каталог ирээгүй үед л бүгд үлдэнэ. */
+  const stocked = shelves.filter((c) => productsIn(c.slug).length);
+  const cats = stocked.length ? stocked : shelves;
   const n = cats.length;
   const counts = cats.map((c) => productsIn(c.slug).length);
   const goods = counts.reduce((sum, x) => sum + x, 0);
@@ -1363,7 +1366,9 @@ let pdpNav = null;
    has no idea what happened and no way onward — they leave. This says what went
    wrong and puts the catalogue in front of them instead. */
 function renderMissing() {
-  const cat = DB.categories.filter((c) => c.active !== false)[0];
+  // LX: хоосон ангилал руу бүү илгээ; өмнө зурагдсан барааны «ЗАХИАЛАХ» мөр энд үлдэх ёсгүй
+  const cat = DB.categories.filter((c) => c.active !== false && productsIn(c.slug).length)[0];
+  views.product.querySelectorAll(".stickybuy").forEach((n) => n.remove());
   document.getElementById("pdp").innerHTML = `
     <div class="missing">
       <h1 class="missing__title">Энэ бараа олдсонгүй</h1>
