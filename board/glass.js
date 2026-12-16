@@ -6,6 +6,7 @@
    Хуудас бүрийн өгөгдөл, товч, скриптэд ХҮРЭХГҮЙ. Өнгө = board.css-ийн токенууд (glass.css дарж тодорхойлно).
      on(q)      — шил асаалттай эсэх (тохиргоо «Хуучин загвар» / ?skin=classic → унтраана)
      wrap(html) — мөр HTML → бүрхүүлтэй мөр HTML
+     pre(view)  — өгөгдөл ирэхээс өмнөх араг яс (index.html шилэн горимд эхлүүлнэ)
      mount()    — зурсны дараа: товч, товчлол, WebGL шил (paint бүрийн дараа дахин дуудаж болно)
    WebGL2 байхгүй, эсвэл утас бол энгийн CSS шил (glass.css html.gxcss) — агуулга яг ижил. */
 (function () {
@@ -59,8 +60,8 @@
       ['lessons', 'book', 'Туршлага', '/board/?view=lessons', 'Ямар бичлэг зардаг вэ'],
       ['research', 'search', 'Судалгаа', '/board/?view=research&tab=rank', 'Зах зээл, hook, зохиомж']]]
   ];
-  var EXTRA = { ops: ['Нөөц · PO', 'Татан авалт, үлдэгдэл', 'nooc'], mine: ['Хайлт', 'Хайгч → Судлаач-МН → Судлаач-Гүн', 'win'], money_old: ['Мөнгө · дэлгэрэнгүй', 'Ангилал, дэвтэр, сан', 'money'], audit: ['Самбарын шалгалт', 'Хуудас бүрийн эрүүл мэнд', 'audit'] };
-  var ACTS = [['Гар захиалга', 'plus', 'order'], ['Бараа бүртгэх', 'box', 'product'], ['Креатив бүртгэх', 'spark', 'creative'], ['Хүргэлтийн статус', 'truck', 'delivery'], ['Утсаар баталгаажуулах', 'phone', 'confirm'], ['Зарын зардал', 'money', 'spend'], ['Зардлын тохиргоо', 'gear', 'costs'], ['Reel / зар бүртгэх', 'book', 'reel']];
+  var EXTRA = { 'new': ['Гар захиалга', 'Утсаар ирсэн захиалга бүртгэх', 'orders'], ops: ['Нөөц · PO', 'Татан авалт, үлдэгдэл', 'nooc'], mine: ['Хайлт', 'Хайгч → Судлаач-МН → Судлаач-Гүн', 'win'], money_old: ['Мөнгө · дэлгэрэнгүй', 'Ангилал, дэвтэр, сан', 'money'], audit: ['Самбарын шалгалт', 'Хуудас бүрийн эрүүл мэнд', 'audit'] };
+  var ACTS = [['Бараа бүртгэх', 'box', 'product'], ['Креатив бүртгэх', 'spark', 'creative'], ['Хүргэлтийн статус', 'truck', 'delivery'], ['Утсаар баталгаажуулах', 'phone', 'confirm'], ['Зарын зардал', 'money', 'spend'], ['Зардлын тохиргоо', 'gear', 'costs'], ['Reel / зар бүртгэх', 'book', 'reel']];
   function find(v) { for (var g = 0; g < MENU.length; g++) for (var i = 0; i < MENU[g][1].length; i++) if (MENU[g][1][i][0] === v) return MENU[g][1][i]; return null; }
   function ubNow() { return new Date(Date.now() + 8 * 3600000); }
   function hm() { return ubNow().toISOString().slice(11, 16); }
@@ -105,6 +106,32 @@
     h += '<div class="gxme"><span class="gxav" style="--h:24">★</span><div><b>Эзэн</b><small>Starshopping</small></div><button type="button" data-gx="set" aria-label="Тохиргоо">' + ico('gear') + '</button></div>';
     return h;
   }
+  function names(view) { var m = find(view), x = EXTRA[view]; return view === 'home' ? [hello(), dateLine()] : m ? [m[2], m[4]] : x ? [x[0], x[1]] : ['Самбар', '']; }
+  function topHTML(ttl, sub, S) {
+    var nn = (S.notes || []).filter(function (q) { return q.p === 1; }).length;
+    return '<div class="gxh"><h1>' + ttl + '</h1><p>' + sub + '</p></div>'
+      + '<button type="button" class="gxsearch" data-gx="find">' + ico('search') + '<span>Хайх, шилжих…</span><kbd>⌘K</kbd></button>'
+      + '<button type="button" class="gxsay" data-say>🎤 Тайлан</button>'
+      + '<a class="rf gxib" href="" title="Шинэчлэх" aria-label="Шинэчлэх">' + ico('ref') + '</a>'
+      + '<button type="button" class="gxib" data-gx="bell" aria-label="Мэдэгдэл">' + ico('bell') + (nn ? '<i>' + nn + '</i>' : '') + '</button>'
+      + '<a class="gxcta" href="/board/?view=new">' + ico('plus') + '<span>Гар захиалга</span></a>';
+  }
+  function tabHTML(view, S) {
+    var act = find(view) ? view : (EXTRA[view] || [])[2], bd = S.badge || {};
+    return [['home', 'Нүүр'], ['orders', 'Захиалга'], ['flow', 'Урсгал'], ['money', 'Мөнгө']].map(function (k) { var q = find(k[0]); return '<a href="' + esc(q[3]) + '"' + (k[0] === act ? ' class="on"' : '') + '>' + ico(q[1]) + '<span>' + k[1] + '</span>' + (bd[k[0]] ? '<em>' + bd[k[0]] + '</em>' : '') + '</a>'; }).join('')
+      + '<button type="button" data-gx="menu">' + ico('more') + '<span>Бусад</span></button>';
+  }
+  /* GX2 · эхний зураглал: өгөгдөл ирэхээс өмнө цэс, дээд мөр, хоосон самбарууд шилэн загвараараа бэлэн байна. #gate = түлхүүр асуух / алдааны мэдээ. */
+  function pre(view) {
+    var b = document.body, r = document.documentElement; if (!b || b.hasAttribute('data-gxv')) return;
+    var S = sum(), N = names(view), sk = function (c, h) { return '<section class="gxp gxsk ' + c + '" style="min-height:' + h + 'px"><i></i><i></i></section>'; };
+    b.setAttribute('data-gxv', view); b.setAttribute('data-gxpre', '');
+    b.innerHTML = '<aside id="gxs" class="gxp" aria-label="Цэс">' + sideHTML(view, S) + '</aside><main id="gxm"><div id="gxt" class="gxp">' + topHTML(N[0], esc(N[1]), S) + '</div>'
+      + '<div class="gxp gxgate" id="gate" hidden></div>'
+      + '<div id="gxb" aria-busy="true">' + (view === 'office' ? '<div class="gxgrid">' + sk('c12', 620) + '</div>'
+        : '<div class="gxgrid">' + sk('c3 gxk', 118) + sk('c3 gxk', 118) + sk('c3 gxk', 118) + sk('c3 gxk', 118) + sk('c8', 320) + sk('c4', 320) + sk('c12', 220) + '</div>') + '</div></main><nav id="gxn" aria-label="Доод цэс">' + tabHTML(view, S) + '</nav>';
+    r.classList.remove('gxpre'); mount();
+  }
   function wrap(html, o) {
     var doc = new DOMParser().parseFromString(html, 'text/html'), b = doc.body, view = o.view, d = o.d || {}, c = cfg();
     if (!b || b.hasAttribute('data-gxv')) return html;
@@ -128,15 +155,8 @@
     var nv = b.querySelector('nav.nav'); if (nv) nv.remove();
     var bare = !!b.querySelector('[data-gx-bare]');
     var main = doc.createElement('main'); main.id = 'gxm';
-    var ttl = view === 'home' ? hello() : m ? m[2] : x ? x[0] : 'Самбар', sub = view === 'home' ? dateLine() : m ? m[4] : x ? x[1] : '';
-    var nn = (S.notes || []).filter(function (q) { return q.p === 1; }).length;
-    var top = doc.createElement('div'); top.id = 'gxt'; top.className = 'gxp';
-    top.innerHTML = '<div class="gxh"><h1>' + ttl + '</h1><p>' + esc(sub) + '<span class="gxupd"> · ' + hm() + '</span></p></div>'
-      + '<button type="button" class="gxsearch" data-gx="find">' + ico('search') + '<span>Хайх, шилжих…</span><kbd>⌘K</kbd></button>'
-      + '<button type="button" class="gxsay" data-say>🎤 Тайлан</button>'
-      + '<a class="rf gxib" href="" title="Шинэчлэх" aria-label="Шинэчлэх">' + ico('ref') + '</a>'
-      + '<button type="button" class="gxib" data-gx="bell" aria-label="Мэдэгдэл">' + ico('bell') + (nn ? '<i>' + nn + '</i>' : '') + '</button>'
-      + '<a class="gxcta" target="_blank" rel="noopener" href="' + FORM + 'order">' + ico('plus') + '<span>Гар захиалга</span></a>';
+    var ttl = names(view)[0], sub = names(view)[1];
+    var top = doc.createElement('div'); top.id = 'gxt'; top.className = 'gxp'; top.innerHTML = topHTML(ttl, esc(sub) + '<span class="gxupd"> · ' + hm() + '</span>', S);
     var body = doc.createElement('div'); body.id = 'gxb'; if (!bare) body.className = 'gxp gxsheet';
     var scripts = [];
     Array.prototype.slice.call(b.childNodes).forEach(function (e) { body.appendChild(e); });
@@ -145,9 +165,7 @@
     main.appendChild(body);
     var side = doc.createElement('aside'); side.id = 'gxs'; side.className = 'gxp'; side.setAttribute('aria-label', 'Цэс'); side.innerHTML = sideHTML(view, S);
     var tab = doc.createElement('nav'); tab.id = 'gxn'; tab.setAttribute('aria-label', 'Доод цэс');
-    var act = m ? view : x ? x[2] : '', bd = S.badge || {};
-    tab.innerHTML = [['home', 'Нүүр'], ['orders', 'Захиалга'], ['flow', 'Урсгал'], ['money', 'Мөнгө']].map(function (k) { var q = find(k[0]); return '<a href="' + esc(q[3]) + '"' + (k[0] === act ? ' class="on"' : '') + '>' + ico(q[1]) + '<span>' + k[1] + '</span>' + (bd[k[0]] ? '<em>' + bd[k[0]] + '</em>' : '') + '</a>'; }).join('')
-      + '<button type="button" data-gx="menu">' + ico('more') + '<span>Бусад</span></button>';
+    tab.innerHTML = tabHTML(view, S);
     b.appendChild(side); b.appendChild(main); b.appendChild(tab);
     return '<!doctype html>' + root.outerHTML;
   }
@@ -234,6 +252,7 @@
   function palette(from) {
     var P = []; MENU.forEach(function (g) { g[1].forEach(function (m) { P.push(['Хуудас', m[1], m[2], m[4], m[3], 0]); }); });
     P.push(['Хуудас', 'truck', 'Нөөц · PO', 'Татан авалт, үлдэгдэл', '/board/?view=ops', 0], ['Хуудас', 'search', 'Хайлт — Win Product', 'Хайгчийн олсон бараа', '/board/?view=mine', 0], ['Хуудас', 'money', 'Мөнгө · дэлгэрэнгүй', 'Данс ба гүйлгээ', '/board/?view=money_old', 0], ['Хуудас', 'heart', 'Самбарын шалгалт', 'Хуудас бүрийн эрүүл мэнд', '/board/?view=audit', 0]);
+    P.push(['Үйлдэл', 'plus', 'Гар захиалга', 'Утсаар ирсэн захиалга бүртгэх', '/board/?view=new', 0]);
     ACTS.forEach(function (a) { P.push(['Үйлдэл', a[1], a[0], 'Маягт нээнэ', FORM + a[2], 1]); });
     (sum().prods || []).forEach(function (p) { P.push(['Бараа', 'box', p.n, 'Захиалгыг нь харах', '/board/?view=orders&slug=' + encodeURIComponent(p.s), 0]); });
     var e = open('gxpal', '<div class="gxpi">' + ico('search') + '<input type="text" placeholder="Хуудас, үйлдэл, утас, хүний нэр…" aria-label="Хайх" autocomplete="off" spellcheck="false"><kbd>esc</kbd></div><div class="gxpl" role="listbox"></div>', from);
@@ -285,10 +304,7 @@
   }
   var bound = null;
   function mount() {
-    /* document.write-ийн дараа <body> хараахан үүсээгүй байж болно (загварын файл ачаалж байна) → бэлэн болмогц дахин */
-    if (!document.body || (document.readyState === 'loading' && !document.getElementById('gxm'))) { document.addEventListener('DOMContentLoaded', mount, { once: true }); return; }
-    if (!document.body.hasAttribute('data-gxv')) return;
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { bound = null; mount(); }, { once: true });
+    if (!document.body || !document.body.hasAttribute('data-gxv')) return;
     var r = document.documentElement; look();
     if (!document.head.querySelector('link[href*="glass.css"]')) { var lk = document.createElement('link'); lk.rel = 'stylesheet'; lk.href = '/board/glass.css?t=' + T; document.head.appendChild(lk); }
     if (!document.getElementById('gxbg')) {
@@ -315,7 +331,8 @@
       if (q && (q.skin === 'glass' || q.skin === 'classic')) { var c = cfg(); c.skin = q.skin; save(c); }
       return cfg().skin === 'glass' && !!window.DOMParser;
     },
-    wrap: wrap, mount: mount, kick: kick, cut: cut, ico: ico, esc: esc, money: money, form: FORM, open: open, close: close,
+    ver: 'gx2', pre: pre, wrap: wrap, mount: mount, kick: kick, cut: cut, ico: ico, esc: esc, money: money, form: FORM, open: open, close: close,
     back: function () { var c = cfg(); c.skin = 'glass'; save(c); again(); }
   };
+  if (document.documentElement.classList.contains('gxpre')) pre((location.search.match(/[?&]view=([a-z_]+)/) || [])[1] || 'home');
 })();

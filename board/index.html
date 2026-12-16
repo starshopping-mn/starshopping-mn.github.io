@@ -6,8 +6,13 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="color-scheme" content="light dark">
 <title>Starshopping · Самбар</title>
-<script>document.write('<link rel="stylesheet" href="board.css?t='+(Date.now()/60000|0)+'">')</script>
-<style>
+<!-- GX2 (2026-12-16): шилэн загвар сонгосон бол ЭХНИЙ зураглалаас нь шилэн — хуудас солиход хуучин «Ачааллаж байна…» дэлгэц гялсхийдэггүй (араг ясыг glass.js pre() зурна). -->
+<script>(function(){var t=Date.now()/60000|0,c={},r=document.documentElement,g;try{c=JSON.parse(localStorage.getItem('ss_board_gx')||'{}')||{}}catch(e){}
+g=((location.search.match(/[?&]skin=(glass|classic)/)||[])[1]||c.skin)!=='classic'&&!!window.DOMParser;
+if(g){r.className='gxpre';r.setAttribute('data-theme','dark');r.setAttribute('data-gx',c.mat||'bal');r.setAttribute('data-acc',c.acc||'coral')}
+document.write('<link rel="stylesheet" href="/board/board.css?t='+t+'">'+(g?'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap"><link rel="stylesheet" href="/board/glass.css?t='+t+'"><link rel="preload" as="image" href="/board/img/room.jpg">':''))})()</script>
+<style id="gst">
+  html.gxpre #gate{display:none}
   .gate{max-width:420px;margin:18vh auto 0;padding:24px;background:var(--s1);border:1px solid var(--ln);border-radius:var(--r);font:14px/1.5 system-ui,sans-serif;color:var(--ink)}
   .gate h1{font-size:18px;margin:0 0 8px}.gate p{color:var(--ink2);margin:0 0 14px}
   .gate input{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--ln2);border-radius:var(--r-s);background:var(--bg);color:var(--ink);font:inherit}
@@ -20,6 +25,6 @@
 <!-- Кэшийн хамгаалалт (2026-10-05): GitHub Pages скриптийг 10 минут кэшлэдэг тул push хийсний дараа хуучин код харагддаг байсан.
      Одоо файл бүрд 1 минутын хувилбар (?t=) залгана → push хийснээс 1 минутын дотор шинэ код ачаална. -->
 <script>(function(){var t=Math.floor(Date.now()/60000);window.__bt=t;
-['glass','home','flow','ai','icons','needs','render','ops','nooc','win','orders','money','money2','growth','outlook','reach','leak','lessons','chat','wf','brief','agents','office','audit','app'].forEach(function(f){document.write('<script src="'+f+'.js?t='+t+'"><\/script>')});})();</script>
+['glass','home','flow','neworder','ai','icons','needs','render','ops','nooc','win','orders','money','money2','growth','outlook','reach','leak','lessons','chat','wf','brief','agents','office','audit','app'].forEach(function(f){document.write('<script src="'+f+'.js?t='+t+'"><\/script>')});})();</script>
 </body>
 </html>

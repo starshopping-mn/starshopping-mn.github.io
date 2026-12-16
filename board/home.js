@@ -71,7 +71,7 @@
     P_('</div></section>');
     /* --- өнөөдөр --- */
     var TK = []; A(d.needs && d.needs.items).forEach(function (x) { TK.push({ p: n(x.pri) || 3, b: x.title, s: x.action, h: (x.page && x.page.url) || x.href, l: x.cta || 'Нээх' }); });
-    A(d.next).forEach(function (x) { var f = x.action && x.action !== 'board' && !x.href; var c = cut(x.text); TK.push({ p: n(x.p) || 3, b: c[0] || x.label || 'Хийх', s: c[1], h: x.href || (f ? G().form + x.action : ''), l: 'Нээх', x: !!f }); });
+    A(d.next).forEach(function (x) { var f = x.action && x.action !== 'board' && !x.href; var c = cut(x.text); TK.push({ p: n(x.p) || 3, b: c[0] || x.label || 'Хийх', s: c[1], h: x.href || (x.action === 'order' ? '/board/?view=new' : f ? G().form + x.action : ''), l: 'Нээх', x: !!f && x.action !== 'order' }); });
     TK.sort(function (a, b) { return a.p - b.p; });
     P_('<section class="gxp c6" id="gxtasks"><div class="gxc"><h2>Өнөөдөр</h2><span class="r" id="gxtc"></span></div><div class="gxl" id="gxtl"></div><form class="gxadd" id="gxta"><input maxlength="120" placeholder="Өөрийн ажлаа нэмэх…" aria-label="Ажил нэмэх"><button aria-label="Нэмэх">' + ico('plus') + '</button></form></section>');
     /* --- AI лимит (ai.js) --- */

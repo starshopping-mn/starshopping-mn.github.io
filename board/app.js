@@ -58,6 +58,7 @@ function ssNav(on, themeQ) {
     brief:    { data: 'brief',    extra: {}, render: 'renderBrief', keep: true },   // блок GM (11-11): өглөөний тайлан — morning_brief, «Сонсох»
     chat:     { data: 'chat',     extra: {}, render: 'renderChat' },   // блок ID (11-16): чатботын менежер — cm_board (олдвор, хариуны хурд, юүлүүр)
     flow:     { data: 'orders2',  extra: {}, render: 'renderFlow' },   // блок GX (12-16): Урсгал — захиалгын шатны самбар (зөвхөн унших)
+    'new':    { data: { rpc: 'board_order_form' }, extra: { districts: 'districts' }, render: 'renderNew', file: 'neworder', fresh: true },   // блок OR1 (12-16): Гар захиалга — маягт (утас, хаяг хадгалахгүй)
     mine:     { data: 'wf',       extra: {}, render: 'renderWf' },     // блок WF1 (12-14): Хайлт = Хайгч → Судлаач-МН → Судлаач-Гүн (wf_board)
     money_old: { data: 'money',   extra: {}, render: 'renderMoney', passQuery: true }  // блок C2: хуучин мөнгө — ангилал, дэвтэр, сан (v2-ийн «Дэлгэрэнгүй»)
   };
@@ -67,7 +68,7 @@ function ssNav(on, themeQ) {
   if (q.view === 'ops' && q.tab === 'orders') { location.replace('/board/?view=orders' + tqq); return; }
   if (q.view === 'ops' && q.tab === 'cash') { location.replace('/board/?view=money' + tqq); return; }
   if (['tests', 'dos', 'sysrev', 'mine_old'].indexOf(q.view) >= 0) { location.replace('/board/?view=win' + tqq); return; }   /* WR1 (12-14): хасагдсан табууд → Шийдвэр */
-  if (!GLASS) delete VIEWS.flow;
+  if (!GLASS) { delete VIEWS.flow; ['data-gx', 'data-acc', 'data-theme'].forEach(function (a) { document.documentElement.removeAttribute(a); }); document.documentElement.classList.remove('gxpre'); }
   var view = VIEWS[q.view] ? q.view : 'home';
   var V = VIEWS[view];
   // passQuery: хуудасны шүүлт (URL query) өгөгдлийн дуудлагад бүхэлдээ дамжина (view/theme/k-гүй)
@@ -127,13 +128,15 @@ function ssNav(on, themeQ) {
     if (window.ssGlass && !GLASS && !document.getElementById('gxgo')) { var g = document.createElement('button'); g.id = 'gxgo'; g.type = 'button'; g.textContent = '✦ Шинэ загвар'; g.onclick = window.ssGlass.back; g.style.cssText = 'position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9997;padding:9px 14px;border:0;border-radius:999px;background:#2a1f19;color:#f6a37f;font:700 12px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 12px rgba(0,0,0,.3)'; document.body.appendChild(g); }
     b.setAttribute('aria-label', 'Горим: ' + (t === 'dark' ? 'харанхуй' : 'цайвар') + ' — солих');
   }
-  if (themePref()) document.documentElement.setAttribute('data-theme', themePref());
+  if (themePref() && !GLASS) document.documentElement.setAttribute('data-theme', themePref());
 
+  if (GLASS) window.ssGlass.pre(view);   /* GX2: араг яс аль хэдийн зурагдсан бол юу ч хийхгүй */
   var gate = document.getElementById('gate');
+  function say(html) { gate.innerHTML = html; gate.hidden = false; var sk = document.getElementById('gxb'); if (sk) sk.classList.add('off'); }
   function ask(msg) {
-    gate.innerHTML = '<h1>Starshopping · Самбар</h1><p>Түлхүүрээ оруулна уу. Нэг удаа оруулахад энэ төхөөрөмж санана.</p>'
+    say( '<h1>Starshopping · Самбар</h1><p>Түлхүүрээ оруулна уу. Нэг удаа оруулахад энэ төхөөрөмж санана.</p>'
       + '<form id="kf"><input id="ki" type="password" autocomplete="current-password" placeholder="түлхүүр"><button>Нээх</button></form>'
-      + (msg ? '<div class="err">' + msg + '</div>' : '');
+      + (msg ? '<div class="err">' + msg + '</div>' : ''));
     document.getElementById('kf').addEventListener('submit', function (e) {
       e.preventDefault(); store(document.getElementById('ki').value.trim()); location.reload();
     });
@@ -168,6 +171,7 @@ function ssNav(on, themeQ) {
   function ubToday() { var t = new Date(Date.now() + 8 * 3600000); return t.toISOString().slice(0, 10); }
   function xget(spec) {
     if (typeof spec === 'string') return get(spec);
+    if (spec.rpc) return window.ssRpc(spec.rpc, spec.body);
     var to = ubToday(), from = spec.range === 'month' ? to.slice(0, 8) + '01' : '2026-01-01';
     // HD (11-13): lite — нүүр «нийт» дуудлагаас мөнгөний хөдөлгүүрийг (engine) уншдаггүй (зөвхөн «сар»-аас) → сервер давхар бодохгүй.
     //   Серверт HD суугаагүй үед параметрийг зүгээр л үл тооно (хуучин шигээ ажиллана).
@@ -196,6 +200,11 @@ function ssNav(on, themeQ) {
        3) нэмэлт хэсгийн өгөгдөл ирээгүй бол (өмнө нь чимээгүй алгасдаг байсан) мөн бүртгэнэ. Бүтэн шалгалт: ?view=audit (audit.js). */
   var EH = '<script>(function(){window.__ssE=window.__ssE||[];function p(m,s){m=String(m||"");if(!m||/ResizeObserver|^Script error\\.?$/.test(m))return;if(window.__ssE.length<8)window.__ssE.push({msg:m.slice(0,300),src:String(s||"").slice(0,120)});if(window.ssErrFlush)window.ssErrFlush()}'
     + 'window.addEventListener("error",function(e){p(e.message,((e.filename||"").split("/").pop()||"")+":"+(e.lineno||0))});window.addEventListener("unhandledrejection",function(e){var r=e.reason;p("promise: "+((r&&r.message)||r),"")})})();</scr' + 'ipt>';
+  if (GLASS) {   /* GX2: document.write хийхгүй тул сонсогчийг эндээс тавина */
+    var catchE = function (m, s) { m = String(m || ''); if (!m || /ResizeObserver|^Script error\.?$/.test(m)) return; report('js', m.slice(0, 300), String(s || '').slice(0, 120)); };
+    window.addEventListener('error', function (e) { catchE(e.message, ((e.filename || '').split('/').pop() || '') + ':' + (e.lineno || 0)); });
+    window.addEventListener('unhandledrejection', function (e) { var r = e.reason; catchE('promise: ' + ((r && r.message) || r), ''); });
+  }
   var sentErr = {}, hadJsErr = false;
   function errChip() {
     if (!hadJsErr || !document.body || document.getElementById('ssErr')) return;
@@ -236,14 +245,14 @@ function ssNav(on, themeQ) {
     if (v && typeof v === 'object') Object.keys(v).forEach(function (k) { v[k] = scrub(v[k]); });
     return v;
   }
-  var KEEP = 'ss_board_last:' + view;
+  var KEEP = 'ss_board_last:' + view, GV = GLASS ? window.ssGlass.ver : '';
   function remember(html) {
     if (!V.keep) return;
-    try { if (html.length < 1500000) localStorage.setItem(KEEP, JSON.stringify({ t: Date.now(), pq: PQ, html: html })); } catch (e) { /* зай дүүрсэн / private window */ }
+    try { if (html.length < 1500000) localStorage.setItem(KEEP, JSON.stringify({ t: Date.now(), pq: PQ, g: GV, html: html })); } catch (e) { /* зай дүүрсэн / private window */ }
   }
   function recall() {
     if (!V.keep) return null;
-    try { var c = JSON.parse(localStorage.getItem(KEEP) || 'null'); return c && c.html && c.pq === PQ ? c : null; } catch (e) { return null; }
+    try { var c = JSON.parse(localStorage.getItem(KEEP) || 'null'); return c && c.html && c.pq === PQ && (c.g || '') === GV ? c : null; } catch (e) { return null; }
   }
   /* ---- Дахин ачаалахад хүлээлгэхгүй (блок HC, 2026-11-13) ----
      Эзэн: «refresh хийхэд удаад байдаг болсон». Хэмжсэн: нүүрний dashboard() 8.6–13.9 сек (category_report нэг ачаалалд
@@ -252,8 +261,8 @@ function ssNav(on, themeQ) {
      ачаалахад түүнийг шууд зураад цаанаа шинэ өгөгдлөөр солино. Хуучин өгөгдөл дээр үйлдэл хийлгэхгүй: шинэчлэгдтэл
      товчнууд түгжээтэй (хугацаа/горим солих, цэс, дэлгэх нь чөлөөтэй), зүүн доод буланд «Шинэчилж байна…» гэж харуулна. */
   var WARM = 'ss_board_view:' + view + ':' + PQ, stale = false;
-  function stash(html) { try { if (html.length < 2500000) sessionStorage.setItem(WARM, JSON.stringify({ t: Date.now(), html: html })); } catch (e) { /* зай дүүрсэн */ } }
-  function unstash() { try { var c = JSON.parse(sessionStorage.getItem(WARM) || 'null'); return c && c.html ? c : null; } catch (e) { return null; } }
+  function stash(html) { if (V.fresh) return; try { if (html.length < 2500000) sessionStorage.setItem(WARM, JSON.stringify({ t: Date.now(), g: GV, html: html })); } catch (e) { /* зай дүүрсэн */ } }
+  function unstash() { if (V.fresh) return null; try { var c = JSON.parse(sessionStorage.getItem(WARM) || 'null'); return c && c.html && (c.g || '') === GV ? c : null; } catch (e) { return null; } }   /* GX2: өөр загвар/хувилбараар зурсан хуулбарыг хэзээ ч харуулахгүй */
   function hhmm(t) { return new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); }
   function warmChip(text, bad) {
     var el = document.getElementById('ssWarm');
@@ -307,7 +316,7 @@ function ssNav(on, themeQ) {
       var sc = document.createElement('script'); sc.src = (V.file || view) + '.js?t=' + (Date.now() / 60000 | 0);
       sc.onload = res; sc.onerror = function () { rej(new Error((V.file || view) + '.js ачаалагдсангүй')); }; document.head.appendChild(sc);
     });
-    return needR.then(function () { return Promise.all([get(V.data, PQ)].concat(ex.map(function (x) { return x.p; }))); }).then(function (res) {
+    return needR.then(function () { return Promise.all([typeof V.data === 'string' ? get(V.data, PQ) : xget(V.data)].concat(ex.map(function (x) { return x.p; }))); }).then(function (res) {
       var d = scrub(res[0] || {});
       ex.forEach(function (x, i) { if (res[i + 1]) d[x.name] = scrub(res[i + 1]); });
       var html;
@@ -337,29 +346,45 @@ function ssNav(on, themeQ) {
     });
     window.scrollTo(0, st.y);
   }
-  function paint(html) {
-    var st = snapshot();
+  /* DOMParser-ийн <script> идэвхгүй — шинээр үүсгэж, ДАРААЛЛААР нь ажиллуулна (гадны файлтай бол ачаалж дуустал дараагийнх нь хүлээнэ: 3D Оффис) */
+  function runScripts(list, i, end) {
+    for (; i < list.length; i++) {
+      var sc = list[i], n = document.createElement('script');
+      for (var k = 0; k < sc.attributes.length; k++) n.setAttribute(sc.attributes[k].name, sc.attributes[k].value);
+      n.textContent = sc.textContent;
+      if (n.src) { n.onload = n.onerror = function () { runScripts(list, i + 1, end); }; sc.replaceWith(n); return; }
+      sc.replaceWith(n);
+    }
+    if (end) end();
+  }
+  function paint(html, first) {
+    var st = first === true ? null : snapshot();
     var doc = new DOMParser().parseFromString(html, 'text/html');
     var old = document.getElementById('ssHealth');
+    if (GLASS) headTo(doc);
     document.body.replaceWith(document.adoptNode(doc.body));
-    // DOMParser-ийн <script> идэвхгүй — шинээр үүсгэж ажиллуулна
-    document.body.querySelectorAll('script').forEach(function (sc) {
-      var n = document.createElement('script');
-      for (var i = 0; i < sc.attributes.length; i++) n.setAttribute(sc.attributes[i].name, sc.attributes[i].value);
-      n.textContent = sc.textContent;
-      sc.replaceWith(n);
-    });
+    if (GLASS) document.head.querySelectorAll('style[data-pg="old"],#gst').forEach(function (e) { e.remove(); });
+    runScripts(Array.prototype.slice.call(document.body.querySelectorAll('script')), 0);
     if (old) ((GLASS && document.querySelector('.gxh p')) || document.body).appendChild(old);
-    var hs = doc.head.querySelectorAll('style'), cur = document.head.querySelectorAll('style');
-    if (hs.length && cur.length && hs[hs.length - 1].textContent !== cur[cur.length - 1].textContent) cur[cur.length - 1].textContent = hs[hs.length - 1].textContent;
+    if (!GLASS) { var hs = doc.head.querySelectorAll('style'), cur = document.head.querySelectorAll('style');
+      if (hs.length && cur.length && hs[hs.length - 1].textContent !== cur[cur.length - 1].textContent) cur[cur.length - 1].textContent = hs[hs.length - 1].textContent; }
     ['data-theme', 'data-gx', 'data-acc'].forEach(function (a) { if (GLASS && doc.documentElement.hasAttribute(a)) document.documentElement.setAttribute(a, doc.documentElement.getAttribute(a)); });
     if (GLASS) window.ssGlass.mount();
-    restore(st);
+    if (st) restore(st);
     themeBtn();
     errChip();
   }
+  /* GX2: хуудасны өөрийн <style>-ыг glass.css-ийн ӨМНӨ тавина (дараалал солигдвол шилэн өнгө дарагдана); хуучныг нь бие солигдсоны дараа авна → нэг ч кадр загваргүй үлдэхгүй */
+  function headTo(doc) {
+    var H = document.head, gl = H.querySelector('link[href*="glass.css"]');
+    H.querySelectorAll('style[data-pg]').forEach(function (e) { e.setAttribute('data-pg', 'old'); });
+    doc.head.querySelectorAll('style').forEach(function (e) { var n = document.createElement('style'); n.setAttribute('data-pg', '1'); n.textContent = e.textContent; H.insertBefore(n, gl); });
+    if (doc.title) document.title = doc.title;
+  }
   function refresh(force) {
     if (painting) return;
+    if (view === 'office') { pending = false; if (window.ssOfficePoll) window.ssOfficePoll(); return; }   /* GX2: 3D оффис өөрөө 60 сек тутам шинэчлэгддэг — дахин зурвал дүр зураг бүхэлдээ шинээр эхэлж гацдаг байсан */
+    if (view === 'new') { pending = false; return; }   /* OR1: бөглөж буй маягтыг хэзээ ч дарж зурахгүй */
     if (!force && busy()) { pending = true; return; }
     painting = true; pending = false;
     fetchAll().then(paint).catch(function () { /* дараагийн удаа */ }).then(function () { painting = false; });
@@ -463,12 +488,12 @@ function ssNav(on, themeQ) {
     setInterval(tick, T); setInterval(health, 600000);
   }
 
-  function show(html) { document.open(); document.write(html); document.close(); if (GLASS) window.ssGlass.mount(); live(); themeBtn(); window.ssErrFlush(); errChip(); }
+  var begun = false;
+  function show(html) {
+    if (GLASS) { paint(html, true); if (!begun) { begun = true; live(); } window.ssErrFlush(); return; }   /* GX2: document.write-гүй — дэвсгэр, шил, цэс хэвээр үлдэж зөвхөн агуулга орж ирнэ */
+    document.open(); document.write(html); document.close(); live(); themeBtn(); window.ssErrFlush(); errChip(); }
   function boot(attempt) {
     var warm = attempt === 0 ? unstash() : null;
-    /* GX: index.html ачаалж дуусаагүй байхад document.open() үл тоогдож хуудас хуучин <head> дотор бичигддэг (glass.css алга болно),
-       DOMContentLoaded дотор бичвэл гадны скрипт (3D Оффис) тасалддаг → бүрэн ачаалсны дараа зурна (≈0.1 сек) */
-    if (warm && GLASS && document.readyState !== 'complete') { window.addEventListener('load', function () { setTimeout(function () { boot(0); }, 0); }, { once: true }); return; }
     if (warm) {   // энэ табд өмнө нь зурсан хуудас: шууд харуулаад цаанаа шинэчилнэ
       stale = true;
       show(warm.html);
@@ -485,7 +510,7 @@ function ssNav(on, themeQ) {
       if (why === 'key') return ask('Түлхүүр буруу байна.');
       // сүлжээ/серверийн түр алдаа: 2 удаа өөрөө дахин оролдоно (зурагчийн алдаанд дахин татахгүй)
       if (!(e && e.render) && attempt < 2) {
-        gate.innerHTML = '<h1>Starshopping · Самбар</h1><p>Ачааллаж байна… (дахин оролдож байна ' + (attempt + 1) + '/2)</p>';
+        say('<h1>Starshopping · Самбар</h1><p>Ачааллаж байна… (дахин оролдож байна ' + (attempt + 1) + '/2)</p>');
         return setTimeout(function () { boot(attempt + 1); }, 1500 * (attempt + 1));
       }
       report(e && e.render ? 'render' : 'data', why);
@@ -501,15 +526,15 @@ function ssNav(on, themeQ) {
         }, 20000);
         return;
       }
-      gate.innerHTML = '<h1>Starshopping · Самбар</h1><p>Өгөгдөл ачаалж чадсангүй. 20 секундын дараа өөрөө дахин оролдоно.</p>'
-        + '<form id="rf"><button>Одоо дахин оролдох</button></form><div class="err" style="font-size:12px">' + why.replace(/</g, '&lt;') + '</div>';
+      say('<h1>Starshopping · Самбар</h1><p>Өгөгдөл ачаалж чадсангүй. 20 секундын дараа өөрөө дахин оролдоно.</p>'
+        + '<form id="rf"><button>Одоо дахин оролдох</button></form><div class="err" style="font-size:12px">' + why.replace(/</g, '&lt;') + '</div>');
       var t = setTimeout(function () { boot(0); }, 20000);
       document.getElementById('rf').addEventListener('submit', function (ev) {
         ev.preventDefault(); clearTimeout(t);
-        gate.innerHTML = '<h1>Starshopping · Самбар</h1><p>Ачааллаж байна…</p>'; boot(0);
+        say('<h1>Starshopping · Самбар</h1><p>Ачааллаж байна…</p>'); boot(0);
       });
     });
   }
-  if (q.view === 'audit' && typeof window.ssAudit === 'function') { window.ssAudit({ VIEWS: VIEWS, xget: xget, scrub: scrub, q: q }); return; }   // блок BA: самбарын өөрийн шалгалт
+  if (q.view === 'audit' && typeof window.ssAudit === 'function') { window.ssAudit({ VIEWS: VIEWS, xget: xget, scrub: scrub, q: q, put: GLASS ? show : null }); return; }   // блок BA: самбарын өөрийн шалгалт
   boot(0);
 })();

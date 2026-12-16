@@ -289,7 +289,7 @@ root.addEventListener('change',function(e){if(!e.target.classList.contains('adck
       href: '', act: '',
       rows: [['яриа 24ц', has(PU.conv_24h) ? n(PU.conv_24h) : '—'], [has(PU.msg_bot) ? 'бот · оператор' : 'бот хариу', botOp], ['яриа 30х', conv30]] },
     { id: 'ordr', t: 'ЗАХИАЛГА', v: ordNet, u: 'бодит захиалга 24ц', st: stOrder, vol: n(fPlaced.n),
-      href: '/form/order', act: 'Гар захиалга',
+      href: '/board/?view=new', act: 'Гар захиалга',
       rows: [['цуцлагдсан 24ц', ordCanc === null ? '—' : ordCanc], ['шалгах', n(C.needs_review)], ['нийт бодит', ordReal]] },
     { id: 'conf', t: 'БАТАЛГААЖУУЛАЛТ', v: n(C.awaiting_confirm), u: 'хүлээгдэж буй', st: stConfirm, vol: n(fConf.n),
       href: '/form/confirm', act: 'Утсаар баталгаажуулах',
@@ -1018,13 +1018,13 @@ root.addEventListener('change',function(e){if(!e.target.classList.contains('adck
     ['🎬', 'Креатив бүртгэх', 'зарын ӨМӨНӨ', '/form/creative'],
     ['💸', 'Зарын зардал', 'өдөр бүр', '/form/spend'],
     ['🚚', 'Хүргэлтийн статус', 'утсаар', '/form/delivery'],
-    ['📝', 'Гар захиалга', 'утсаар ирсэн', '/form/order'],
+    ['📝', 'Гар захиалга', 'утсаар ирсэн', '/board/?view=new'],
     ['⚙️', 'Зардлын тохиргоо', 'хүргэлт, сав', '/form/costs']
   ];
   cur = B.work;
   P('<h2>Үйлдэл</h2><div class="rail r3">');
   ACTS.forEach((a) => {
-    P('<a class="act" target="_blank" rel="noopener" href="' + BASE + a[3] + '">');
+    P('<a class="act"' + (a[3].indexOf('/board/') === 0 ? '' : ' target="_blank" rel="noopener"') + ' href="' + (a[3].indexOf('/board/') === 0 ? '' : BASE) + a[3] + '">');
     P('<div class="ic">' + a[0] + '</div><div class="nm">' + esc(a[1]) + '</div>');
     P('<div class="sb">' + esc(a[2]) + '</div></a>');
   });
@@ -1228,7 +1228,7 @@ root.addEventListener('change',function(e){if(!e.target.classList.contains('adck
   P('<div class="note4">Сүүлийн мессеж ' + esc(ago(PU.last_inbound)) + ' өмнө. Чат SendPulse → Supabase bot-ingest-ээр ирдэг; «хүнтэй ярих» гэвэл Telegram-д ирнэ.</div></section>');
   // ordr
   P('<section class="pane4" data-pane="ordr"><div class="k4">' + kv4('бодит захиалга 24ц', ordNet) + kv4('цуцлагдсан 24ц', ordCanc === null ? '—' : ordCanc, ordCanc ? 'w' : '') + kv4('шалгах', n(C.needs_review), n(C.needs_review) ? 'c' : '') + kv4('нийт бодит', ordReal) + kv4('цуцлагдсан нийт', has(C.orders_cancelled) ? n(C.orders_cancelled) : '—') + kv4('сүүлийн захиалга', ago(PU.last_order) + ' өмнө') + '</div>');
-  P('<div class="acts4">' + fl(ordersQ(''), 'Захиалга хуудас') + fl(ordersQ('&tab=dsp'), 'Түгээлт · Nexpress') + fl(BASE + '/form/order', 'Гар захиалга', true) + '</div></section>');
+  P('<div class="acts4">' + fl(ordersQ(''), 'Захиалга хуудас') + fl(ordersQ('&tab=dsp'), 'Түгээлт · Nexpress') + fl('/board/?view=new', 'Гар захиалга') + '</div></section>');
   // conf
   P('<section class="pane4" data-pane="conf"><div class="k4">' + kv4('хүлээгдэж буй', n(C.awaiting_confirm), n(C.awaiting_confirm) ? 'w' : '') + kv4('утсаар залгах', toCall.length, toCall.length ? 'c' : '') + kv4('баталгаажсан %', has(CF.confirm_pct) ? CF.confirm_pct + '%' : '—') + kv4('хаяг дутуу', n(has(CF.leads_noaddr) ? CF.leads_noaddr : CF.to_call)) + '</div>');
   if (CF.verdict || CF.mode) P('<div class="note4">' + esc(CF.verdict || '') + (CF.mode ? '<br><span class="mut">' + esc(CF.mode) + '</span>' : '') + '</div>');

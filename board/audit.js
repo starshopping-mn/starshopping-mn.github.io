@@ -115,14 +115,12 @@ window.ssAudit = function (ctx) {
   function draw() { var el = document.getElementById('auBody'); if (el) el.innerHTML = body(); }
 
   function start() {
-  document.open();
   var GX = window.ssGlass && window.ssGlass.on(q) ? window.ssGlass : null;   /* GX (12-16) */
   var page = '<!doctype html><html lang="mn"' + (themeQ ? ' data-theme="' + themeQ + '"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">'
     + '<title>Starshopping · Шалгалт</title><link rel="stylesheet" href="board.css?t=' + (Date.now() / 60000 | 0) + '"><style>' + CSS + '</style></head><body><div class="w au">'
     + (typeof window.ssNav === 'function' ? window.ssNav('audit', themeQ) : '') + '<div id="auBody" style="display:flex;flex-direction:column;gap:14px"></div></div></body></html>';
   if (GX) { try { page = GX.wrap(page, { view: 'audit', d: {} }); } catch (e) { GX = null; } }
-  document.write(page);
-  document.close(); if (GX) GX.mount();
+  if (GX && ctx.put) ctx.put(page); else { document.open(); document.write(page); document.close(); }
   if (!GX) try { var tp = localStorage.getItem('ss_board_theme'); if (tp === 'dark' || tp === 'light') document.documentElement.setAttribute('data-theme', tp); } catch (e) { /* private window */ }
   draw();
   xget('health').then(function (h) { health = h; draw(); }, function () { /* заавал биш */ });
@@ -142,6 +140,6 @@ window.ssAudit = function (ctx) {
   next();
   }
   // app.js энэ функцийг хуудас задарч байх үед дууддаг: тэр үед document.open() үл тоогддог тул задарч дуустал хүлээнэ
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  if (document.readyState === 'loading' && !ctx.put) document.addEventListener('DOMContentLoaded', start); else start();
   return true;
 };
