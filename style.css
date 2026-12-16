@@ -1709,3 +1709,14 @@ body { letter-spacing: -0.01em; }
 .qpick b { font-size: 1rem; line-height: 1.25; }
 .qpick i { font-style: normal; font-size: 0.8rem; color: var(--fg-dim); }
 .qpick--mid { width: fit-content; max-width: 100%; margin: 0.9rem auto 0.2rem; }
+
+/* ---- намхан дэлгэц: машин сонгогч нээмэгц харагдана (блок NJ) ---- */
+.pdp--low .pdp4__hero .pdp__gallery, .pdp--low .pdp4__hero .frame { aspect-ratio: auto; height: clamp(270px, calc(100vh - 345px), 125vw); height: clamp(270px, calc(100svh - 345px), 125vw); }
+.pdp--low .pdp4__hero .frame__track img { object-position: 50% 0; }
+.pdp--low .pdp4__hero .frame__track img[src*="/dl-"]:not([src*="dl-all"]) { object-position: 50% 100%; } /* дан загвар: гэрлийн хээ нь харагдана */
+.pdp--low .pdp4__over { padding: 2.6rem 1.1rem 1.6rem; }
+.pdp--low .pdp4__name { font-size: 1.3rem; line-height: 1.1; letter-spacing: -0.03em; margin-bottom: 0.25rem; }
+.pdp--low .pdp4__priceline { row-gap: 0.1rem; }
+.pdp--low .pdp4__priceline .price-now { font-size: 1.6rem; }
+.pdp--low .pdp4__info { padding-top: 0; }
+.pdp--low .carbox { margin-top: 0; }

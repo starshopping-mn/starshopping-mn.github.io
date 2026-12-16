@@ -2457,7 +2457,10 @@ function renderProduct(slug) {
   pdp.appendChild(back);
 
   const wrap = document.createElement("div");
-  wrap.className = "pdp";
+  /* NJ (2026-12-16): намхан дэлгэцтэй утсанд (ихэвчлэн Android, FB апп дотор) машин сонгогч дэлгэцийн доор үлддэг байсан.
+     Энд зураг намсаж, хүргэлт ба хямдралын мөр сонгогчийн доор орно. Өндөр дэлгэцэнд юу ч өөрчлөгдөхгүй. */
+  const low = dl && window.matchMedia("(max-width: 600px) and (max-height: 760px)").matches;
+  wrap.className = low ? "pdp pdp--low" : "pdp";
 
   /* ---- gallery ---- */
   const left = document.createElement("div");
@@ -2612,13 +2615,15 @@ function renderProduct(slug) {
   /* ---- info + options ---- */
   const right = document.createElement("div");
   right.className = "pdp4__info";
+  const fastHtml = !isPreorder(p) && stockLeft !== null && stockLeft > 0 ? `<p class="fastline">${esc(FAST_LINE)}</p>` : "";
   right.innerHTML = `
     ${showsWait(p) ? `<p class="preline">${esc(preorderLabel(p))}</p><p class="precancel">${esc(PREORDER_CANCEL)}</p>` : ""}
-    ${!isPreorder(p) && stockLeft !== null && stockLeft > 0 ? `<p class="fastline">${esc(FAST_LINE)}</p>` : ""}
+    ${low ? "" : fastHtml}
     ${!isPreorder(p) && stockLeft !== null && stockLeft > 0 && stockLeft <= 5 ? `<p class="stockline">Үлдсэн ${stockLeft} ширхэг</p>` : ""}
 
-    ${saleBarHtml(p)}
+    ${low ? "" : saleBarHtml(p)}
     ${dl ? `<div class="carbox" id="carBox"></div>` : ""}
+    ${low ? fastHtml + saleBarHtml(p) : ""}
     ${colors.length && picOpts ? `<div class="opt opt--pic"><span class="opt__label">Өнгө <b id="colorName">${esc(colors[0])}</b> <span class="opt__n">${colors.length} сонголт</span></span>
       <div class="opt__row opt__row--pic" data-opt="color">
         ${colors.map((c, i) => `<button class="chip chip--pic${i === 0 ? " is-active" : ""}" data-i="${i}" title="${esc(c)}"><img src="${esc(thumbOf(colorImgs[i]))}" alt="${esc(c)}" loading="lazy" decoding="async"><span>${esc(c)}</span></button>`).join("")}
@@ -4637,11 +4642,12 @@ document.getElementById("year").textContent = new Date().getFullYear();
 /* Bumped when a stored copy would paint something the sheet no longer says: a
    browser holding the old key keeps showing the retired picture on every visit
    until the slow feed lands. Raising the key abandons those copies outright. */
-const CACHE_KEY = "ss_catalog_v3";
+const CACHE_KEY = "ss_catalog_v4"; // NJ: v3-д Sheet-ийн зогссон бараа үлдсэн байж болно
 // the abandoned copy would otherwise sit in the browser for good, and another
 // dead one would join it every time the key is raised again
 try {
   localStorage.removeItem("ss_catalog_v2");
+  localStorage.removeItem("ss_catalog_v3");
 } catch {
   /* private mode — nothing to clear anyway */
 }
@@ -4904,7 +4910,19 @@ if (cached) paint(cached, { first: true });
    sheet-side answer so far. Whatever lands is merged with whatever is here. */
 let supaRows = null;
 let extras = null;
-const merged = (base) => (supaRows ? fromSupabase(supaRows, base) : base);
+/* NJ (2026-12-16). The sheet's product rows are long out of date: three goods,
+   two of them retired, the door light not among them. Whenever the sheet
+   answered before the database, those three replaced the whole shelf, and a
+   visitor from a door-light advert was told «Бараа олдсонгүй» on a page that had
+   been open in front of them. Until the database speaks, the goods are the ones
+   in our own copy (rebuilt from the database every twenty minutes); the sheet
+   lends only bank, delivery, categories and reviews. */
+let ownCopy = null;
+const merged = (base) => {
+  if (supaRows) return fromSupabase(supaRows, base);
+  const known = ownCopy || (DB.products.length ? DB : null);
+  return known && (known.products || []).length ? { ...base, products: known.products, stock: known.stock || {} } : base;
+};
 
 /* A phone on a weak signal can hold a request open for a minute, and until it
    settles the shop cannot tell a slug that is missing from one that is merely
@@ -4929,6 +4947,7 @@ const feedDeadline = () => {
 (early("copy") || fetch(DATA_FALLBACK, { cache: "no-cache" }))
   .then((r) => r.json())
   .then((data) => {
+    ownCopy = data;
     if (!extras) extras = data;
     if (supaRows) {
       // the products are already here; this only fills in the shelf around them
@@ -4941,7 +4960,6 @@ const feedDeadline = () => {
       if (routeUnresolved()) paint(out, { first: false });
       return;
     }
-    if (liveLoaded) return; // the sheet itself already answered
     if (!booted) return paint(data, { first: true });
     if (routeUnresolved()) paint(data, { first: false });
   })
@@ -4975,8 +4993,8 @@ fetch(rpcGet("web_products"), { signal: feedDeadline() })
   .catch((err) => {
     console.warn("Supabase каталог ирсэнгүй, Sheet-ийн feed-ээр үргэлжилж байна:", err);
     supaSettled = true;
-    // the intake lives in the same database: show the shelf, take orders by phone
-    if (booted) paint(extras || DB, { first: false });
+    liveLoaded = true; // nothing fresher is coming: what our own copy holds is the shelf
+    if (booted) paint(merged(extras || DB), { first: false });
   });
 
 /* 2b — stock position for the preorder line (block BF); a GET, no preflight,
@@ -5000,16 +5018,14 @@ fetch(DATA_SOURCE, { signal: feedDeadline() })
     if (!data || !(data.products || []).length) return;
     extras = data;
     const out = merged(data);
-    writeCache(out);
-    liveLoaded = true;
+    if (supaRows) writeCache(out);
+    liveLoaded = supaSettled; // the sheet alone can no longer call a product missing
     paint(out, { first: !booted });
   })
   .catch((err) => {
     console.warn("Sheet-ийн feed ирсэнгүй, одоо байгаа хувилбараар үргэлжилж байна:", err);
-    /* No further catalogue is coming, so what is already loaded is as good as
-       it gets: a slug that does not resolve now will never resolve, and saying
-       so beats waiting for an answer that will not arrive. */
-    liveLoaded = true;
+    /* A slug is only called missing once the database has answered or given up. */
+    liveLoaded = supaSettled;
     if (!booted) {
       fetch(DATA_FALLBACK)
         .then((r) => r.json())

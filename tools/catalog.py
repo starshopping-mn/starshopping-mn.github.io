@@ -146,6 +146,19 @@ def from_supabase(rows, base):
                 "active": (status == "active") if status else r.get("active") is not False,
             }
         )
+        # NJ (2026-12-16): the offline copy is what a visitor orders from when the
+        # database is slow, so it carries the same colours, sizes and SKUs
+        # (mirror of `fromSupabase()` in script.js).
+        p["saleUntil"] = r.get("sale_until") if p["compareAt"] and r.get("sale_until") else None
+        variants = r.get("variants")
+        if isinstance(variants, list) and variants:
+            p["variants"] = variants
+            for key, row_key in (("colors", "colors"), ("sizes", "sizes")):
+                if isinstance(r.get(row_key), list) and r.get(row_key):
+                    p[key] = r.get(row_key)
+            pics = r.get("color_images")
+            if isinstance(pics, list) and any(pics):
+                p["colorImages"] = [u or "" for u in pics]
         products.append(p)
         qty = _num(r.get("stock_qty")) if r.get("stock_qty") not in (None, "") else None
         if r.get("fulfillment_mode") in ("preorder", "test"):
