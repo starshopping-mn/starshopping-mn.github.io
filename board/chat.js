@@ -67,7 +67,7 @@ function renderChat(DATA, QUERY) {
   }
 
   const OP = d.open || {}, TODO = A(d.todo), SP = d.speed || {}, FU = (d.funnel || {}).pages || [], TU = d.turns || {};
-  const hot = TODO.filter((x) => n(x.sev) >= 3);
+  const hot = TODO.filter((x) => n(x.sev) >= 3 && x.live !== false);   /* SP7: 7 хоногоос хуучин эсвэл захиалга нь аль хэдийн баталгаажсан/хүргэгдсэн бол «хүлээж байна» гэж тоолохгүй */
   const hotBy = {}; hot.forEach((x) => { hotBy[x.k] = (hotBy[x.k] || 0) + 1; });
   const sum = (k, w) => A(FU).reduce((a, p) => a + n(((p || {})[w] || {})[k]), 0);
   const hasSeg = A(FU).some((p) => p && (p.now_d || p.now_f));   // ID4: cm_funnel эх үүсвэрээр салгасан эсэх (хуучин өгөгдөлтэй нийцтэй)
@@ -89,14 +89,14 @@ function renderChat(DATA, QUERY) {
   o('<div class="cm">');
 
   // ── 1 · ДҮГНЭЛТ
-  const nHot = n(OP.sev3);
+  const nHot = hot.length;
   const lvl = nHot > 0 ? 'r' : n(OP.total) > 0 ? 'y' : 'ok';
   const hc = lvl === 'r' ? 'var(--crit)' : lvl === 'y' ? 'var(--warn)' : 'var(--good)', ha = lvl === 'r' ? 'var(--crit-a)' : lvl === 'y' ? 'var(--warn-a)' : 'var(--good-a)';
   o('<section class="hero" style="--hc:' + hc + ';--ha:' + ha + '"><div class="ic">' + (nHot > 0 ? '!' : lvl === 'y' ? '?' : '✓') + '</div><div class="tx">');
   if (nHot > 0) o('<div class="t1"><span style="color:var(--crit)">' + nHot + ' яриа</span> таны гарыг хүлээж байна</div><div class="t2">'
     + Object.keys(hotBy).map((k) => esc(kl(k)) + ' <b>' + hotBy[k] + '</b>').join(' · ') + '</div>');
   else o('<div class="t1">Хүн оролцох яриа алга</div><div class="t2">Нээлттэй олдвор ' + n(OP.total) + ' — бүгд мэдээллийн шинжтэй.</div>');
-  o('</div><div class="win">олдвор: сүүлийн 24 цаг<br>юүлүүр: 7 хоног · өмнөх 7</div></section>');
+  o('</div><div class="win">олдвор: сүүлийн 7 хоног<br>юүлүүр: 7 хоног · өмнөх 7</div></section>');
 
   // ── 2 · KPI
   const k = (lab, val, sub, cls) => '<div class="k ' + (cls || '') + '"><div class="kl">' + esc(lab) + '</div><div class="kv">' + val + '</div><div class="ks">' + sub + '</div></div>';

@@ -11,6 +11,11 @@
 g=((location.search.match(/[?&]skin=(glass|classic)/)||[])[1]||c.skin)!=='classic'&&!!window.DOMParser;
 if(g){r.className='gxpre';r.setAttribute('data-theme','dark');r.setAttribute('data-gx',c.mat||'bal');r.setAttribute('data-acc',c.acc||'coral')}
 document.write('<link rel="stylesheet" href="/board/board.css?t='+t+'">'+(g?'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap"><link rel="stylesheet" href="/board/glass.css?t='+t+'"><link rel="preload" as="image" href="/board/img/room.jpg">':''))})()</script>
+<link rel="preconnect" href="https://tdnjnqftxschbliumwwm.supabase.co" crossorigin>
+<!-- SP1 (2026-12-16) · хурд: sw.js = кодын файлыг төхөөрөмжид хадгална (унтраах ?nosw=1); speculationrules = хулгана очсон хуудсыг Chrome далд бэлдэнэ (3D оффис, гар захиалгаас бусад). -->
+<script>(function(){var n=(location.search.match(/[?&]nosw=([01])/)||[])[1],off=false,W=navigator.serviceWorker;try{if(n==='1')localStorage.setItem('ss_nosw','1');if(n==='0')localStorage.removeItem('ss_nosw');off=localStorage.getItem('ss_nosw')==='1'}catch(e){}
+if(W){if(off){W.getRegistrations().then(function(l){l.forEach(function(r){if(/\/board\/$/.test(r.scope))r.unregister()})});if(window.caches)caches.delete('ssb-1')}else W.register('/board/sw.js').catch(function(){})}})();</script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/board/*"},{"not":{"href_matches":"/board/\\?*view=office*"}},{"not":{"href_matches":"/board/\\?*view=new*"}},{"not":{"href_matches":"/board/\\?*nosw=*"}},{"not":{"selector_matches":"[target],.rf"}}]},"eagerness":"moderate"}]}</script>
 <style id="gst">
   html.gxpre #gate{display:none}
   .gate{max-width:420px;margin:18vh auto 0;padding:24px;background:var(--s1);border:1px solid var(--ln);border-radius:var(--r);font:14px/1.5 system-ui,sans-serif;color:var(--ink)}

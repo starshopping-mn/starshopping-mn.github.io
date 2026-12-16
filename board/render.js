@@ -697,7 +697,7 @@ root.addEventListener('change',function(e){if(!e.target.classList.contains('adck
     ['Гацсан хүргэлт', stalled.length, 'crit', '/board/?view=orders&stage=confirmed' + tq0],
     ['Шалгах захиалга', n(C.needs_review), 'warn', '/board/?view=orders' + tq0],
     ['Баталгаажуулалт хүлээж буй', n(C.awaiting_confirm), 'warn', '/board/?view=orders&stage=order' + tq0],
-    ['Операторын дараалал', n(C.operator_queue), 'crit', '/board/?view=orders' + tq0],
+    ['Операторын дараалал', n(C.operator_queue), 'crit', '/board/?view=chat' + tq0],
     ['Нөөц бага (размер)', lowStock.length, 'warn', '/board/?view=ops' + tq0],
     ['Бараа хүлээж буй (PO)', wgN, wgLate.length ? 'crit' : 'warn', '/board/?view=ops' + tq0]
   ];

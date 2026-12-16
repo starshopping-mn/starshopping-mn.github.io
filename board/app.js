@@ -155,8 +155,21 @@ function ssNav(on, themeQ) {
         return r.json();
       });
   }
-  function get(v, extra) {
+  /* SP1 (2026-12-16) · mode: 'swr' = серверийн бэлэн хуулбарыг шууд ав (цагтай нь; дараа нь өөрөө шинэчилнэ) · 'bg' = саяхан бодсон
+     эсвэл яг одоо бодогдож буйг нь хуваалц · хоосон = ЗААВАЛ шинээр бод (товч дарсны дараа). Бичилт хийсэн бол түүнээс хойшхыг л «шинэ» гэж тооцно. */
+  var WKEY = 'ss_board_wrote';
+  function wrote() { try { localStorage.setItem(WKEY, String(Date.now())); } catch (e) { /* private */ } }
+  function okAge() { var w = 0; try { w = +localStorage.getItem(WKEY) || 0; } catch (e) { w = Date.now(); } return Math.max(0, Math.min(45, Math.floor((Date.now() - w) / 1000) - 2)); }
+  (function () {   /* самбараас хийсэн бичилт бүрийг тэмдэглэнэ: эхлэх, дуусах үед */
+    var f = window.fetch, READ = /\/rpc\/(board_read|board_err|board_audit_save|board_order_form|office_live|office_kpi)$/;
+    window.fetch = function (u, o) {
+      var url = String((u && u.url) || u), w = o && /^post$/i.test(o.method || '') && /supabase\.co\/rest|n8n\.cloud/.test(url) && !READ.test(url.split('?')[0]);
+      var r = f.apply(this, arguments); if (w) { wrote(); r.then(wrote, wrote); } return r;
+    };
+  })();
+  function get(v, extra, mode) {
     var p = { view: v, k: key };
+    if (mode === 'swr') p.swr = '1'; else if (mode === 'bg') { var ag = okAge(); if (ag > 0) p.bg = String(ag); }
     new URLSearchParams((extra || '').replace(/^&/, '')).forEach(function (val, name) { if (name !== 'k' && name !== 'view') p[name] = val; });
     return fetch(SB_RPC, { method: 'POST', cache: 'no-store',
       headers: { apikey: SB_ANON, Authorization: 'Bearer ' + SB_ANON, 'Content-Type': 'application/json' },
@@ -169,15 +182,15 @@ function ssNav(on, themeQ) {
   }
   // extra: 'view' эсвэл { view, range:'month'|'all' } (мөнгөний хугацаа УБ цагаар)
   function ubToday() { var t = new Date(Date.now() + 8 * 3600000); return t.toISOString().slice(0, 10); }
-  function xget(spec) {
-    if (typeof spec === 'string') return get(spec);
+  function xget(spec, mode) {
+    if (typeof spec === 'string') return get(spec, '', mode);
     if (spec.rpc) return window.ssRpc(spec.rpc, spec.body);
     var to = ubToday(), from = spec.range === 'month' ? to.slice(0, 8) + '01' : '2026-01-01';
     // HD (11-13): lite — нүүр «нийт» дуудлагаас мөнгөний хөдөлгүүрийг (engine) уншдаггүй (зөвхөн «сар»-аас) → сервер давхар бодохгүй.
     //   Серверт HD суугаагүй үед параметрийг зүгээр л үл тооно (хуучин шигээ ажиллана).
-    return get(spec.view, '&from=' + from + '&to=' + to + (spec.lite ? '&noengine=1' : ''));
+    return get(spec.view, '&from=' + from + '&to=' + to + (spec.lite ? '&noengine=1' : ''), mode);
   }
-  window.ssGet = get; window.ssToday = ubToday;   // самбарын жижиг хэсгүүд (Эцсийн тайлан) өөрсдөө өгөгдөл татна
+  window.ssGet = function (v, extra) { return get(v, extra); }; window.ssToday = ubToday;   // самбарын жижиг хэсгүүд (Эцсийн тайлан) өөрсдөө өгөгдөл татна
   /* HG (11-13): самбарын жижиг БИЧИХ дуудлага шууд Supabase RPC-ээр (n8n ажиллагаа зарцуулахгүй). Функц нь түлхүүрийг өөрөө
      шалгадаг байх ёстой (board_read шиг). Одоогоор: web_callback_mark — сайтын «залгуулах хүсэлт»-ийг хаах. */
   window.ssRpc = function (fn, body) {
@@ -248,7 +261,7 @@ function ssNav(on, themeQ) {
   var KEEP = 'ss_board_last:' + view, GV = GLASS ? window.ssGlass.ver : '';
   function remember(html) {
     if (!V.keep) return;
-    try { if (html.length < 1500000) localStorage.setItem(KEEP, JSON.stringify({ t: Date.now(), pq: PQ, g: GV, html: html })); } catch (e) { /* зай дүүрсэн / private window */ }
+    try { if (html.length < 1500000) localStorage.setItem(KEEP, JSON.stringify({ t: gotAt || Date.now(), pq: PQ, g: GV, html: html })); } catch (e) { /* зай дүүрсэн / private window */ }
   }
   function recall() {
     if (!V.keep) return null;
@@ -261,9 +274,9 @@ function ssNav(on, themeQ) {
      ачаалахад түүнийг шууд зураад цаанаа шинэ өгөгдлөөр солино. Хуучин өгөгдөл дээр үйлдэл хийлгэхгүй: шинэчлэгдтэл
      товчнууд түгжээтэй (хугацаа/горим солих, цэс, дэлгэх нь чөлөөтэй), зүүн доод буланд «Шинэчилж байна…» гэж харуулна. */
   var WARM = 'ss_board_view:' + view + ':' + PQ, stale = false;
-  function stash(html) { if (V.fresh) return; try { if (html.length < 2500000) sessionStorage.setItem(WARM, JSON.stringify({ t: Date.now(), g: GV, html: html })); } catch (e) { /* зай дүүрсэн */ } }
+  function stash(html) { if (V.fresh) return; try { if (html.length < 2500000) sessionStorage.setItem(WARM, JSON.stringify({ t: gotAt || Date.now(), g: GV, html: html })); } catch (e) { /* зай дүүрсэн */ } }
   function unstash() { if (V.fresh) return null; try { var c = JSON.parse(sessionStorage.getItem(WARM) || 'null'); return c && c.html && (c.g || '') === GV ? c : null; } catch (e) { return null; } }   /* GX2: өөр загвар/хувилбараар зурсан хуулбарыг хэзээ ч харуулахгүй */
-  function hhmm(t) { return new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); }
+  function hhmm(t) { var d = new Date(t), h = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); return d.toDateString() === new Date().toDateString() ? h : (d.getMonth() + 1) + '/' + d.getDate() + ' ' + h; }
   function warmChip(text, bad) {
     var el = document.getElementById('ssWarm');
     if (!el) { el = document.createElement('div'); el.id = 'ssWarm'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
@@ -281,8 +294,21 @@ function ssNav(on, themeQ) {
     document.addEventListener('click', block, true);
     document.addEventListener('submit', block, true);
   }
+  var shown = '';
+  function same(h) { return h.replace(/<span class="gxupd">[^<]*<\/span>/, '').replace(/\?t=\d+/g, ''); }
+  function refreshing(at) {   /* SP1: хуулбар дэлгэцэнд гарсны дараа — товч түгжээ, цагийн тэмдэг, цаанаа шинэчлэх */
+    stale = true;
+    var rest = function () { warmGuard(); warmChip('⟳ Шинэчилж байна… · ' + hhmm(at) + '-ийн өгөгдөл', false); whenSeen(function () { warmRefresh(at, 0); }); };
+    if (document.body) rest(); else document.addEventListener('DOMContentLoaded', rest, { once: true });   /* GX: загвар/скрипт ачаалж байхад <body> хараахан үгүй */
+  }
+  /* SP1: хулгана очиход Chrome дараагийн хуудсыг далд бэлддэг (Speculation Rules). Хүнд бодолт, амьд шинэчлэлийг ЖИНХЭНЭ нээгдсэн үед л эхлүүлнэ. */
+  function whenSeen(f) { if (document.prerendering) document.addEventListener('prerenderingchange', f, { once: true }); else f(); }
   function warmRefresh(at, attempt) {
-    fetchAll().then(function (html) { stale = false; paint(html); }, function (e) {
+    fetchAll('bg').then(function (html) {
+      stale = false;
+      if (shown && same(html) === same(shown)) { shown = html; var w = document.getElementById('ssWarm'); if (w) w.remove(); return; }   /* SP1: юу ч өөрчлөгдөөгүй бол дахин зурж хөдөлгөхгүй */
+      paint(html);
+    }, function (e) {
       if (e && e.message === 'key') { stale = false; try { sessionStorage.removeItem(WARM); } catch (er) { /* private */ } return location.reload(); }
       warmChip('Шинэ өгөгдөл ирсэнгүй — ' + hhmm(at) + '-ийн хуулбар. Дахин оролдож байна…', true);
       setTimeout(function () { warmRefresh(at, attempt + 1); }, attempt < 2 ? 2500 : 20000);
@@ -307,16 +333,20 @@ function ssNav(on, themeQ) {
     if (document.querySelector('.out.on')) return true;           // үйлдлийн хариу уншиж байна
     return false;
   }
-  function fetchAll() {
-    var lost = [];
-    var ex = Object.keys(V.extra).map(function (name) { return { name: name, p: xget(V.extra[name]).catch(function () { lost.push(name); return null; }) }; });
+  var gotAt = 0, gotOld = false;   /* SP1: сүүлд ирсэн өгөгдлийн цаг; хуулбар хуучин эсэх */
+  function fetchAll(mode) {
+    var lost = [], lim = okAge();
+    var ex = Object.keys(V.extra).map(function (name) { return { name: name, p: xget(V.extra[name], mode).catch(function () { lost.push(name); return null; }) }; });
     if (view === 'research' && q.tab === 'pack' && q.c) ex.push({ name: 'pack', p: get('pack', '&c=' + encodeURIComponent(q.c)) });
     /* OF1: index.html 10 минут кэшлэгддэг тул шинэ хуудасны зурагч (жишээ office.js) хуучин index-д байхгүй байж болно → хэрэгтэй үед өөрөө татна */
     var needR = typeof window[V.render] === 'function' ? Promise.resolve() : new Promise(function (res, rej) {
       var sc = document.createElement('script'); sc.src = (V.file || view) + '.js?t=' + (Date.now() / 60000 | 0);
       sc.onload = res; sc.onerror = function () { rej(new Error((V.file || view) + '.js ачаалагдсангүй')); }; document.head.appendChild(sc);
     });
-    return needR.then(function () { return Promise.all([typeof V.data === 'string' ? get(V.data, PQ) : xget(V.data)].concat(ex.map(function (x) { return x.p; }))); }).then(function (res) {
+    return needR.then(function () { return Promise.all([typeof V.data === 'string' ? get(V.data, PQ, mode) : xget(V.data, mode)].concat(ex.map(function (x) { return x.p; }))); }).then(function (res) {
+      var old = 0;
+      res.forEach(function (r) { if (r && r._cache) { old = Math.max(old, +r._cache.age || 0); delete r._cache; } });
+      gotAt = Date.now() - old * 1000; gotOld = mode === 'swr' && old > lim;
       var d = scrub(res[0] || {});
       ex.forEach(function (x, i) { if (res[i + 1]) d[x.name] = scrub(res[i + 1]); });
       var html;
@@ -484,7 +514,7 @@ function ssNav(on, themeQ) {
         .then(function () { SAY.busy = false; });
     });
     window.ssRefresh = function () { refresh(true); };
-    tick(); health();
+    whenSeen(function () { tick(); health(); });
     setInterval(tick, T); setInterval(health, 600000);
   }
 
@@ -495,17 +525,12 @@ function ssNav(on, themeQ) {
   function boot(attempt) {
     var warm = attempt === 0 ? unstash() : null;
     if (warm) {   // энэ табд өмнө нь зурсан хуудас: шууд харуулаад цаанаа шинэчилнэ
-      stale = true;
-      show(warm.html);
-      var rest = function () {
-        warmGuard();
-        warmChip('⟳ Шинэчилж байна… · ' + hhmm(warm.t) + '-ийн өгөгдөл', false);
-        warmRefresh(warm.t, 0);
-      };
-      if (document.body) rest(); else document.addEventListener('DOMContentLoaded', rest, { once: true });   /* GX: загвар/скрипт ачаалж байхад <body> хараахан үгүй */
+      shown = warm.html; show(warm.html); refreshing(warm.t);
       return;
     }
-    fetchAll().then(show, function (e) {
+    fetchAll('swr').then(function (html) { var at = gotAt, old = gotOld; shown = html; show(html); if (old) refreshing(at);
+      else if (document.prerendering) whenSeen(function () { if (Date.now() - at > okAge() * 1000) refreshing(at); });   /* далд бэлдсэн хуудсыг хэсэг хугацааны дараа нээвэл */
+    }, function (e) {
       var why = e && e.message ? String(e.message) : 'тодорхойгүй';
       if (why === 'key') return ask('Түлхүүр буруу байна.');
       // сүлжээ/серверийн түр алдаа: 2 удаа өөрөө дахин оролдоно (зурагчийн алдаанд дахин татахгүй)
@@ -535,6 +560,15 @@ function ssNav(on, themeQ) {
       });
     });
   }
+  /* SP1: файлын сан (sw.js) шинэ хувилбар татсан → бичиж/дарж байгаагүй бол өөрөө, эс бол товчоор шинэчилнэ */
+  if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function (e) {
+    if (e.data !== 'ssb-new' || document.getElementById('ssNew')) return;
+    var ua = navigator.userActivation, t0 = 0; try { t0 = +sessionStorage.getItem('ss_newver') || 0; } catch (er) { t0 = Date.now(); }
+    if (view !== 'new' && ua && !ua.hasBeenActive && performance.now() < 20000 && Date.now() - t0 > 60000) { try { sessionStorage.setItem('ss_newver', String(Date.now())); } catch (er) { /* private */ } location.reload(); return; }   /* дөнгөж нээсэн, юу ч дараагүй */
+    var b = document.createElement('button'); b.id = 'ssNew'; b.type = 'button'; b.textContent = '✦ Самбарын шинэ хувилбар бэлэн — дарж шинэчил';
+    b.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top,0px));z-index:9999;padding:10px 16px;border:0;border-radius:999px;background:#1f1a14;color:#f6a37f;font:700 13px/1.3 system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.35)';
+    b.onclick = function () { location.reload(); }; document.documentElement.appendChild(b);
+  });
   if (q.view === 'audit' && typeof window.ssAudit === 'function') { window.ssAudit({ VIEWS: VIEWS, xget: xget, scrub: scrub, q: q, put: GLASS ? show : null }); return; }   // блок BA: самбарын өөрийн шалгалт
   boot(0);
 })();
