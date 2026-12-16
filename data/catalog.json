@@ -81,16 +81,16 @@
         "M",
         "L",
         "XL",
-        "2XL"
+        "2XL",
+        "3XL",
+        "4XL"
       ],
       "sizePrices": [],
       "colors": [
-        "Хар",
-        "Хар хөх"
+        "Хар"
       ],
       "colorImages": [
-        "https://starshopping.mn/img/hantaaz-1-1200.webp",
-        "https://starshopping.mn/img/hantaaz-3-1200.webp"
+        "https://starshopping.mn/img/hantaaz-1-1200.webp"
       ],
       "sizeImages": [],
       "stock": 0,
@@ -103,7 +103,66 @@
       "deliveryPaidBy": "included",
       "fulfillment": "live",
       "shipsInDays": null,
-      "maxPerOrder": 5
+      "maxPerOrder": 5,
+      "saleUntil": null,
+      "variants": [
+        {
+          "size": "S",
+          "color": "Хар",
+          "image": "https://starshopping.mn/img/hantaaz-1-1200.webp",
+          "sku_id": "halaaguurtai-hantaaz-har-s",
+          "on_hand": 2,
+          "in_stock": true
+        },
+        {
+          "size": "M",
+          "color": "Хар",
+          "image": "https://starshopping.mn/img/hantaaz-1-1200.webp",
+          "sku_id": "halaaguurtai-hantaaz-har-m",
+          "on_hand": 2,
+          "in_stock": true
+        },
+        {
+          "size": "L",
+          "color": "Хар",
+          "image": "https://starshopping.mn/img/hantaaz-1-1200.webp",
+          "sku_id": "halaaguurtai-hantaaz-har-l",
+          "on_hand": 0,
+          "in_stock": false
+        },
+        {
+          "size": "XL",
+          "color": "Хар",
+          "image": "https://starshopping.mn/img/hantaaz-1-1200.webp",
+          "sku_id": "halaaguurtai-hantaaz-har-xl",
+          "on_hand": 5,
+          "in_stock": true
+        },
+        {
+          "size": "2XL",
+          "color": "Хар",
+          "image": "https://starshopping.mn/img/hantaaz-1-1200.webp",
+          "sku_id": "halaaguurtai-hantaaz-har-2xl",
+          "on_hand": 2,
+          "in_stock": true
+        },
+        {
+          "size": "3XL",
+          "color": "Хар",
+          "image": "https://starshopping.mn/img/hantaaz-1-1200.webp",
+          "sku_id": "halaaguurtai-hantaaz-har-3xl",
+          "on_hand": 11,
+          "in_stock": true
+        },
+        {
+          "size": "4XL",
+          "color": "Хар",
+          "image": "https://starshopping.mn/img/hantaaz-1-1200.webp",
+          "sku_id": "halaaguurtai-hantaaz-har-4xl",
+          "on_hand": 5,
+          "in_stock": true
+        }
+      ]
     },
     {
       "slug": "rgb-bulangiin-gerel",
@@ -125,7 +184,21 @@
       "fulfillment": "test",
       "shipsInDays": 14,
       "maxPerOrder": 3,
-      "active": true
+      "active": true,
+      "saleUntil": null,
+      "variants": [
+        {
+          "size": null,
+          "color": "120 см · апп + пульт",
+          "image": null,
+          "sku_id": "rgb-gerel-120",
+          "on_hand": null,
+          "in_stock": true
+        }
+      ],
+      "colors": [
+        "120 см · апп + пульт"
+      ]
     },
     {
       "slug": "rs5-togloomyn-konsol",
@@ -149,7 +222,21 @@
       "fulfillment": "preorder",
       "shipsInDays": 14,
       "maxPerOrder": 2,
-      "active": true
+      "active": true,
+      "saleUntil": null,
+      "variants": [
+        {
+          "size": null,
+          "color": "128GB · 40,000 тоглоом",
+          "image": null,
+          "sku_id": "rs5-128gb",
+          "on_hand": null,
+          "in_stock": true
+        }
+      ],
+      "colors": [
+        "128GB · 40,000 тоглоом"
+      ]
     },
     {
       "slug": "mashiny-haalganii-gerel",
@@ -177,7 +264,104 @@
       "fulfillment": "live",
       "shipsInDays": null,
       "maxPerOrder": 2,
-      "active": true
+      "active": true,
+      "saleUntil": "2026-12-19T15:59:59+00:00",
+      "variants": [
+        {
+          "size": null,
+          "color": "Lexus · Далавч",
+          "image": "https://starshopping.mn/img/dl-l1-1200.webp",
+          "sku_id": "door-light-lexus",
+          "on_hand": 8,
+          "in_stock": true
+        },
+        {
+          "size": null,
+          "color": "Toyota · Далавч",
+          "image": "https://starshopping.mn/img/dl-t1-1200.webp",
+          "sku_id": "door-light-toyota",
+          "on_hand": 12,
+          "in_stock": true
+        },
+        {
+          "size": null,
+          "color": "Crown · Далавч",
+          "image": "https://starshopping.mn/img/dl-c1-1200.webp",
+          "sku_id": "door-light-crown",
+          "on_hand": 25,
+          "in_stock": true
+        },
+        {
+          "size": null,
+          "color": "Toyota · Од",
+          "image": "https://starshopping.mn/img/dl-t2-1200.webp",
+          "sku_id": "door-light-toyota-od",
+          "on_hand": 29,
+          "in_stock": true
+        },
+        {
+          "size": null,
+          "color": "Toyota · Зураас",
+          "image": "https://starshopping.mn/img/dl-t3-1200.webp",
+          "sku_id": "door-light-toyota-zuraas",
+          "on_hand": 32,
+          "in_stock": true
+        },
+        {
+          "size": null,
+          "color": "Crown · Од",
+          "image": "https://starshopping.mn/img/dl-c2-1200.webp",
+          "sku_id": "door-light-crown-od",
+          "on_hand": 27,
+          "in_stock": true
+        },
+        {
+          "size": null,
+          "color": "Crown · Ралли",
+          "image": "https://starshopping.mn/img/dl-c3-1200.webp",
+          "sku_id": "door-light-crown-ralli",
+          "on_hand": 26,
+          "in_stock": true
+        },
+        {
+          "size": null,
+          "color": "Lexus · Ралли",
+          "image": "https://starshopping.mn/img/dl-l2-1200.webp",
+          "sku_id": "door-light-lexus-ralli",
+          "on_hand": 18,
+          "in_stock": true
+        },
+        {
+          "size": null,
+          "color": "Lexus · Сум",
+          "image": "https://starshopping.mn/img/dl-l3-1200.webp",
+          "sku_id": "door-light-lexus-sum",
+          "on_hand": 19,
+          "in_stock": true
+        }
+      ],
+      "colors": [
+        "Lexus · Далавч",
+        "Toyota · Далавч",
+        "Crown · Далавч",
+        "Toyota · Од",
+        "Toyota · Зураас",
+        "Crown · Од",
+        "Crown · Ралли",
+        "Lexus · Ралли",
+        "Lexus · Сум"
+      ],
+      "colorImages": [
+        "https://starshopping.mn/img/dl-l1-1200.webp",
+        "https://starshopping.mn/img/dl-t1-1200.webp",
+        "https://starshopping.mn/img/dl-c1-1200.webp",
+        "https://starshopping.mn/img/dl-t2-1200.webp",
+        "https://starshopping.mn/img/dl-t3-1200.webp",
+        "https://starshopping.mn/img/dl-c2-1200.webp",
+        "https://starshopping.mn/img/dl-c3-1200.webp",
+        "https://starshopping.mn/img/dl-l2-1200.webp",
+        "https://starshopping.mn/img/dl-l3-1200.webp"
+      ]
     }
   ],
   "bundles": [],
