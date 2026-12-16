@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#fbf7f0">
+<meta name="theme-color" content="#ffffff">
 <script>
 /* Which screen this address asks for, decided before anything is painted.
    Every view but the home one is hidden in the markup, so a product link used
@@ -30,6 +30,32 @@
      start only after it. The promises are picked up by script.js (`__ss`);
      a rejection here is caught there too, so nothing is left unhandled. */
   window.__ss = {};
+  /* NH (2026-12-16): the cover. One scene — the bag and the star on the ledge —
+     in four lights. A first visit sees the day one. Someone who comes back
+     (30 minutes or more later) meets the same scene in the light that is over
+     Ulaanbaatar now, and never the one they saw last time. What is kept on the
+     phone is a visit count, the last light and the time; nothing about them.
+     `?cover=night` and `?visit=2` on the address show a given state. */
+  window.ssCover = (function () {
+    var q = new URLSearchParams(location.search), v = { n: 0 }, now = Date.now(), name = "day";
+    try { v = JSON.parse(localStorage.getItem("ss_seen")) || v; } catch (e) { /* refused or unreadable */ }
+    var back = v.n > 0 && now - (v.t || 0) > 18e5, n = (v.n || 0) + (back || !v.n ? 1 : 0);
+    if (Number(q.get("visit")) > 0) { n = Number(q.get("visit")); back = n > 1; }
+    if (n > 1) {
+      var d = new Date(now + 288e5), h = d.getUTCHours() + d.getUTCMinutes() / 60, mo = d.getUTCMonth();
+      var len = 12 + 3.8 * Math.sin((2 * Math.PI * ((now / 864e5) % 365.25 - 80)) / 365.25); // daylight hours at 48°N
+      var up = 12.9 - len / 2, down = 12.9 + len / 2, winter = mo > 9 || mo < 3;
+      var other = winter ? "snow" : "day";
+      var set = h < up - 0.5 || h > down + 0.5 ? ["night", other] : h < up + 2 ? ["morn", other] : winter ? ["snow", "day", "morn"] : ["day", "morn"];
+      name = back || !v.c ? (set[0] === v.c ? set[1] : set[0]) : v.c;
+    }
+    if (/^(day|morn|night|snow)$/.test(q.get("cover") || "")) name = q.get("cover");
+    try { v.n = n; v.t = now; v.c = name; if (!q.get("visit") && !q.get("cover")) localStorage.setItem("ss_seen", JSON.stringify(v)); } catch (e) { /* a private window simply has no memory */ }
+    var tall = window.matchMedia && matchMedia("(max-width:700px)").matches;
+    var base = "assets/home/cover-" + name;
+    return { name: name, visit: n, wide: base + ".webp", tall: base + "-t.webp", src: base + (tall ? "-t.webp" : ".webp") };
+  })();
+  document.documentElement.setAttribute("data-cover", window.ssCover.name);
   try {
     window.__ss.copy = fetch("data/catalog.json", { cache: "no-cache" });
     window.__ss.copy.catch(function () {});
@@ -54,15 +80,9 @@
       } catch (e) { /* no note, no head start — nothing else changes */ }
     }
   } else {
-    /* the hero photograph is the first thing a front-door visitor sees, so
-       it is started before the parser reaches the markup — but only for
-       them: a product link never shows it. The motion library is the same:
-       only the front door scrolls into the lens, so only the front door
-       fetches it; script.js attaches it once it is on hand (`loadMotion`). */
-    hint("preload", "assets/hero-camera.webp", "image");
-    // the two words beside it are set in their own face on a phone (style.css,
-    // .hero__word); a product link never shows them, so only the door asks
-    hint("preload", "assets/fonts/anton-latin.woff2", "font");
+    /* the cover is the first thing a front-door visitor sees, so it is started
+       before the parser reaches the markup — but only for them */
+    hint("preload", window.ssCover.src, "image");
   }
 })();
 </script>
@@ -77,7 +97,7 @@
 <meta name="facebook-domain-verification" content="sd64u3jsc8d6ozm1ekpbwswezukywj" />
 <link rel="icon" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/favicon.png">
-<link rel="stylesheet" href="style.css?v=20261211bn">
+<link rel="stylesheet" href="style.css?v=20261216nh">
 
 <!-- A product address carries its own tags on its own page under /p/. These are
      the fallback for the shop's front door, and for the in-shop address a
@@ -97,11 +117,9 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<!-- the hero photo and the display face are the first things anyone sees;
-     start them before the parser reaches the markup rather than after the
-     stylesheet resolves -->
-<link rel="preload" as="font" type="font/woff2" href="assets/fonts/geologica-cyr.woff2" crossorigin>
-<link rel="preload" as="font" type="font/woff2" href="assets/fonts/geologica-latin.woff2" crossorigin>
+<!-- the text face, started before the stylesheet resolves -->
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-cyrillic.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin.woff2" crossorigin>
 
 <!-- Meta Pixel -->
 <script>
@@ -119,17 +137,12 @@ src="https://www.facebook.com/tr?id=1409055724744932&ev=PageView&noscript=1"/></
 <body>
 
 <!-- fixed chrome ------------------------------------------------------- -->
-<header class="topbar">
-  <a class="brand" href="#/">
-    <img class="brand__mark" src="assets/logo-mark.webp" alt="">
-    <span class="brand__name">Starshopping</span>
-  </a>
-  <div class="topbar__icons">
-    <button class="icon-btn" aria-label="Хайх">⌕</button>
-    <button class="icon-btn icon-btn--wide" id="helpBtn" aria-expanded="false">
-      <span aria-hidden="true">☎</span>
-      <span class="icon-btn__text">Хүргэлтийн лавлах</span>
-    </button>
+<header class="bar" id="bar">
+  <button class="bar__ic" id="menuBtn" aria-label="Цэс нээх" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <a class="bar__mark" id="barMark" href="#/" aria-label="Starshopping, нүүр хуудас"><span class="w3"><img src="assets/home/word.webp" width="1200" height="213" alt="STARSHOPPING"></span></a>
+  <div class="bar__r">
+    <button class="bar__ic" id="findBtn" aria-label="Хайх"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+    <button class="bar__ic" id="helpBtn" aria-label="Хүргэлтийн лавлах" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.500h3l1.600 4.400-2 1.600a12 12 0 0 0 5.900 5.900l1.600-2 4.400 1.600v3a2 2 0 0 1-2.200 2A16.600 16.600 0 0 1 4 5.700 2 2 0 0 1 6 3.500z"/></svg></button>
   </div>
 
   <div class="helppop" id="helpPop" hidden>
@@ -137,7 +150,7 @@ src="https://www.facebook.com/tr?id=1409055724744932&ev=PageView&noscript=1"/></
          the courier's to answer (Nexpress, since 2026-10-30); what was ordered, is ours.
          The same pair is in script.js as COURIER and ORDER_LINE. /track/ shows the
          parcel's progress from our own data (order_track RPC). -->
-    <a class="helppop__track" href="/track/">📦 Захиалгаа хянах →</a>
+    <a class="helppop__track" href="/track/">Захиалгаа хянах →</a>
     <span class="helppop__title">Хүргэлтийн лавлах · Nexpress</span>
     <a href="tel:72001991">7200-1991</a>
     <span class="helppop__note">Хүргэлтийн явц, хугацаа лавлах</span>
@@ -146,199 +159,48 @@ src="https://www.facebook.com/tr?id=1409055724744932&ev=PageView&noscript=1"/></
   </div>
 </header>
 
-<nav class="rail" id="rail" aria-label="Хуудасны явц">
-  <button class="rail__line is-active" data-goto="hero" aria-label="Нүүр"></button>
-  <button class="rail__line" data-goto="cats" aria-label="Категори"></button>
-</nav>
-
-<aside class="edge" id="edge" aria-hidden="true">
-  <span>ШИНЭ ЦУГЛУУЛГА 2026 · ШИНЭ ЦУГЛУУЛГА 2026</span>
+<div class="shade" id="shade"></div>
+<aside class="menu" id="menu" aria-label="Цэс" inert>
+  <div class="menu__top"><span>Цэс</span><button class="bar__ic" id="menuX" aria-label="Хаах"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <label class="menu__find"><span class="sr-only">Бараа хайх</span><input id="findIn" type="search" placeholder="Бараа хайх" autocomplete="off" enterkeyhint="search"></label>
+  <div id="findOut" aria-live="polite"></div>
+  <nav id="menuNav">
+    <a class="menu__l" href="#/" data-cat="all">Бүх бараа</a>
+    <div id="menuCats"></div>
+    <a class="menu__l" href="/track/">Захиалга хянах</a>
+    <a class="menu__l" href="#/policy/delivery">Хүргэлт</a>
+    <a class="menu__l" href="#/policy/contact">Холбоо барих</a>
+  </nav>
 </aside>
 
 <main>
 
   <!-- ============================ HOME ============================ -->
   <div class="view" id="viewHome">
-    <!-- The door: the camera, the black of its lens and the categories are
-         three layers on one stage that stays put while the visitor scrolls a
-         track three screens long. script.js (buildHomeMotion) plays the dive
-         along that track; without it the layers simply stack, hero then
-         categories, as ordinary sections. -->
-    <div class="door" id="door">
-    <div class="door__stage">
-    <section class="hero" id="hero">
-      <div class="hero__inner">
-        <span class="hero__word hero__word--back" style="--chars:4">STAR</span>
-        <div class="hero__cam">
-          <!-- Held in a template rather than written straight into the page:
-               the browser's preload scanner reads `srcset` off the raw markup
-               before any script or stylesheet has had a say, and on WebKit it
-               fetched this 229KB photograph for a product link that never
-               shows it. Nothing inside a template is fetched. The script right
-               after stamps it out for the front door, synchronously, while the
-               parser is still here — so that visitor sees the camera exactly
-               when they did before (the preload above has already brought it
-               in). A product link leaves it here; script.js stamps it the
-               moment someone actually navigates home (`ensureHero`). -->
-          <template id="heroPic">
-            <picture>
-              <source srcset="assets/hero-camera.webp" type="image/webp">
-              <img src="assets/hero-camera.png" alt="Онцлох бүтээгдэхүүн — камер" fetchpriority="high">
-            </picture>
-          </template>
-          <script>
-            if (!document.documentElement.hasAttribute("data-route")) {
-              var heroPic = document.getElementById("heroPic");
-              heroPic.parentNode.insertBefore(heroPic.content.cloneNode(true), heroPic);
-            }
-          </script>
-        </div>
-        <span class="hero__word hero__word--front" style="--chars:8">SHOPPING</span>
-        <div class="hero__veil"></div>
-      </div>
-      <span class="hero__cue">доош гүйлгэнэ үү</span>
-    </section>
-
-    <div class="door__lens" aria-hidden="true"></div>
-    <section class="cats" id="cats" aria-labelledby="catsTitle">
-      <div class="cats__emerge">
-        <div class="cats__head">
-          <h2 class="cats__eyebrow" id="catsTitle">КАТЕГОРИ</h2>
-          <span class="cats__sum" id="catsSum"></span>
-        </div>
-        <!-- One tile per category, every category at once; built by
-             renderCategories() in script.js from the catalogue. Until the
-             catalogue arrives the grid is empty and the stage shows the page
-             colour, which is how the shelf has always begun. -->
-        <nav class="tiles" id="catsStage" aria-label="Бүх категори"></nav>
-      </div>
-    </section>
-    </div>
-    </div>
+    <!-- The cover's address depends on the visit (head script), so its markup is
+         written by the script below: only the one picture shown is fetched, and
+         a product link, which never shows it, fetches none. -->
+    <section class="hero" id="hero"><a href="#/" data-cat="all" aria-label="Бүх бараа үзэх"></a></section>
     <script>
-    /* The door's own driver. It lives here, in the page, and uses no library,
-       because of what a first visit looked like: the shop's script arrives
-       late on a slow line and the motion library later still, and the visitor
-       had begun to scroll before either — down an ordinary long page, camera
-       then categories — which then rebuilt itself into the track under their
-       thumb and would not scroll back. On a second visit everything was cached
-       and it looked fine, which is how it went unnoticed.
-       Now the stage is sticky from the first paint and the dive follows the
-       scroll from this script, which has nothing to wait for. Each frame sets
-       a few custom properties on #door; style.css turns them into transforms
-       and opacity, so the browser composites and lays nothing out again.
-       script.js only listens (window.ssDoor) to learn when the categories are
-       in, and asks for a re-measure when it shows the front door again. */
-    (function () {
-      var door = document.getElementById("door");
-      if (!door) return;
-      var stage = door.firstElementChild;
-      var lens = door.querySelector(".door__lens");
-      var hero = document.getElementById("hero");
-      var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-      var sticky = window.CSS && CSS.supports && (CSS.supports("position", "sticky") || CSS.supports("position", "-webkit-sticky"));
-      if (reduce || !sticky || !stage || !lens || !hero) return; // the two sections simply follow one another
-      door.classList.add("door--motion");
-
-      /* The same numbers as style.css: the camera grows to 2.4 (the size at
-         which an iPhone still draws the photograph whole), the lens glass is
-         0.29 of the picture's width and sits at --lens-x / --lens-y. */
-      var CAM = 2.4, PUPIL = 0.29, LX = 0.598, LY = 0.895;
-      var cam = null, camW = -1, pupil = 0, cover = 0;
-      var target = 0, shown = -1, raf = 0, inside = false, atEnd = false, hooks = [];
-      var set = function (k, v) { door.style.setProperty(k, v); };
-      var seg = function (p, a, b) { return p <= a ? 0 : p >= b ? 1 : (p - a) / (b - a); };
-      var inOut = function (t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; };
-      var sqIn = function (t) { return t * t; };
-      var sqOut = function (t) { return 1 - (1 - t) * (1 - t); };
-
-      /* Where the lens sits before any transform (offset* never include one)
-         and how far it must travel to the middle of the stage; the disc's
-         size as the pupil and as the whole screen. The photograph has no width
-         until its file has arrived, so this is repeated until it does. */
-      function measure() {
-        if (!cam) {
-          cam = document.querySelector(".hero__cam img");
-          if (cam) cam.addEventListener("load", refresh, { once: true });
-        }
-        var w = cam ? cam.offsetWidth : 0;
-        if (!w) return;
-        var h = cam.offsetHeight, x = 0, y = 0, el = cam;
-        while (el && el !== hero) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; }
-        set("--door-lx", (stage.clientWidth / 2 - (x + w * LX)).toFixed(1) + "px");
-        set("--door-ly", (stage.clientHeight / 2 - (y + h * LY)).toFixed(1) + "px");
-        pupil = (w * PUPIL * CAM) / lens.offsetWidth;
-        cover = (Math.hypot(stage.clientWidth, stage.clientHeight) * 1.08) / lens.offsetWidth;
-        camW = w;
-      }
-      function progress() {
-        var track = door.offsetHeight - stage.offsetHeight;
-        if (track <= 0) return 0;
-        return Math.min(1, Math.max(0, -door.getBoundingClientRect().top / track));
-      }
-      function render(p) {
-        set("--door-c", inOut(seg(p, 0, 0.5)).toFixed(4));          // camera: grows, lens to the middle
-        set("--door-w", seg(p, 0.03, 0.33).toFixed(3));              // the two words fade
-        set("--door-q", seg(p, 0, 0.1).toFixed(3));                  // the scroll cue
-        set("--door-lo", seg(p, 0.49, 0.51).toFixed(2));             // the disc appears, inside the glass
-        set("--door-ds", (pupil + (cover - pupil) * sqIn(seg(p, 0.5, 0.77))).toFixed(3)); // and grows past the corners
-        set("--door-cv", p >= 0.77 ? "hidden" : "visible");          // the photograph is released
-        set("--door-k", sqOut(seg(p, 0.7, 0.98)).toFixed(4));        // the categories come out of the black
-        var now = p > 0.7;
-        if (now !== inside) {
-          inside = now;
-          door.classList.toggle("is-in", now);
-          for (var i = 0; i < hooks.length; i++) hooks[i](now);
-        }
-        /* fully out (the categories' own fade ends at 0.98): only from here
-           may a list of tiles too long for the screen scroll by itself —
-           any earlier, a finger on it would scroll the list and leave the
-           dive standing (style.css, .cats__emerge) */
-        var end = p >= 0.98;
-        if (end !== atEnd) {
-          atEnd = end;
-          door.classList.toggle("is-end", end);
-        }
-      }
-      /* The drawn position eases towards the scrolled one over a few frames —
-         the softness a scrubbed timeline had — and the loop stops when they meet. */
-      function tick() {
-        raf = 0;
-        if (!door.offsetHeight) return; // the front door is hidden
-        if (!cam || cam.offsetWidth !== camW) measure();
-        var d = target - shown;
-        if (shown < 0 || Math.abs(d) < 0.0015) shown = target; else shown += d * 0.22;
-        render(shown);
-        if (shown !== target) raf = requestAnimationFrame(tick);
-      }
-      /* Every wake asks for a fresh frame and lets go of the one still
-         pending. A frame asked for while the page was not being shown (a tab
-         opened in the background, a link opening behind the app that sent it)
-         can wait indefinitely, and a single such handle, kept as "already
-         asked", used to stop every later wake: the door then never drew, and
-         the tiles — which rise only on its word — stayed invisible. */
-      function wake() {
-        target = progress();
-        if (raf) cancelAnimationFrame(raf);
-        raf = requestAnimationFrame(tick);
-      }
-      function refresh() { camW = -1; shown = -1; wake(); }
-
-      addEventListener("scroll", wake, { passive: true });
-      addEventListener("resize", refresh);
-      addEventListener("orientationchange", refresh);
-      addEventListener("load", refresh);
-      /* shown again after a spell in the background: measure and draw afresh */
-      document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
-      window.ssDoor = {
-        refresh: refresh,
-        onInside: function (fn) { hooks.push(fn); },
-        get inside() { return inside; },
-        get progress() { return shown < 0 ? target : shown; }
+      window.ssHero = function () {
+        var a = document.querySelector("#hero a"), c = window.ssCover;
+        if (!a || a.firstChild || !c) return;
+        a.innerHTML = '<picture><source media="(max-width:700px)" srcset="' + c.tall + '"><img src="' + c.wide +
+          '" alt="starshopping нэртэй цаасан уут, дотроос нь гарсан мөнгөлөг зураас од болж төгсөнө" fetchpriority="high"></picture>';
       };
-      refresh();
-    })();
+      if (!document.documentElement.hasAttribute("data-route")) ssHero();
     </script>
+    <section class="shop" id="shop">
+      <h2 class="shop__t" id="shopTitle">Бүх бараа</h2>
+      <p class="shop__n" id="shopCount" aria-live="polite"></p>
+      <nav class="shop__cats" id="shopCats" aria-label="Ангилал"></nav>
+      <div class="goods" id="goods"></div>
+    </section>
+    <section class="band" id="band" aria-label="Онцлох бараа" hidden></section>
+    <section class="use" id="use" hidden>
+      <h2 class="shop__t">Хэрэглээнд</h2>
+      <div class="use__strip" id="useStrip" tabindex="0" aria-label="Хэрэглээний зургууд"></div>
+    </section>
   </div>
 
   <!-- ========================== CATEGORY ========================== -->
@@ -347,7 +209,7 @@ src="https://www.facebook.com/tr?id=1409055724744932&ev=PageView&noscript=1"/></
       <a class="back" href="#/">← Нүүр</a>
       <h1 class="page__title" id="catTitle"></h1>
       <span class="page__meta" id="catMeta"></span>
-      <div class="plist" id="plist"></div>
+      <div class="goods" id="plist"></div>
     </div>
   </div>
 
@@ -380,7 +242,6 @@ src="https://www.facebook.com/tr?id=1409055724744932&ev=PageView&noscript=1"/></
   var r = document.documentElement.getAttribute("data-route");
   if (!r) return;
   document.getElementById("viewHome").hidden = true;
-  document.getElementById("rail").hidden = true;
   if (r === "p") {
     document.getElementById("viewProduct").hidden = false;
     document.getElementById("pdp").innerHTML =
@@ -394,30 +255,28 @@ src="https://www.facebook.com/tr?id=1409055724744932&ev=PageView&noscript=1"/></
 </script>
 
 <footer class="foot">
-  <div class="foot__inner">
-    <a class="foot__brand" href="#/">
-      <img src="assets/logo-mark.webp" alt="">
-      <span>Starshopping</span>
-    </a>
-    <nav class="foot__links">
+  <div class="foot__in">
+    <nav><b>Туслах</b>
+      <a href="/track/">Захиалга хянах</a>
       <a href="#/policy/delivery">Хүргэлтийн нөхцөл</a>
       <a href="#/policy/refund">Буцаалтын бодлого</a>
-      <a href="#/policy/terms">Үйлчилгээний нөхцөл</a>
-      <a href="#/policy/privacy">Нууцлалын бодлого</a>
+    </nav>
+    <nav><b>Холбоо барих</b>
+      <a href="tel:95505717">Захиалга · 9550-5717</a>
+      <a href="tel:72001991">Хүргэлт · 7200-1991</a>
       <a href="#/policy/contact">Холбоо барих</a>
     </nav>
-    <p class="foot__note">
-      ✉ Ariunbold.agency@gmail.com<br>
-      © <span id="year"></span> Starshopping
-    </p>
+    <nav><b>Мэдээлэл</b>
+      <a href="#/policy/terms">Үйлчилгээний нөхцөл</a>
+      <a href="#/policy/privacy">Нууцлалын бодлого</a>
+    </nav>
+    <p class="foot__note">✉ Ariunbold.agency@gmail.com<br>© <span id="year"></span> Starshopping</p>
   </div>
+  <div class="foot__big"><span class="w3"><img loading="lazy" src="assets/home/word.webp" width="1200" height="213" alt="STARSHOPPING"></span></div>
 </footer>
 
-<!-- No motion library any more. The dive into the lens is driven by the small
-     script beside the door above, with nothing to download first — see it for
-     why. vendor/gsap + ScrollTrigger are left on disk, unused. -->
-<script src="script.js?v=20261216lx" defer></script>
-<!-- v4 · хөдөлдөг өнгөний дэвсгэр (WebGL, бүх хуудасны ард); ?nodither унтраана -->
-<script src="dither.js" defer></script>
+<script src="script.js?v=20261216nh" defer></script>
+<!-- NH: толгой, хөлийн 3D үг. Сан байхгүй; WebGL үгүй бол зураг нь хэвээр үлдэнэ -->
+<script src="word3d.js?v=1" defer></script>
 </body>
 </html>

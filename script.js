@@ -1,17 +1,6 @@
-/* No motion library. The dive into the lens is driven by a small script in
-   index.html, beside the door itself (window.ssDoor), with nothing to download
-   first — a first visit used to scroll an ordinary long page while GSAP was
-   still on its way, and the page then rebuilt itself under the visitor's
-   thumb. This file only asks the driver to measure again when the front door
-   is shown, and listens to it to know when the categories are in. */
-const refreshMotion = () => {
-  if (window.ssDoor) ssDoor.refresh();
-};
-
-/* A reload normally restores the previous scroll position. The front door
-   would then open half-way into the dive — the camera blown up and the type
-   gone — before the visitor has touched anything. Opting out of scroll
-   restoration makes every load begin from a known state. */
+/* A reload normally restores the previous scroll position, before the goods
+   that give the page its height have been drawn. Positions are kept and put
+   back by `route` below, once there is something to scroll to. */
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 
 /* An instant scroll to a height, whatever html { scroll-behavior: smooth }
@@ -1113,171 +1102,252 @@ function stopFrames() {
 }
 
 /* ========================================================================
-   HOME · categories — one tile each, all at once
+   HOME · NH (2026-12-16, эзэн баталсан): ковер → шүүлттэй бараа → хоёр зураг → хэрэглээ
    ===================================================================== */
-const catsStage = document.getElementById("catsStage");
-const catsSum = document.getElementById("catsSum");
+const COVER = window.ssCover || { name: "day", visit: 1 };
+const RETURNING = COVER.visit > 1;
 
-/* The category artwork is drawn into the home view whenever the catalogue
-   lands, home or not — and a hidden <img> with a `src` is fetched all the
-   same: measured at 115KB of category pictures downloaded on a product link
-   that never shows them. While the home view is hidden the address waits in
-   `data-src`; entering home wakes them (`wakeHome`). */
-function wakeHome() {
-  if (!catsStage) return;
-  catsStage.querySelectorAll("img[data-src]").forEach((img) => {
-    img.src = img.dataset.src;
-    delete img.dataset.src;
-  });
-}
+/* Барааны зураг. `cut` цагаан дэвсгэртэй, `scene` ковертой нэг ертөнцөд буулгасан, `use` бодит хэрэглээ.
+   Анх орсон хүнд `cut`, дахин орсон хүнд `scene` түрүүлнэ. Энд байхгүй бараа каталогийн зургаараа гарна,
+   тэгэхээр шинэ бараа нэмэхэд энд юу ч бичихгүй байж болно. `z` = цагаан зайг нь нөхөх томруулалт. */
+const ART = {
+  "Halaaguurtai-hantaaz": { cut: "img/hantaaz-cut-1200.webp", z: 1.42, scene: "assets/home/hantaaz.webp", use: ["img/hantaaz-4-1200.webp"] },
+  "mashiny-haalganii-gerel": { cut: "assets/home/cut-door.jpg", scene: "assets/home/door.webp", use: ["assets/home/use-car.jpg"] },
+  "rs5-togloomyn-konsol": { cut: "assets/home/cut-rs5.jpg", z: 1.06, scene: "assets/home/rs5.webp", use: ["img/rs5-4-1200.webp"] },
+  "rgb-bulangiin-gerel": { cut: "img/rgb-lamp.webp", scene: "assets/home/rgb.webp", use: ["img/rgb-gerel-3-1200.webp", "img/rgb-gerel-2-1200.webp", "img/rgb-gerel-4-1200.webp"] },
+};
 
-/* Every category on one screen, as tiles. The ring this replaces showed one
-   category at a time and asked the visitor to turn it; in the studies behind
-   that pattern about one visitor in a hundred ever does, and most of those
-   only see the first. Here there is nothing to operate: look, tap.
+/* Барааны хуудасны зургийн эгнээ. Дэлгүүр дотроос орсон хүнд ковертой нэг ертөнцийн зураг түрүүлж,
+   уур амьсгал нь тасрахгүй. Зараас шууд орсон хүнд зар дээр харсан зураг нь эхэндээ хэвээр (p/ карт
+   яг тэр зургийг урьдчилж татсан байдаг), үзэмжийн зураг хоёрдугаарт орно. */
+let cameFromShop = false;
+const galleryOf = (p) => {
+  const scene = ART[p.slug] && ART[p.slug].scene;
+  if (!scene) return p.images;
+  return cameFromShop || !p.images.length ? [scene, ...p.images] : [p.images[0], scene, ...p.images.slice(1)];
+};
 
-   A phone gets two columns: the first tile runs across both, and so does a
-   last tile that would otherwise stand alone in its row. A wide screen lays
-   the lot in one row of up to four, or two rows of three (`--cols`).
+/* «ХӨГЖИМ» → «Хөгжим»: ангиллын нэр хүснэгтэд том, жижиг холилдсон байдаг. */
+const niceName = (n) => {
+  const t = String(n || "").trim();
+  return t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
+};
 
-   A category the sheet marks active is shown once it has something to sell
-   (LX); only when nothing at all is on the shelf are the empty ones drawn,
-   quieter and not a link, saying «УДАХГҮЙ». The counts are real. */
-function renderCategories() {
-  /* The host caches each file for ten minutes on its own clock, so for a few
-     minutes after a deploy a visitor can hold a fresh script against a page
-     from before the tiles. Drawing nothing is better than throwing here,
-     which would take the whole catalogue paint down with it. */
-  if (!catsStage) return;
-  const shelves = DB.categories.filter((c) => c.active !== false).sort((a, b) => (a.order || 0) - (b.order || 0));
-  /* LX (2026-12-16, эзэн «loss барааг сайтаас бүгдийг хас»): бараагүй ангилал нүүрт гарахгүй — хавтангийнх нь
-     зураг зогссон барааны зураг байсан. Бараа нэмэгдмэгц ангилал өөрөө буцаж гарна. Каталог ирээгүй үед л бүгд үлдэнэ. */
-  const stocked = shelves.filter((c) => productsIn(c.slug).length);
-  const cats = stocked.length ? stocked : shelves;
-  const n = cats.length;
-  const counts = cats.map((c) => productsIn(c.slug).length);
-  const goods = counts.reduce((sum, x) => sum + x, 0);
+/* Өмнөх орохдоо хараагүй барааг «Шинэ» гэж тэмдэглэнэ. Утсанд зөвхөн барааны нэр (slug) хадгална. */
+const seenBefore = (() => {
+  try { return JSON.parse(localStorage.getItem("ss_goods")) || []; } catch (e) { return []; }
+})();
+const isNew = (p) => RETURNING && seenBefore.length > 0 && !seenBefore.includes(p.slug);
+const rememberGoods = () => {
+  if (!liveLoaded) return;
+  try { localStorage.setItem("ss_goods", JSON.stringify([...new Set([...seenBefore, ...liveGoods().map((p) => p.slug)])].slice(-200))); } catch (e) { /* private window */ }
+};
+const liveGoods = () => DB.products.filter((p) => p.active !== false);
 
-  catsStage.innerHTML = "";
-  if (catsSum) catsSum.textContent = n ? `${n} ангилал · ${goods} бараа` : "";
-  catsStage.style.setProperty("--cols", String(n <= 4 ? Math.max(n, 1) : n <= 6 ? 3 : 4));
+/* Картууд дэлгэцэнд орж ирэхдээ зөөлөн гарна. Хуудас зурагдахгүй байгаа үед (арын таб) шууд харагдана. */
+const riser = "IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches
+  ? new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.remove("is-off"); riser.unobserve(e.target); }
+    }), { rootMargin: "0px 0px -6% 0px" })
+  : null;
 
-  cats.forEach((c, i) => {
-    const count = counts[i];
-    const tile = document.createElement(count ? "a" : "span");
-    // the first; and the last when it would otherwise be the odd one out
-    const wide = i === 0 || (i === n - 1 && n % 2 === 0);
-    tile.className = "tile" + (wide ? " tile--wide" : "") + (count ? "" : " tile--soon");
-    if (count) tile.href = `#/c/${encodeURIComponent(c.slug)}`;
-    tile.style.setProperty("--i", String(i));
-    const photo = photoSrc(c.image);
-    tile.innerHTML = `
-      <span class="tile__count">${count ? `${count} БАРАА` : "УДАХГҮЙ"}</span>
-      <span class="tile__img"><img ${views.home.hidden ? "data-src" : "src"}="${esc(photo.src)}" data-fallback="${esc(photo.fallback)}" alt=""></span>
-      <span class="tile__name">${esc(c.name)}</span>
-      ${count ? '<span class="tile__go" aria-hidden="true">→</span>' : ""}`;
-    catsStage.appendChild(tile);
-  });
-}
-
-/* ========================================================================
-   HOME · motion
-   ===================================================================== */
-const heroEl = document.getElementById("hero");
-/* The camera photograph lives in a <template> until the front door needs it
-   (index.html explains why), so on a product link there is no image here yet.
-   `ensureHero` stamps it out the first time home is shown; until then this is
-   null and nothing below may touch it. */
-let camImg = document.querySelector(".hero__cam img");
-function ensureHero() {
-  if (camImg) return;
-  const tpl = document.getElementById("heroPic");
-  if (tpl) tpl.parentNode.insertBefore(tpl.content.cloneNode(true), tpl);
-  camImg = document.querySelector(".hero__cam img");
-}
-let doorHooked = false; // the driver's "categories are in" signal is wired once
-
-/* Reached only with ?diag on the address, and never by a customer. A band of
-   bare background appears under the camera part-way through the zoom on a real
-   phone and on no desktop, and two fixes reasoned from a desk have already
-   missed. This reports the real geometry from the real device as it scrolls:
-   how tall the pinned hero actually is, where the photograph's bottom edge sits,
-   and how much of the screen is left bare beneath it. */
-if (/(^|[?&])diag/.test(location.search)) {
-  const box = document.createElement("div");
-  box.style.cssText =
-    "position:fixed;left:6px;right:6px;top:6px;z-index:9999;pointer-events:none;" +
-    "background:rgba(251,247,240,.94);border:1px solid rgba(69,36,26,.3);border-radius:10px;" +
-    "padding:8px 10px;font:12px/1.45 -apple-system,BlinkMacSystemFont,sans-serif;color:#45241a;" +
-    "font-variant-numeric:tabular-nums;white-space:pre";
-  addEventListener("DOMContentLoaded", () => document.body.appendChild(box));
-  let worst = 0;
-  const report = () => {
-    if (!camImg) return; // the front door has not been built yet
-    const vh = window.visualViewport ? window.visualViewport.height : innerHeight;
-    const h = heroEl.getBoundingClientRect();
-    const c = camImg.getBoundingClientRect();
-    const pin = window.ssDoor ? { progress: ssDoor.progress } : null;
-    const bare = Math.round(vh - c.bottom);
-    if (bare > worst) worst = bare;
-    box.textContent =
-      "дэлгэц       " + Math.round(vh) + "\n" +
-      "hero өндөр   " + Math.round(h.height) + "  дээд " + Math.round(h.top) + "\n" +
-      "камер доод   " + Math.round(c.bottom) + "  өндөр " + Math.round(c.height) + "\n" +
-      "НҮЦГЭН ЗАЙ   " + bare + "   хамгийн их " + worst + "\n" +
-      "zoom явц     " + (pin ? pin.progress.toFixed(2) : "-") +
-      "  scale " + (getComputedStyle(camImg).transform.match(/[\d.]+/) || ["-"])[0];
-  };
-  addEventListener("scroll", report, { passive: true });
-  addEventListener("resize", report);
-  setInterval(report, 120);
-}
-
-/* The front door is shown: make sure the camera is in the page, let the
-   driver measure it, and follow its word on whether the categories are in
-   (the side rail hangs on that). Without the driver
-   — no sticky, reduced motion — the sections simply stack and there is
-   nothing to drive. */
-function buildHomeMotion() {
-  ensureHero();
-  if (!window.ssDoor) return;
-  if (!doorHooked) {
-    doorHooked = true;
-    ssDoor.onInside((inside) => setRail(inside ? "cats" : "hero"));
+/* Нэг барааны карт. Нүүр, ангиллын хуудас хоёул үүнийг л хэрэглэнэ. */
+function goodsCard(p, i, rise) {
+  const art = ART[p.slug] || {};
+  const href = `#/p/${encodeURIComponent(p.slug)}`;
+  const [name, ...rest] = String(p.name || "").split(" · ");
+  const cat = categoryBy(p.category);
+  const sizePrices = listOf(p.sizePrices).map(Number).filter((n) => n > 0);
+  const pr = priceOf(p, lowestPrice(p));
+  const photo = (src) => ({ src, kind: "photo" });
+  const cut = art.cut ? [{ src: art.cut, kind: "cut" }] : [];
+  const scene = art.scene ? [photo(art.scene)] : [];
+  const pics = cut.length || scene.length
+    ? [...(RETURNING ? [...scene, ...cut] : [...cut, ...scene]), ...(art.use || []).slice(0, 1).map(photo)]
+    : p.images.slice(0, 3).map(photo);
+  const el = document.createElement("article");
+  const out = isSoldOut(p.slug);
+  el.className = "good" + (out ? " is-soldout" : "");
+  el.style.setProperty("--i", String(i % 4));
+  if (art.z) el.style.setProperty("--z", String(art.z));
+  el.innerHTML = `
+    <a class="good__pics" href="${href}" tabindex="-1" aria-hidden="true"><span class="good__track">${pics.map((x, j) => {
+      const f = photoSrc(x.src, 1200);
+      return `<span class="good__${x.kind}"><img src="${esc(f.src)}" data-fallback="${esc(f.fallback)}" alt="" decoding="async" ${j ? 'loading="lazy"' : ""}></span>`;
+    }).join("")}</span></a>
+    <div class="good__seg" aria-hidden="true">${pics.length > 1 ? pics.map((_, j) => `<i class="${j ? "" : "is-on"}"></i>`).join("") : ""}</div>
+    <p class="good__cat">${esc(cat ? niceName(cat.name) : "")}${isNew(p) ? ' <b class="good__new">Шинэ</b>' : ""}</p>
+    <h3 class="good__name"><a href="${href}">${esc(name)}</a></h3>
+    <p class="good__sub">${esc(rest.join(" · "))}</p>
+    <div class="good__tags">${stockBadge(p.slug)}${pr.on ? `<span class="tag">-${pr.pct}%</span>` : ""}</div>
+    <div class="good__row"><span class="good__price">${money(pr.now)}${sizePrices.length > 1 ? "-с" : ""}${pr.on ? `<s>${money(pr.was)}</s>` : ""}</span>
+      <a class="good__go" href="${href}" aria-label="${esc(name)}, ${out ? "үзэх" : "захиалах"}">${out ? "Үзэх" : "Захиалах"}</a></div>`;
+  const track = el.querySelector(".good__track");
+  const seg = el.querySelectorAll(".good__seg i");
+  track.addEventListener("scroll", () => {
+    const n = Math.round(track.scrollLeft / (track.clientWidth || 1));
+    seg.forEach((x, k) => x.classList.toggle("is-on", k === n));
+  }, { passive: true });
+  if (rise && riser && !document.hidden) {
+    el.classList.add("is-off");
+    riser.observe(el);
+    setTimeout(() => el.classList.remove("is-off"), 2500); // ажиглагч дуугарахгүй байсан ч бараа нуугдмал үлдэхгүй
   }
-  ssDoor.refresh();
-  setRail(ssDoor.inside ? "cats" : "hero");
+  return el;
 }
 
-/* Leaving the front door. The driver notices the hidden stage by itself and
-   draws nothing until the door is shown again; nothing else of the front
-   door's keeps running, so there is nothing to stop. */
-function destroyHomeMotion() {}
+const goodsEl = document.getElementById("goods");
+const shopCats = document.getElementById("shopCats");
+let homeCat = "all"; // сонгосон ангилал, буцаж ирэхэд хэвээр
+let homeStale = true; // каталог шинэчлэгдсэн ч нүүр хараахан зурагдаагүй
 
-const railEl = document.getElementById("rail");
-const edgeEl = document.getElementById("edge");
-const railLines = Array.from(document.querySelectorAll(".rail__line"));
+/* Ангилал нь бараатай байж л гарна (LX): бараа нэмэгдмэгц өөрөө гарч ирнэ. */
+const stockedCats = () =>
+  DB.categories.filter((c) => c.active !== false && productsIn(c.slug).length).sort((a, b) => (a.order || 0) - (b.order || 0));
 
-function setRail(id) {
-  railLines.forEach((l) => l.classList.toggle("is-active", l.dataset.goto === id));
-  // the running strip down the right edge belongs to the camera; over the
-  // category tiles it would only sit on top of a picture
-  edgeEl.classList.toggle("is-shown", id !== "cats");
+function drawGoods(rise) {
+  const cats = stockedCats();
+  if (homeCat !== "all" && !cats.some((c) => c.slug === homeCat)) homeCat = "all";
+  const all = liveGoods();
+  const list = homeCat === "all" ? all : productsIn(homeCat);
+  const cat = cats.find((c) => c.slug === homeCat);
+  document.getElementById("shopTitle").textContent = cat ? niceName(cat.name) : "Бүх бараа";
+  document.getElementById("shopCount").textContent = list.length ? `${list.length} бараа` : liveLoaded ? "Одоогоор бараа алга" : "Ачаалж байна…";
+  shopCats.innerHTML = all.length
+    ? [["all", "Бүгд", all.length], ...cats.map((c) => [c.slug, niceName(c.name), productsIn(c.slug).length])]
+        .map(([slug, name, n]) => `<button type="button" data-cat="${esc(slug)}" aria-pressed="${slug === homeCat}">${esc(name)}<sup>${n}</sup></button>`).join("")
+    : "";
+  goodsEl.replaceChildren(...list.map((p, i) => goodsCard(p, i, rise)));
 }
 
-railLines.forEach((line) =>
-  line.addEventListener("click", () => {
-    const door = document.getElementById("door");
-    /* on the door the two sections share one place on screen; "cats" means
-       the end of the track, where the categories have fully come out */
-    if (door && door.classList.contains("door--motion")) {
-      const top = door.getBoundingClientRect().top + window.scrollY;
-      window.scrollTo({ top: line.dataset.goto === "cats" ? top + door.offsetHeight - innerHeight : top, behavior: "smooth" });
-      return;
+/* Хоёр том зураг. Анх орсон хүнд гэрэл, консол; дахин орсон хүнд хантааз, хаалганы гэрэл. */
+function drawBand() {
+  const order = ["rgb-bulangiin-gerel", "rs5-togloomyn-konsol", "Halaaguurtai-hantaaz", "mashiny-haalganii-gerel"];
+  const live = order.filter((slug) => { const p = productBy(slug); return p && p.active !== false; });
+  const pair = RETURNING && live.length > 3 ? live.slice(2, 4) : live.slice(0, 2);
+  const band = document.getElementById("band");
+  band.hidden = pair.length < 2;
+  band.innerHTML = band.hidden ? "" : pair.map((slug) => {
+    const p = productBy(slug), cat = categoryBy(p.category);
+    return `<a href="#/p/${encodeURIComponent(slug)}"><img src="${ART[slug].scene}" alt="" loading="lazy" decoding="async">
+      <span class="band__t">${esc(cat ? niceName(cat.name) : "")}<small>${esc(String(p.name).split(" · ")[0])}</small></span></a>`;
+  }).join("");
+  // бараа бүрийн эхний зураг ээлжилж, дараа нь үлдсэн нь
+  const shots = [0, 1, 2].flatMap((n) => live.filter((slug) => ART[slug].use[n]).map((slug) => [slug, ART[slug].use[n]]));
+  const use = document.getElementById("use");
+  use.hidden = shots.length < 2;
+  document.getElementById("useStrip").innerHTML = shots.map(([slug, src]) =>
+    `<a href="#/p/${encodeURIComponent(slug)}"><img src="${src}" alt="${esc(String(productBy(slug).name).split(" · ")[0])}" loading="lazy" decoding="async"></a>`).join("");
+}
+
+/* Каталог ирэх бүрд дуудагдана. Нүүр нуугдсан үед зурахгүй: нуугдмал <img> ч гэсэн татагддаг тул
+   барааны холбоосоор орсон хүн нүүрний зургийг хэзээ ч татахгүй. */
+function renderCategories() {
+  /* GitHub файл бүрийг тус тусад нь 10 минут санадаг: хуучин хуудас шинэ скрипттэй таарвал алдаа гаргахгүй. */
+  if (!goodsEl) return;
+  document.getElementById("menuCats").innerHTML = stockedCats()
+    .map((c) => `<a class="menu__s" href="#/" data-cat="${esc(c.slug)}">${esc(niceName(c.name))}</a>`).join("");
+  homeStale = true;
+  if (!views.home.hidden) wakeHome();
+}
+function wakeHome() {
+  if (!goodsEl || !homeStale) return;
+  homeStale = false;
+  if (window.ssHero) ssHero();
+  drawGoods(!goodsEl.children.length);
+  drawBand();
+  rememberGoods();
+}
+
+/* ---- толгой: шөнийн ковер дээр цагаан, бусад үед хар ---- */
+const barEl = document.getElementById("bar");
+const heroEl = document.getElementById("hero");
+const toneBar = () => {
+  if (!barEl || !heroEl) return;
+  barEl.classList.toggle("is-light", !views.home.hidden && COVER.name === "night" && heroEl.getBoundingClientRect().bottom > 120);
+};
+addEventListener("scroll", toneBar, { passive: true });
+addEventListener("resize", toneBar);
+
+/* ---- 3D үг: нүүрэнд, хуудас ачаалж дууссаны дараа. Барааны хуудсанд зураг хэвээр (захиалгад саад болохгүй). ---- */
+let wordOn = false;
+const wakeWord = () => {
+  if (wordOn || views.home.hidden || !window.ssWord || document.readyState !== "complete") return;
+  wordOn = true;
+  const run = () => document.querySelectorAll(".bar .w3, .foot .w3").forEach((el) => ssWord(el));
+  if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 1500 });
+  else setTimeout(run, 300);
+};
+addEventListener("load", () => setTimeout(wakeWord, 0));
+
+/* ---- цэс, хайлт ---- */
+const menuEl = document.getElementById("menu");
+const menuBtn = document.getElementById("menuBtn");
+let menuBack = null;
+function openMenu(open, find) {
+  if (!menuEl || menuEl.inert === !open) return;
+  menuEl.inert = !open;
+  document.body.classList.toggle("menu-on", open);
+  menuBtn.setAttribute("aria-expanded", String(open));
+  if (open) {
+    menuBack = document.activeElement;
+    toggleHelp(false);
+    document.getElementById(find ? "findIn" : "menuX").focus({ preventScroll: true });
+  } else {
+    const inp = document.getElementById("findIn");
+    inp.value = "";
+    findGoods("");
+    if (menuBack) menuBack.focus({ preventScroll: true });
+    menuBack = null;
+  }
+}
+function findGoods(q) {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const hits = !words.length ? [] : liveGoods().filter((p) => {
+    const c = categoryBy(p.category);
+    const hay = `${p.name} ${c ? c.name : ""}`.toLowerCase();
+    return words.every((w) => hay.includes(w));
+  });
+  document.getElementById("menuNav").hidden = words.length > 0;
+  document.getElementById("findOut").innerHTML = !words.length ? "" : hits.length
+    ? hits.map((p) => `<a class="menu__hit" href="#/p/${encodeURIComponent(p.slug)}"><span>${esc(p.name)}</span><b>${money(priceOf(p, lowestPrice(p)).now)}</b></a>`).join("")
+    : '<p class="menu__none">Ийм бараа алга. 9550-5717 дугаараас асуугаарай.</p>';
+}
+if (menuEl) {
+  menuBtn.addEventListener("click", () => openMenu(true));
+  document.getElementById("findBtn").addEventListener("click", () => openMenu(true, true));
+  document.getElementById("menuX").addEventListener("click", () => openMenu(false));
+  document.getElementById("shade").addEventListener("click", () => openMenu(false));
+  document.getElementById("findIn").addEventListener("input", (e) => findGoods(e.target.value));
+  menuEl.addEventListener("click", (e) => { if (e.target.closest("a")) openMenu(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") openMenu(false); });
+}
+
+/* Бараа руу гүйлгэх: толгойн өндрийг хасна. */
+const shopTop = () => {
+  const el = document.getElementById("shop");
+  return el ? el.getBoundingClientRect().top + window.scrollY - 70 : 0;
+};
+/* `data-cat`-тай зүйл бүр (ковер, шүүлтийн товч, цэс) нүүрний барааг тухайн ангиллаар шүүнэ. */
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("[data-cat]");
+  if (!a || !goodsEl) {
+    if (e.target.closest("#barMark")) {
+      homeAtGoods = false;
+      if (!views.home.hidden) { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }
     }
-    document.getElementById(line.dataset.goto)?.scrollIntoView({ behavior: "smooth" });
-  })
-);
+    return;
+  }
+  homeCat = a.dataset.cat;
+  if (views.home.hidden) { homeAtGoods = true; homeStale = true; return; } // холбоос өөрөө нүүр рүү аваачна
+  e.preventDefault();
+  drawGoods(true);
+  if (a.closest("#shopCats")) {
+    const b = shopCats.querySelector('[aria-pressed="true"]');
+    if (b) { b.focus({ preventScroll: true }); shopCats.scrollTo({ left: b.offsetLeft - shopCats.clientWidth / 2 + b.offsetWidth / 2, behavior: "smooth" }); }
+    if (window.scrollY > shopTop()) jumpTo(shopTop());
+  } else window.scrollTo({ top: shopTop(), behavior: "smooth" });
+});
 
 /* The delivery helpline lives behind a button rather than sitting on every
    page, so the numbers stay findable without shouting from every screen. */
@@ -1306,35 +1376,13 @@ document.addEventListener("keydown", (e) => {
 function renderCategory(slug) {
   const cat = categoryBy(slug);
   const items = productsIn(slug);
-  document.getElementById("catTitle").textContent = cat ? cat.name : "Категори";
+  document.getElementById("catTitle").textContent = cat ? niceName(cat.name) : "Категори";
   setHead(cat ? cat.name : "Категори", "/");
-  document.getElementById("catMeta").textContent = `${items.length} БАРАА`;
+  document.getElementById("catMeta").textContent = `${items.length} бараа`;
 
   const plist = document.getElementById("plist");
   plist.innerHTML = "";
-  items.forEach((p) => {
-    const sizePrices = listOf(p.sizePrices).map(Number).filter((n) => n > 0);
-    const pr = priceOf(p, lowestPrice(p));
-    const row = document.createElement("a");
-    row.className = "prow";
-    row.href = `#/p/${encodeURIComponent(p.slug)}`;
-    // drawn ~150 points wide, so the full-size file is pure waiting
-    row.appendChild(buildFrame(p.images, "frame", 400, p.name));
-
-    const info = document.createElement("div");
-    info.className = "prow__info";
-    info.innerHTML = `
-      <span class="prow__name">${esc(p.name)}</span>
-      <span class="prow__prices">
-        <span class="price-now">${sizePrices.length > 1 ? money(pr.now) + "-с" : money(pr.now)}</span>
-        ${pr.on ? `<span class="price-was">${money(pr.was)}</span>` : ""}
-      </span>
-      ${pr.on ? `<span class="tag">-${pr.pct}%</span>` : ""}
-      ${stockBadge(p.slug)}`;
-    if (isSoldOut(p.slug)) row.classList.add("is-soldout");
-    row.appendChild(info);
-    plist.appendChild(row);
-  });
+  items.forEach((p, i) => plist.appendChild(goodsCard(p, i, false)));
 
   /* An empty shelf reads as "there is nothing here" and sends the visitor
      away, but before the catalogue lands it only means the shop has not been
@@ -1343,7 +1391,7 @@ function renderCategory(slug) {
     plist.innerHTML = liveLoaded
       ? '<p class="plist__note">Энэ ангилалд одоогоор бараа алга.</p>'
       : '<p class="plist__note">Ачаалж байна…</p>';
-    // "0 БАРАА" over a shelf that is still loading says the opposite thing
+    // "0 бараа" over a shelf that is still loading says the opposite thing
     if (!liveLoaded) document.getElementById("catMeta").textContent = "";
   }
 
@@ -2394,7 +2442,7 @@ function renderProduct(slug) {
   /* ---- gallery ---- */
   const left = document.createElement("div");
   left.className = "pdp__left";
-  const gallery = buildFrame(p.images, "pdp__gallery", 1200, p.name, PRODUCT_VIDEOS[p.slug] || null);
+  const gallery = buildFrame(galleryOf(p), "pdp__gallery", 1200, p.name, PRODUCT_VIDEOS[p.slug] || null);
   /* Slide 0 is the video when there is one, so every index into the photos
      below is shifted by this much. */
   const vOff = gallery.dataset.video === "1" ? 1 : 0;
@@ -2426,7 +2474,7 @@ function renderProduct(slug) {
   /* The sheet's own addresses for what the gallery is showing, kept in step
      with it, so the order summary can carry the picture the visitor was
      actually looking at instead of always the first one in the sheet. */
-  const rawImages = [...p.images];
+  const rawImages = [...galleryOf(p)];
   let dots = null;
   if (galleryCount > 1) {
     dots = document.createElement("div");
@@ -4414,8 +4462,6 @@ const routeUnresolved = () => {
 
 function show(name) {
   Object.entries(views).forEach(([k, el]) => (el.hidden = k !== name));
-  railEl.hidden = name !== "home";
-  if (name !== "home") edgeEl.classList.remove("is-shown");
 }
 
 let routedOnce = false;
@@ -4423,24 +4469,20 @@ let routedOnce = false;
 /* Where a visitor left a page, so that coming back puts them there.
 
    The browser's own scroll restoration is switched off at the top of this
-   file (a reload must not open the front door half-way into the dive), and
-   that also switched off the thing it does best: a tap on back landed at the
-   top of every page. From the shelf that meant the camera again, two screens
-   above the tiles the visitor had been looking at a moment ago — the intro
-   replayed on every return, and a long category or a product page lost its
-   place on the way back from the order form.
+   file, and that also switched off the thing it does best: a tap on back
+   landed at the top of every page, and a long category or a product page lost
+   its place on the way back from the order form.
 
    Each history entry is stamped once (replaceState: no new entry, no event)
    and the scroll position is noted under that stamp on the way out. An entry
    met again is a traversal — back, forward, a swipe from the edge — and its
    position comes back; a fresh entry starts at the top as before.
 
-   The front door is kept by one flag instead of a position: left from among
-   the tiles, by any way back — the browser, the «← Нүүр» link, the logo — it
-   re-opens at the end of its track, where the tiles are, never mid-dive and
-   never on the hero. Left from the hero, it opens on the hero. */
+   The front page is kept by one flag besides: left from among the goods and
+   reached again by a link («← Нүүр»), it opens at the goods, not on the cover.
+   The logo always opens it on the cover. */
 let entryStamp = 0;
-let homeLeftInside = false;
+let homeAtGoods = false;
 const leftAt = new Map();
 const stampEntry = () => {
   try {
@@ -4461,18 +4503,12 @@ const knownSpot = () => {
     return null;
   }
 };
-/* the foot of the door's track: the stage has stopped and the tiles are out */
-const doorEnd = () => {
-  const door = document.getElementById("door");
-  if (!door || !door.classList.contains("door--motion")) return 0;
-  return door.getBoundingClientRect().top + window.scrollY + door.offsetHeight - door.firstElementChild.offsetHeight;
-};
-
 function route() {
-  /* On the way out: where this page was and, for the front door, whether the
-     visitor was in among the tiles when they left it. */
+  /* On the way out: where this page was and, for the front page, whether the
+     visitor was in among the goods when they left it. */
   if (entryStamp) leftAt.set(entryStamp, window.scrollY);
-  if (!views.home.hidden) homeLeftInside = !!(window.ssDoor && ssDoor.inside);
+  if (routedOnce && !views.home.hidden) homeAtGoods = window.scrollY > 0 && window.scrollY > shopTop() - window.innerHeight / 2;
+  openMenu(false);
   const [kind, rawSlug] = hashParts();
   /* Slugs are typed into the sheet by hand, so one arrives with spaces or
      Cyrillic sooner or later. The browser stores those percent-encoded, and
@@ -4488,41 +4524,33 @@ function route() {
   stopFrames();
 
   if (kind === "c" && slug) {
-    destroyHomeMotion();
     show("category");
     renderCategory(slug);
     startFrames(views.category);
   } else if (kind === "p" && slug) {
+    cameFromShop = routedOnce;
     viewReported = ""; // a navigation is a new visit to the product; a repaint is not
-    destroyHomeMotion();
     show("product");
     renderProduct(slug);
     startFrames(views.product);
   } else if (kind === "order") {
-    destroyHomeMotion();
     show("order");
     renderOrder();
   } else if (kind === "done") {
-    destroyHomeMotion();
     show("done");
     renderDone();
   } else if (kind === "policy") {
-    destroyHomeMotion();
     show("policy");
     renderPolicy(slug);
   } else {
     show("home");
     wakeHome();
     setHead("", "/");
-    buildHomeMotion();
-    // the side rail says where the visitor lands: among the tiles when the
-    // front door re-opens there (below), on the camera otherwise
-    setRail(window.ssDoor && homeLeftInside ? "cats" : "hero");
   }
 
   /* On arrival: a page met before (back, forward, a swipe from the edge)
      resumes where it was left; a new one starts at its top; the front door
-     re-opens at the tiles when it was left from among them. Either way at
+     re-opens at the goods when it was left from among them. Either way at
      once: the document scrolls smoothly in general (html { scroll-behavior }),
      and a smooth trip from the foot of the front door to the top of a
      category page is a visible slide of the new page — one that only
@@ -4532,9 +4560,10 @@ function route() {
   entryStamp = stampEntry();
   leftAt.delete(entryStamp);
   let top = spot == null ? 0 : spot;
-  if (!views.home.hidden && window.ssDoor) top = homeLeftInside ? doorEnd() : 0;
+  if (!views.home.hidden && spot == null && homeAtGoods) top = shopTop();
   jumpTo(top);
-  refreshMotion();
+  toneBar();
+  wakeWord();
   /* index.html has already reported the page the visitor landed on; saying it
      again for the first route counted every arrival twice. Later routes are
      pages of their own and are reported here. */
@@ -4543,6 +4572,7 @@ function route() {
 }
 
 window.addEventListener("hashchange", route);
+toneBar(); // каталог ирэхээс өмнө ч шөнийн ковер дээр товч нь харагдана
 
 /* Registered once, not per render: a listener added with every redraw of a
    product page stacks up and keeps the old gallery alive with it. */
@@ -4551,38 +4581,6 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "ArrowLeft") pdpNav(-1);
   else if (e.key === "ArrowRight") pdpNav(1);
 });
-
-/* Opened from a chat app, the shop is measured while Safari is still sliding
-   its window into place. On an iPhone reached from Viber the page laid itself
-   out against a 355px-tall screen and then sat in a 710px one, so the hero
-   finished half way down and bare background filled the rest — the measurement
-   was never wrong, it was just taken too early and never taken again.
-
-   So it is taken again, after the window has stopped moving and whenever the
-   viewport genuinely changes. Refreshing keeps the scroll position, so nobody
-   is thrown anywhere; it only re-measures. */
-const settle = refreshMotion;
-addEventListener("load", () => {
-  setTimeout(settle, 250);
-  setTimeout(settle, 1200);
-});
-addEventListener("pageshow", (e) => {
-  if (e.persisted) setTimeout(settle, 250);
-});
-addEventListener("orientationchange", () => setTimeout(settle, 300));
-if (window.visualViewport) {
-  let seen = Math.round(visualViewport.height);
-  visualViewport.addEventListener("resize", () => {
-    const now = Math.round(visualViewport.height);
-    /* A toolbar sliding away moves this by a few dozen pixels, which the door's
-       driver re-measures on its own. A jump this large means the window itself
-       changed and the whole layout was measured against the wrong one. */
-    if (Math.abs(now - seen) > 120) {
-      seen = now;
-      setTimeout(settle, 120);
-    }
-  });
-}
 
 /* ========================================================================
    BOOT
@@ -4691,15 +4689,13 @@ const hashTarget = () => {
   return [kind, want];
 };
 
-/* Everything the front door draws from the catalogue: which categories, under
-   what name and picture, in what order, and how many products each holds. */
+/* Everything the front page draws from the catalogue. */
 const homeSignature = () =>
-  JSON.stringify(
-    DB.categories
-      .filter((c) => c.active !== false)
-      .sort((a, b) => (a.order || 0) - (b.order || 0))
-      .map((c) => [c.slug, c.name, c.image, productsIn(c.slug).length])
-  );
+  JSON.stringify([
+    DB.categories.filter((c) => c.active !== false).map((c) => [c.slug, c.name, c.order]),
+    liveGoods().map((p) => [p.slug, p.name, p.category, p.images.slice(0, 3), lowestPrice(p), p.compareAt, p.sizePrices, stockBadge(p.slug)]),
+    liveLoaded && !liveGoods().length,
+  ]);
 
 function paint(data, { first }) {
   const [kindWas, slugWas] = hashTarget();
@@ -4747,9 +4743,7 @@ function paint(data, { first }) {
       }
     }
   }
-  // fonts and images landing late can shift a pin's measurements — but only
-  // a front door that was rebuilt has anything new to measure
-  if (homeChanged) requestAnimationFrame(refreshMotion);
+  if (!views.home.hidden) rememberGoods();
 }
 
 /* ---- Supabase rows → the shape every render function already reads ----
@@ -4986,8 +4980,7 @@ fetch(DATA_SOURCE, { signal: feedDeadline() })
            second ViewContent for one visit — found in the W8 test. */
         .then((data) => paint(merged(data), { first: !booted }))
         .catch(() => {
-          catsStage.innerHTML =
-            '<p style="opacity:.6;font-size:.85rem">Каталог ачаалж чадсангүй.</p>';
+          if (goodsEl) goodsEl.innerHTML = '<p class="plist__note">Каталог ачаалж чадсангүй. 9550-5717 руу залгана уу.</p>';
         });
     }
   });

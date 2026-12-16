@@ -63,41 +63,20 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* Anton (2026-10-22): зөвхөн нүүрний STAR / SHOPPING-д, утсан дээр. Geologica өргөн
-   тул 375px дэлгэцэнд SHOPPING ердөө 60px-ээр багтаж, камерын хажууд жижиг
-   харагддаг байв; нягт өндөр үсэгтэй Anton 97px багтана (том үсгийн өндөр 42 → 87px).
-   Google Fonts-ийн latin хэсэг, SIL OFL. Нүүрний хаалга л preload хийнэ (index.html). */
-@font-face {
-  font-family: "Anton"; font-style: normal; font-weight: 400; font-display: swap;
-  src: url("assets/fonts/anton-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
 :root {
   --bg: #fbf7f0;
   --bg-tint: #f4ebdd;
   --fg: #45241a;
-  --fg-dim: rgba(69, 36, 26, 0.72);
+  --fg-dim: rgba(10, 10, 10, 0.72);
   /* text sitting on a --fg coloured surface, such as the order button */
   --on-fg: #fbf7f0;
   /* a raised panel: image frames, gallery wells */
   --surface: #efe7d9;
-  --line: rgba(69, 36, 26, 0.18);
+  --line: rgba(10, 10, 10, 0.18);
   --sale: #c0341b;
   --ok: #3ddc84;
   --font-display: "Montserrat", "Segoe UI", system-ui, sans-serif;
   --font-body: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-  /* centre of the camera lens inside hero-camera.png, measured from the
-     trimmed asset — the whole zoom transition pivots on this point */
-  /* measured on the photograph itself (2026-10-04): the dark glass of the
-     lens is a clean circle, 32% of the picture's width, centred here */
-  --lens-x: 59.8%;
-  --lens-y: 89.5%;
-  /* The lens sits 87.5% down the image and is what the scroll zooms into, so
-     the offset is chosen to land it around 72% of the viewport — high enough
-     to stay visible once an in-app browser's chrome takes its cut. */
-  --cam-h: 92svh;
-  --cam-top: -8.5svh;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -117,54 +96,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 a { color: inherit; text-decoration: none; }
 [hidden] { display: none !important; }
 
-/* ============================ fixed chrome ============================ */
-.topbar {
-  position: fixed;
-  top: 0; left: 0; right: 0;
-  z-index: 60;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1rem 1.1rem;
-  pointer-events: none;
-}
-.topbar > * { pointer-events: auto; }
-
-.brand { display: flex; align-items: center; gap: 0.5rem; }
-.brand__mark { height: 22px; width: auto; }
-.brand__name {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 0.95rem;
-  color: var(--fg);
-}
-
-.topbar__icons { display: flex; gap: 0.5rem; align-items: center; }
-.icon-btn {
-  width: 34px; height: 34px;
-  border-radius: 50%;
-  background: rgba(69, 36, 26, 0.1);
-  display: grid; place-items: center;
-  font-size: 0.95rem;
-  color: var(--fg);
-}
-.icon-btn--wide {
-  width: auto; height: 34px;
-  display: flex; align-items: center; gap: 0.4rem;
-  border-radius: 999px;
-  padding: 0 0.85rem;
-  font-size: 0.86rem;
-}
-.icon-btn__text {
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-}
-@media (max-width: 520px) {
-  .icon-btn__text { display: none; }
-  .icon-btn--wide { width: 34px; padding: 0; justify-content: center; }
-}
-
+/* ============================ help ============================ */
 .helppop {
   position: absolute;
   top: calc(100% - 0.4rem);
@@ -177,9 +109,9 @@ a { color: inherit; text-decoration: none; }
   padding: 0.9rem 1rem;
   border-radius: 14px;
   border: 1px solid var(--line);
-  background: rgba(251, 247, 240, 0.97);
+  background: rgba(255, 255, 255, 0.97);
   backdrop-filter: blur(10px);
-  box-shadow: 0 18px 40px rgba(69, 36, 26, 0.18);
+  box-shadow: 0 18px 40px rgba(10, 10, 10, 0.18);
 }
 .helppop__track { display:block; font-size:.95rem; font-weight:700; margin-bottom:.55rem; padding:.45rem .7rem; border-radius:.6rem; background:rgba(184,135,60,.12); text-decoration:none; }
 .helppop__title {
@@ -194,310 +126,12 @@ a { color: inherit; text-decoration: none; }
 
 /* two-up field rows for the address block */
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.7rem; }
-
-.rail {
-  position: fixed;
-  top: 50%; left: 12px;
-  transform: translateY(-50%);
-  z-index: 60;
-  display: flex; flex-direction: column; gap: 9px;
-}
-.rail__line {
-  width: 18px; height: 2px;
-  border-radius: 10px;
-  background: var(--fg);
-  opacity: 0.35;
-  transition: width 0.4s ease, opacity 0.4s ease;
-}
-.rail__line.is-active { width: 44px; opacity: 1; }
-
-.edge {
-  position: fixed;
-  right: 10px; top: 50%;
-  transform: translateY(-50%);
-  z-index: 55;
-  height: 48vh;
-  display: grid; place-items: center;
-  overflow: hidden;
-  opacity: 0;
-  transition: opacity 0.6s ease;
-  pointer-events: none;
-}
-.edge.is-shown { opacity: 1; }
-.edge span {
-  writing-mode: vertical-rl;
-  font-size: 0.52rem;
-  letter-spacing: 0.28em;
-  color: var(--fg-dim);
-  white-space: nowrap;
-  animation: edgeScroll 26s linear infinite;
-}
-@keyframes edgeScroll {
-  from { transform: translateY(-50%); }
-  to   { transform: translateY(50%); }
-}
-
-/* ======================= 1 · hero + lens zoom ======================= */
-.hero { position: relative; height: 100vh; height: 100svh; overflow: hidden; }
-.hero__inner { position: absolute; inset: 0; }
-
-.hero__word {
-  position: absolute;
-  left: 50%;
-  /* On a phone the two words are set in Anton, a tall condensed face. The
-     display face is wide, so SHOPPING fitted the screen at only 60px and the
-     pair looked small beside a camera three-quarters of the screen tall. Both
-     words take one size: the largest at which SHOPPING (8 letters, Anton
-     capitals ≈ 0.46em wide) fits 95% of the width, capped against the height
-     so a phone held sideways does not blow them up. From 860px up (media
-     query below) the wide screen keeps the display face, as before. */
-  font-family: "Anton", "Impact", "Arial Narrow", var(--font-display);
-  font-weight: 400;
-  line-height: 0.9;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-  color: var(--hero-ink, var(--fg));
-  font-size: min(calc(95vw / (8 * 0.46)), 44vh);
-  font-size: min(calc(95vw / (8 * 0.46)), 44svh);
-  transform: translateX(-50%);
-}
-.hero__word--back  { z-index: 1; top: 39%; }
-.hero__word--front { z-index: 3; top: 58%; }
-
-.hero__cam {
-  position: absolute;
-  left: 0; right: 0;
-  top: var(--cam-top);
-  z-index: 2;
-  display: flex; justify-content: center;
-}
-/* No filter here, deliberately. A drop-shadow makes the browser redraw the
-   element at its transformed size instead of letting the GPU scale the picture
-   it already has — and this one is scaled to eleven. At 622px tall on a screen
-   drawing three device pixels per CSS pixel, that asks Safari for a surface
-   over twenty thousand pixels tall, past what it will allocate. An iPhone 11
-   Pro ran hot, stuttered, and painted only a band of the photograph across the
-   middle of the screen with bare background above and below it. Measured on the
-   device: the image reported a height of 1109px and a bottom edge at 609, so it
-   should have covered the screen twice over; it simply was not being drawn. */
-.hero__cam img {
-  height: var(--cam-h);
-  width: auto;
-  max-width: none;
-  transform-origin: var(--lens-x) var(--lens-y);
-  will-change: transform;
-}
-
-.hero__veil {
-  position: absolute; inset: 0;
-  z-index: 5; background: var(--bg);
-  opacity: 0; pointer-events: none;
-}
-
-.hero__cue {
-  position: absolute;
-  bottom: 1.4rem; left: 50%;
-  transform: translateX(-50%);
-  z-index: 4;
-  font-size: 0.6rem;
-  letter-spacing: 0.2em;
-  color: var(--fg-dim);
-}
-
-/* ==================== 2 · categories out of the dark ==================== */
-/* Once the hero's pin releases it still has its own 100svh to scroll out of
-   view, and its veil is fully black for all of it — a dead screenful of
-   nothing before the categories creep up from below. Pulling this section up
-   by exactly that height puts it right where the pin lets go, and a higher
-   stacking order lets it paint over the black instead of waiting behind it. */
-.cats {
-  position: relative;
-  z-index: 2;
-  min-height: 100vh; min-height: 100svh;
-  display: flex;
-  padding: 5rem 1.1rem 2rem;
-  background: linear-gradient(100deg, var(--bg) 52%, var(--bg-tint) 100%);
-}
-
-/* ====================== the door: one stage, three layers ======================
-   Without motion (no script, no library, reduced motion) nothing here applies
-   and the hero and the categories are two ordinary sections, one after the
-   other. With motion, `.door--motion` is set and the track is three screens
-   long: the stage sticks to the top of the viewport for all of it and the
-   layers play out on it — camera, then the black of the lens, then the
-   categories. Sticky is the browser's own and needs no measuring, which is
-   what the earlier pin + spacer arrangement kept getting wrong on phones. The
-   stage is sized in dvh so it always fills whatever the toolbar leaves. */
-.door { position: relative; }
-.door__lens { display: none; }
-.door--motion { height: 300vh; height: 300svh; }
-.door--motion .door__stage {
-  position: sticky; top: 0;
-  height: 100vh; height: 100dvh;
-  overflow: hidden;
-  background: var(--bg);
-}
-.door--motion .hero,
-.door--motion .cats { position: absolute; inset: 0; height: auto; min-height: 0; margin: 0; }
-.door--motion .hero { z-index: 1; }
-/* The black of the lens, as its own disc: scaled up by the GPU it costs
-   nothing, where the photograph scaled far enough to fill the screen tore on
-   an iPhone. It starts the size of the pupil and grows past the corners. */
-.door--motion .door__lens {
-  display: block;
-  position: absolute; left: 50%; top: 50%;
-  width: 40vmin; height: 40vmin; margin: -20vmin 0 0 -20vmin;
-  border-radius: 50%;
-  background: #0b0a09;
-  z-index: 2;
-  opacity: var(--door-lo, 0);
-  transform: scale(var(--door-ds, 0));
-  will-change: transform;
-  pointer-events: none;
-}
-.door--motion .cats {
-  z-index: 3;
-  opacity: var(--door-k, 0);
-  transform: scale(calc(0.78 + 0.22 * var(--door-k, 0)));
-  pointer-events: none;
-  will-change: transform, opacity;
-}
-/* The frame-by-frame values come from the driver in index.html as custom
-   properties on #door; only transforms and opacity change, so each frame is
-   composited and nothing is laid out again. --door-lx/ly is how far the lens
-   must travel to the middle of the stage; the camera scales about the lens
-   (transform-origin above) so that point simply moves there. */
-.door--motion .hero__cam img {
-  transform: translate(calc(var(--door-lx, 0px) * var(--door-c, 0)), calc(var(--door-ly, 0px) * var(--door-c, 0)))
-             scale(calc(1 + 1.4 * var(--door-c, 0)));
-  visibility: var(--door-cv, visible);
-}
-.door--motion .hero__word { opacity: calc(1 - var(--door-w, 0)); }
-.door--motion .hero__cue { opacity: calc(1 - var(--door-q, 0)); }
-.door--motion.is-in .cats { pointer-events: auto; }
-.door--motion.is-in .hero { pointer-events: none; }
-
-/* `margin: 0 auto`, and stretched to the section's height: the grid of tiles
-   fills whatever the stage leaves below the header, so four tiles are tall and
-   eight are shorter, and nothing has to scroll on an ordinary phone. */
-.cats__emerge {
-  margin: 0 auto;
-  width: 100%; max-width: 1100px;
-  min-height: 0;
-  display: flex; flex-direction: column;
-  gap: 0.9rem;
-  /* only when a long list of categories outgrows a short screen */
-  overflow-y: auto;
-  scrollbar-width: none;
-}
-.cats__emerge::-webkit-scrollbar { display: none; }
-/* …but not while the door is still opening: a finger on the tiles at
-   seven-tenths of the way would scroll the list and leave the dive standing.
-   The driver marks the moment the categories are fully out (`is-end`). */
-.door--motion .cats__emerge { overflow-y: hidden; }
-.door--motion.is-end .cats__emerge { overflow-y: auto; }
-
-.cats__head { flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
-.cats__eyebrow { margin: 0; font: inherit; font-weight: 700; font-size: 0.78rem; letter-spacing: 0.2em; }
-.cats__sum { font-size: 0.74rem; font-weight: 600; letter-spacing: 0.04em; color: var(--fg-dim); white-space: nowrap; }
-
-/* ---------- the tiles: every category, all at once ----------
-   A phone gets two columns; the first tile runs across both, and so does a
-   last tile that would otherwise stand alone in its row (script.js decides
-   which — `tile--wide`). A wide screen ignores that and lays the lot in one
-   row of up to four, or two rows of three (`--cols`, also from the script). */
-.tiles {
-  flex: 1 1 auto;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  /* rows share the height; the floor is what eight tiles need to still fit
-     a 812px phone without the list having to scroll */
-  grid-auto-rows: minmax(118px, 1fr);
-  gap: 10px;
-}
-.tile {
-  position: relative;
-  display: flex; flex-direction: column; justify-content: flex-end;
-  min-width: 0; min-height: 0;
-  padding: 0.8rem;
-  border-radius: 18px;
-  /* a soft light in the top-left corner, so the cutout reads as standing on
-     something rather than pasted on flat colour */
-  background: radial-gradient(120% 90% at 30% 18%, #fff 0%, var(--surface) 70%);
-  color: var(--fg);
-  overflow: hidden;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-.tile--wide { grid-column: 1 / -1; }
-.tile:hover { box-shadow: 0 14px 34px rgba(69, 36, 26, 0.14); }
-.tile:active { transform: scale(0.98); }
-.tile:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
-/* a category with nothing in it yet: present, quieter, not a link */
-.tile--soon { cursor: default; }
-.tile--soon:hover { box-shadow: none; }
-.tile--soon .tile__img img { opacity: 0.55; filter: drop-shadow(0 10px 16px rgba(69, 36, 26, 0.12)); }
-.tile--soon .tile__name { color: var(--fg-dim); }
-
-.tile__count {
-  position: absolute; left: 0.8rem; top: 0.75rem;
-  font-size: 0.64rem; font-weight: 700; letter-spacing: 0.08em;
-  color: var(--fg-dim);
-}
-/* the picture keeps to the right of the tile, clear of the name */
-.tile__img {
-  position: absolute; inset: 1.6rem 0.6rem 3rem 44%;
-  display: grid; place-items: center;
-  pointer-events: none;
-}
-.tile--wide .tile__img { inset: 0.9rem 1rem 1rem 48%; }
-.tile__img img {
-  max-width: 100%; max-height: 100%; width: auto; height: auto;
-  object-fit: contain;
-  filter: drop-shadow(0 16px 24px rgba(69, 36, 26, 0.2));
-}
-.tile__name {
-  position: relative;
-  font-family: var(--font-display);
-  font-weight: 800;
-  text-transform: uppercase; /* the sheet is typed by hand: «Хувцас» and «ХУВЦАС» must look the same */
-  line-height: 1;
-  letter-spacing: -0.01em;
-  font-size: 0.98rem;
-  /* the name sits under the picture, so it may run the tile's width, short of
-     the arrow; a word breaks only when it could never fit on a line */
-  max-width: calc(100% - 2.4rem);
-  overflow-wrap: break-word;
-}
-.tile--wide .tile__name { font-size: 1.5rem; max-width: 50%; }
-.tile__go {
-  position: absolute; right: 0.75rem; bottom: 0.75rem;
-  width: 28px; height: 28px; border-radius: 50%;
-  background: var(--fg); color: var(--on-fg);
-  display: grid; place-items: center;
-  font-size: 0.85rem; line-height: 1;
-}
-
-/* Out of the black: the door (index.html) marks the moment the categories
-   are in, and the tiles rise one after another from there — the stagger
-   comes from --i, set per tile by the script. Without motion the tiles are
-   simply there. */
-.door--motion .tile {
-  opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 0.25s ease;
-}
-.door--motion.is-in .tile { opacity: 1; transform: none; transition-delay: calc(var(--i, 0) * 70ms); }
-.door--motion.is-in .tile:active { transform: scale(0.98); transition-delay: 0s; }
-
 /* ===================== inner pages ===================== */
 .page {
   min-height: 100vh; min-height: 100svh;
   max-width: 1100px;
   margin: 0 auto;
   padding: 5.2rem 1.1rem 3.5rem;
-  background: linear-gradient(100deg, var(--bg) 52%, var(--bg-tint) 100%);
 }
 
 .back {
@@ -522,18 +156,6 @@ a { color: inherit; text-decoration: none; }
 
 /* -------- product list -------- */
 .plist { margin-top: 2rem; display: flex; flex-direction: column; gap: 1rem; }
-
-.prow {
-  display: flex; align-items: center; gap: 1rem;
-  padding: 0.75rem;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  background: rgba(69, 36, 26, 0.03);
-  transition: border-color 0.3s ease, background-color 0.3s ease, transform 0.3s ease;
-}
-.prow:hover { border-color: rgba(69, 36, 26, 0.4); background: rgba(69, 36, 26, 0.06); }
-.prow:active { transform: scale(0.995); }
-
 /* Photos come straight from the sheet at any size or aspect, so each sits in
    a fixed frame with a cover fit and the set slides through on its own. */
 .frame {
@@ -558,16 +180,12 @@ a { color: inherit; text-decoration: none; }
   width: 40px; height: 40px;
   display: grid; place-items: center;
   border: 0; border-radius: 999px;
-  background: rgba(251, 247, 240, 0.82);
+  background: rgba(255, 255, 255, 0.82);
   font-size: 1.1rem; line-height: 1;
   cursor: pointer;
-  box-shadow: 0 2px 10px rgba(69, 36, 26, 0.16);
+  box-shadow: 0 2px 10px rgba(10, 10, 10, 0.16);
   -webkit-tap-highlight-color: transparent;
 }
-
-.prow__info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.4rem; }
-.prow__name { font-weight: 600; font-size: 0.95rem; line-height: 1.3; }
-.prow__prices { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
 .price-now { font-family: var(--font-display); font-weight: 800; font-size: 1.05rem; }
 .price-was { font-size: 0.78rem; color: var(--fg-dim); text-decoration: line-through; }
 
@@ -577,18 +195,13 @@ a { color: inherit; text-decoration: none; }
   font-size: 0.65rem; font-weight: 700;
   padding: 0.2rem 0.5rem; border-radius: 6px;
 }
-.tag--soft { background: rgba(69, 36, 26, 0.12); color: var(--fg-dim); }
+.tag--soft { background: rgba(10, 10, 10, 0.12); color: var(--fg-dim); }
 .tag--out {
   background: transparent;
-  border: 1px solid rgba(69, 36, 26, 0.35);
+  border: 1px solid rgba(10, 10, 10, 0.35);
   color: var(--fg-dim);
   letter-spacing: 0.08em;
 }
-
-/* a sold-out row stays readable and still opens — people want to see what it
-   was — but it should not compete with what is actually buyable */
-.prow.is-soldout { opacity: 0.55; }
-.prow.is-soldout .frame { filter: grayscale(1); }
 
 .stockline {
   margin: -0.9rem 0 1.2rem;
@@ -600,7 +213,7 @@ a { color: inherit; text-decoration: none; }
 /* same footprint as the buy button so the layout does not shift */
 .buy--out {
   background: transparent;
-  border: 1px solid rgba(69, 36, 26, 0.25);
+  border: 1px solid rgba(10, 10, 10, 0.25);
   color: var(--fg-dim);
   cursor: not-allowed;
   box-shadow: none;
@@ -640,18 +253,18 @@ a { color: inherit; text-decoration: none; }
   width: 40px; height: 40px;
   display: grid; place-items: center;
   border: 0; border-radius: 999px;
-  background: rgba(251, 247, 240, 0.82);
+  background: rgba(255, 255, 255, 0.82);
   color: var(--fg);
   font-size: 1.5rem; line-height: 1;
   font-family: var(--font-body);
   cursor: pointer;
-  box-shadow: 0 2px 10px rgba(69, 36, 26, 0.16);
+  box-shadow: 0 2px 10px rgba(10, 10, 10, 0.16);
   transition: background 0.2s ease, transform 0.15s ease;
   -webkit-tap-highlight-color: transparent;
 }
 .gnav--prev { left: 10px; padding-right: 3px; }
 .gnav--next { right: 10px; padding-left: 3px; }
-.gnav:hover { background: rgba(251, 247, 240, 0.96); }
+.gnav:hover { background: rgba(255, 255, 255, 0.96); }
 .gnav:active { transform: translateY(-50%) scale(0.92); }
 
 /* -------- waiting for the catalogue --------
@@ -761,12 +374,12 @@ a { color: inherit; text-decoration: none; }
   padding: 0.8rem 0.95rem;
   transition: border-color 0.25s ease, background-color 0.25s ease;
 }
-.pack.is-active { border-color: var(--fg); background: rgba(69, 36, 26, 0.08); }
+.pack.is-active { border-color: var(--fg); background: rgba(10, 10, 10, 0.08); }
 
 .pack__dot {
   width: 17px; height: 17px; flex-shrink: 0;
   border-radius: 50%;
-  border: 1.5px solid rgba(69, 36, 26, 0.45);
+  border: 1.5px solid rgba(10, 10, 10, 0.45);
   display: grid; place-items: center;
 }
 .pack.is-active .pack__dot { border-color: var(--fg); }
@@ -828,7 +441,7 @@ a { color: inherit; text-decoration: none; }
   background: var(--fg); color: var(--on-fg);
   border-radius: 999px;
   padding: 0.85rem 1rem;
-  box-shadow: 0 14px 34px rgba(69, 36, 26, 0.16);
+  box-shadow: 0 14px 34px rgba(10, 10, 10, 0.16);
   transition: transform 0.2s ease;
 }
 .buy:active { transform: scale(0.985); }
@@ -856,7 +469,7 @@ button.buy:disabled { opacity: 0.72; cursor: progress; }
   width: 100%;
   margin-top: 0.7rem;
   padding: 0.75rem 1rem;
-  border: 1px solid rgba(69, 36, 26, 0.28);
+  border: 1px solid rgba(10, 10, 10, 0.28);
   border-radius: 999px;
   text-align: center;
   font-weight: 700; font-size: 0.86rem; letter-spacing: 0.02em;
@@ -924,8 +537,8 @@ button.buy:disabled { opacity: 0.72; cursor: progress; }
   gap: 0.9rem;
   padding: 0.6rem 1.1rem calc(0.6rem + env(safe-area-inset-bottom, 0px));
   background: var(--bg);
-  border-top: 1px solid rgba(69, 36, 26, 0.14);
-  box-shadow: 0 -10px 28px rgba(69, 36, 26, 0.08);
+  border-top: 1px solid rgba(10, 10, 10, 0.14);
+  box-shadow: 0 -10px 28px rgba(10, 10, 10, 0.08);
 }
 .stickybuy__price {
   font-family: var(--font-display);
@@ -942,7 +555,7 @@ button.buy:disabled { opacity: 0.72; cursor: progress; }
 }
 .stickybuy__go:active { transform: scale(0.985); }
 /* the bar must not sit on the last lines of the footer */
-body:has(.stickybuy:not([hidden])) .foot { padding-bottom: 5.5rem; }
+body:has(.stickybuy:not([hidden])) .foot { margin-bottom: 5.5rem; }
 
 .note { margin-top: 1rem; text-align: center; font-size: 0.74rem; line-height: 1.6; color: var(--fg-dim); }
 
@@ -957,7 +570,7 @@ body:has(.stickybuy:not([hidden])) .foot { padding-bottom: 5.5rem; }
   border: 1px solid var(--line);
   border-radius: 16px;
   padding: 1rem;
-  background: rgba(69, 36, 26, 0.03);
+  background: rgba(10, 10, 10, 0.03);
   margin-bottom: 0.8rem;
 }
 .rev__stars { color: #ffcf5a; font-size: 0.8rem; letter-spacing: 0.1em; margin-bottom: 0.4rem; }
@@ -1035,7 +648,7 @@ body:has(.stickybuy:not([hidden])) .foot { padding-bottom: 5.5rem; }
   border-radius: 18px;
   padding: 0.75rem;
   margin-bottom: 1.6rem;
-  background: rgba(69, 36, 26, 0.03);
+  background: rgba(10, 10, 10, 0.03);
 }
 .sum__img {
   width: 74px; height: 74px; flex-shrink: 0;
@@ -1054,7 +667,7 @@ body:has(.stickybuy:not([hidden])) .foot { padding-bottom: 5.5rem; }
 }
 .input {
   width: 100%;
-  background: rgba(69, 36, 26, 0.05);
+  background: rgba(10, 10, 10, 0.05);
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 0.85rem 1rem;
@@ -1063,7 +676,7 @@ body:has(.stickybuy:not([hidden])) .foot { padding-bottom: 5.5rem; }
   font-size: 0.92rem;
   transition: border-color 0.25s ease, background-color 0.25s ease;
 }
-.input:focus { outline: none; border-color: var(--fg); background: rgba(69, 36, 26, 0.08); }
+.input:focus { outline: none; border-color: var(--fg); background: rgba(10, 10, 10, 0.08); }
 /* The field the complaint is about, so the eye lands on it rather than
    hunting the form for whatever went wrong. */
 .input.is-invalid { border-color: var(--sale); background: rgba(192, 52, 27, 0.06); }
@@ -1084,7 +697,7 @@ body:has(.stickybuy:not([hidden])) .foot { padding-bottom: 5.5rem; }
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.input::placeholder { color: rgba(69, 36, 26, 0.55); }
+.input::placeholder { color: rgba(10, 10, 10, 0.55); }
 textarea.input { resize: vertical; min-height: 74px; }
 
 /* the written lines inside the address block carry their own small labels */
@@ -1096,7 +709,7 @@ textarea.input { resize: vertical; min-height: 74px; }
   padding: 0.72rem 0.6rem;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: rgba(69, 36, 26, 0.05);
+  background: rgba(10, 10, 10, 0.05);
   color: var(--fg);
   font: inherit; font-size: 0.88rem; font-weight: 600;
   transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
@@ -1123,11 +736,11 @@ select.input {
   cursor: pointer;
   transition: border-color 0.25s ease, background-color 0.25s ease;
 }
-.pick__item.is-active { border-color: var(--fg); background: rgba(69, 36, 26, 0.08); }
+.pick__item.is-active { border-color: var(--fg); background: rgba(10, 10, 10, 0.08); }
 .pick__dot {
   width: 17px; height: 17px; flex-shrink: 0;
   border-radius: 50%;
-  border: 1.5px solid rgba(69, 36, 26, 0.45);
+  border: 1.5px solid rgba(10, 10, 10, 0.45);
   display: grid; place-items: center;
 }
 .pick__item.is-active .pick__dot { border-color: var(--fg); }
@@ -1145,7 +758,7 @@ select.input {
   cursor: not-allowed;
   border-style: dashed;
 }
-.pick__item.is-locked .pick__dot { border-color: rgba(69, 36, 26, 0.25); }
+.pick__item.is-locked .pick__dot { border-color: rgba(10, 10, 10, 0.25); }
 
 .leadtime {
   border: 1px solid var(--line);
@@ -1202,7 +815,7 @@ select.input {
 .done__lead { font-size: 0.88rem; color: var(--fg-dim); line-height: 1.6; margin-bottom: 1.8rem; }
 
 .code {
-  border: 1px dashed rgba(69, 36, 26, 0.35);
+  border: 1px dashed rgba(10, 10, 10, 0.35);
   border-radius: 18px;
   padding: 1.3rem 1rem;
   margin-bottom: 1.6rem;
@@ -1236,8 +849,8 @@ select.input {
   margin-bottom: 1.4rem;
   background:
     radial-gradient(120% 90% at 0% 0%, rgba(214, 140, 60, 0.14), transparent 62%),
-    linear-gradient(160deg, rgba(69, 36, 26, 0.05), rgba(69, 36, 26, 0.015));
-  box-shadow: 0 18px 44px rgba(69, 36, 26, 0.14), inset 0 1px 0 rgba(255, 240, 220, 0.14);
+    linear-gradient(160deg, rgba(10, 10, 10, 0.05), rgba(10, 10, 10, 0.015));
+  box-shadow: 0 18px 44px rgba(10, 10, 10, 0.14), inset 0 1px 0 rgba(255, 240, 220, 0.14);
 }
 
 .pay__head {
@@ -1252,7 +865,7 @@ select.input {
   width: 40px; height: 40px;
   border-radius: 10px;
   flex-shrink: 0;
-  box-shadow: 0 6px 16px rgba(69, 36, 26, 0.13);
+  box-shadow: 0 6px 16px rgba(10, 10, 10, 0.13);
 }
 .pay__bank { font-weight: 700; font-size: 0.92rem; }
 .pay__holder { font-size: 0.76rem; color: var(--fg-dim); margin-top: 0.12rem; }
@@ -1283,7 +896,7 @@ select.input {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  background: rgba(69, 36, 26, 0.05);
+  background: rgba(10, 10, 10, 0.05);
   border: 1px solid rgba(166, 92, 20, 0.22);
   border-radius: 12px;
   padding: 0.6rem 0.6rem 0.6rem 0.85rem;
@@ -1311,7 +924,7 @@ select.input {
 .code__phone {
   margin-top: 1rem;
   padding-top: 0.85rem;
-  border-top: 1px solid rgba(69, 36, 26, 0.12);
+  border-top: 1px solid rgba(10, 10, 10, 0.12);
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
@@ -1350,75 +963,14 @@ select.input {
   font-size: 1.05rem;
   margin: 1.7rem 0 0.6rem;
 }
-.prose p, .prose li { font-size: 0.9rem; line-height: 1.7; color: rgba(69, 36, 26, 0.75); }
+.prose p, .prose li { font-size: 0.9rem; line-height: 1.7; color: rgba(10, 10, 10, 0.75); }
 .prose ul { padding-left: 1.1rem; margin: 0.5rem 0; }
 .prose li { margin-bottom: 0.3rem; }
 
-/* ============================= footer ============================= */
-.foot {
-  position: relative;
-  z-index: 3;
-  border-top: 1px solid var(--line);
-  background: var(--bg-tint);
-  padding: 2.6rem 1.1rem 2.2rem;
-}
-.foot__inner {
-  max-width: 1100px; margin: 0 auto;
-  display: flex; flex-direction: column; align-items: center; gap: 1.2rem;
-  text-align: center;
-}
-.foot__brand { display: flex; align-items: center; gap: 0.5rem; }
-.foot__brand img { height: 20px; }
-.foot__brand span { font-family: var(--font-display); font-weight: 800; font-size: 0.9rem; }
-.foot__links {
-  display: flex; flex-wrap: wrap; justify-content: center;
-  gap: 0.7rem 1.3rem;
-  font-size: 0.78rem;
-  color: var(--fg-dim);
-}
-.foot__links a { transition: color 0.25s ease; }
-.foot__links a:hover { color: var(--fg); }
-.foot__note { font-size: 0.72rem; line-height: 1.8; color: rgba(69, 36, 26, 0.7); }
-
-/* ============================== desktop ============================== */
+/* ============================= footer ============================= *//* ============================== desktop ============================== */
 @media (min-width: 860px) {
-  :root { --cam-h: 104svh; --cam-top: -19svh; }
-
-  .topbar { padding: 1.4rem 2.4rem; }
-  .brand__mark { height: 26px; }
-  .brand__name { font-size: 1.05rem; }
-  .rail { left: 30px; gap: 12px; }
-  .rail__line { width: 22px; height: 3px; }
-  .rail__line.is-active { width: 64px; }
-  .edge { right: 24px; }
-
-  .hero__word {
-    font-family: var(--font-display); font-weight: 900; line-height: 0.92; letter-spacing: 0.01em;
-    /* the fallback matters: if --chars ever goes missing the calc becomes
-       invalid and the whole declaration is dropped, collapsing the type to the
-       browser default */
-    font-size: min(10.5vw, calc(76vw / (var(--chars, 6) * 0.72)));
-  }
-  .hero__word--back  { top: 33%; }
-  .hero__word--front { top: 55%; }
-
-  .cats { padding: 6rem 3rem 3rem; }
-  .cats__eyebrow { font-size: 0.88rem; }
-  .cats__sum { font-size: 0.86rem; }
-  .cats__emerge { gap: 1.2rem; }
-  /* one row of up to four, or two rows of three — the script sets --cols */
-  .tiles { grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 16px; }
-  .tile { padding: 1.25rem; border-radius: 24px; }
-  .tile--wide { grid-column: auto; }
-  .tile__count { left: 1.25rem; top: 1.1rem; font-size: 0.74rem; }
-  .tile__img, .tile--wide .tile__img { inset: 2.4rem 1rem 3.4rem 30%; }
-  .tile__name, .tile--wide .tile__name { font-size: 1.35rem; max-width: 70%; }
-  .tile__go { right: 1.1rem; bottom: 1.1rem; width: 34px; height: 34px; font-size: 1rem; }
-
   .page { padding: 6.5rem 3rem 4rem; }
-  .prow { gap: 1.6rem; padding: 1rem; border-radius: 24px; }
   .frame { flex-basis: 26%; max-width: 26%; border-radius: 18px; }
-  .prow__name { font-size: 1.15rem; }
   .price-now { font-size: 1.25rem; }
 
   .pdp { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
@@ -1429,29 +981,6 @@ select.input {
   .stickybuy { display: none; }
   .trust { grid-template-columns: repeat(4, 1fr); }
   .order-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
-}
-
-/* In-app browsers (Instagram, Facebook) keep their own chrome on screen, so
-   the usable height can drop well below a normal phone viewport. Tighten the
-   full-height sections rather than letting them overflow. */
-@media (max-height: 640px) {
-  .cats { padding-top: 4rem; padding-bottom: 0.9rem; }
-  .cats__emerge { gap: 0.5rem; }
-  .tiles { gap: 8px; grid-auto-rows: minmax(100px, 1fr); }
-  .tile { padding: 0.65rem; }
-  .tile__name { font-size: 0.9rem; }
-  .tile--wide .tile__name { font-size: 1.25rem; }
-}
-
-/* A phone held sideways: two columns of three rows do not fit a screen 375px
-   tall, and the last tile sat cut off below the stage. Wide and short, the
-   tiles take the wide-screen arrangement instead — one row of up to four,
-   with no tile spanning the row. */
-@media (min-width: 560px) and (max-height: 520px) {
-  .tiles { grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); }
-  .tile--wide { grid-column: auto; }
-  .tile--wide .tile__img { inset: 1.6rem 0.6rem 3rem 44%; }
-  .tile--wide .tile__name { font-size: 0.98rem; max-width: calc(100% - 2.4rem); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1522,7 +1051,7 @@ select.input {
 
 /* ── Машины хаалганы гэрэл: машин шалгагч (2026-10-08) ───────────────────────
    Машин баталгаажтал утасны маягт, «Захиалах» товч нуугдана (.car-locked). */
-.carbox { margin: 1.1rem 0 1.2rem; padding: 1rem 1rem 0.4rem; border: 1px solid var(--line); border-radius: 14px; background: rgba(69, 36, 26, 0.03); }
+.carbox { margin: 1.1rem 0 1.2rem; padding: 1rem 1rem 0.4rem; border: 1px solid var(--line); border-radius: 14px; background: rgba(10, 10, 10, 0.03); }
 .carbox__step { font-size: 0.66rem; font-weight: 800; letter-spacing: 0.14em; color: var(--fg-dim); margin-bottom: 0.5rem; }
 .carbox__hint { font-size: 0.82rem; line-height: 1.55; color: var(--fg-dim); margin-bottom: 1rem; }
 .carbox__q { font-size: 0.92rem; line-height: 1.5; margin-bottom: 0.6rem; }
@@ -1543,17 +1072,16 @@ select.input {
 .car-locked .assure { display: none; }
 .carbox__tip { margin: 0 0 0.7rem; font-size: 0.88rem; line-height: 1.5; color: var(--fg); }
 .carbox__confirm { display: flex; gap: 0.6rem; align-items: flex-start; margin: 0 0 1rem; padding: 0.8rem 0.9rem; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); font-size: 0.9rem; line-height: 1.5; font-weight: 600; cursor: pointer; }
-.carbox__confirm input { width: 1.25rem; height: 1.25rem; margin-top: 0.1rem; flex: none; accent-color: #45241a; }
+.carbox__confirm input { width: 1.25rem; height: 1.25rem; margin-top: 0.1rem; flex: none; accent-color: #0a0a0a; }
 .carbox__legal { margin: 0 0 0.8rem; font-size: 0.8rem; line-height: 1.55; color: var(--fg-dim); }
 .carbox__legal a { color: inherit; font-weight: 700; text-decoration: underline; }
 
 
 /* ================= v4 дүр төрх (2026-10-22, эзэн баталсан) =================
    Өнгө: designely.studio 100% — бие #fafaf9, карт #f0f0ef r20, цагаан дотоод хүрээ, бэх #0a0a0a.
-   Фонт: Geologica. Дэвсгэр: dither.js-ийн хөдөлдөг өнгө (fixed canvas, z 0) — контент z 1.
-   Хуучин токенуудыг энд дарж бичнэ; hero-гийн zoom-ын тоонууд (--lens-*, --cam-*) хөндөгдөөгүй. */
+   NH (2026-12-16): фонт Inter, дэвсгэр цэвэр цагаан, dither.js холбоогүй (шинэ нүүртэй нэг уур амьсгал). */
 :root {
-  --bg: #fafaf9;
+  --bg: #ffffff;
   --bg-tint: #f0f0ef;
   --fg: #0a0a0a;
   --fg-dim: rgba(10, 10, 10, 0.62);
@@ -1562,22 +1090,11 @@ select.input {
   --line: rgba(10, 10, 10, 0.12);
   --card: rgba(240, 240, 239, 0.72);
   --frame: rgba(255, 255, 255, 0.82);
-  /* Нүүрний STAR / SHOPPING л хуучин бор бэхээ хадгална (эзний хүсэлт, 2026-10-22):
-     хар нь пастель дэвсгэр дээр хэт хатуу. Бусад бүх бэх v4-ийн хар хэвээр. */
-  --hero-ink: #45241a;
-  --font-display: "Geologica", "Segoe UI", system-ui, sans-serif;
-  --font-body: "Geologica", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-display: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
 }
-/* Canvas z-index:-1 — body-ийн арын давхаргад; тиймээс дэвсгэр өнгийг html-д, body-г тунгалаг болгоно.
-   (body > * бүрт position:relative тавих нь GSAP pin-spacer-ийг эвдэж байсан — тэгэхгүй.) */
-html.has-dither { background: var(--bg); }
-html.has-dither body { background: transparent; }
-html.has-dither .page { background: transparent; }
-/* Нүүрний хаалганы тайз цул дэвсгэртэй байсан — камерын ард ч өнгө хөдөлнө (линз, категори давхаргууд дээр нь хэвээр). */
-html.has-dither .door--motion .door__stage { background: transparent; }
 body { letter-spacing: -0.01em; }
 .page__title, .pdp__name, .cats__title, .step2__title { letter-spacing: -0.04em; font-weight: 600; }
-.brand__name { font-weight: 700; }
 
 /* ---- барааны хуудас v4 ---- */
 .pdp4__hero { position: relative; margin: 0 -1.1rem; }
@@ -1711,7 +1228,7 @@ body { letter-spacing: -0.01em; }
 .pickline { margin-top: 0.35rem; }
 
 /* GR 2026-11-11 · «Угсрах бичлэг үзэх» — үндсэн товчноос доогуур, хоёрдогч */
-.vidbtn { display: block; max-width: 420px; margin: 0.8rem auto 0; padding: 0.7rem 1rem; border: 1px solid rgba(69, 36, 26, 0.28); border-radius: 999px; text-align: center; font-weight: 700; font-size: 0.86rem; color: var(--fg); text-decoration: none; }
+.vidbtn { display: block; max-width: 420px; margin: 0.8rem auto 0; padding: 0.7rem 1rem; border: 1px solid rgba(10, 10, 10, 0.28); border-radius: 999px; text-align: center; font-weight: 700; font-size: 0.86rem; color: var(--fg); text-decoration: none; }
 .vidbtn[hidden] { display: none; }
 .carbox__nudge { margin: 0 0 0.8rem; padding: 0.7rem 0.85rem; border-radius: 10px; font-size: 0.86rem; line-height: 1.5; font-weight: 600; border: 1px solid rgba(191, 120, 0, 0.55); background: rgba(191, 120, 0, 0.09); color: var(--fg); }
 .carbox__nudge.is-flash { animation: nudgeflash 0.9s ease-out 1; }
@@ -2044,3 +1561,142 @@ body { letter-spacing: -0.01em; }
 .bnd__err{color:#b42318;font-size:13px;font-weight:600;margin-top:10px}
 .bnd__fine{font-size:12px;color:#888;margin-top:10px;line-height:1.4}
 .sum--bnd{margin-top:.8rem}
+
+/* ==========================================================================
+   NH (2026-12-16, эзэн баталсан): шинэ нүүр, шилэн толгой, хөл. Бүх анги шинэ нэртэй.
+   ========================================================================== */
+/* ---- шилэн толгой: бараг өнгөгүй, ард нь юу байгаа нь өөрөө харагдана. Гэрлийн ирмэг нь шил болгоно. ---- */
+.bar {
+  position: fixed; z-index: 60; top: 8px; left: 8px; right: 8px; height: 58px;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 8px;
+  border-radius: 18px; color: #111;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.03) 42%, rgba(255, 255, 255, 0.08));
+  -webkit-backdrop-filter: blur(7px) saturate(1.25); backdrop-filter: blur(7px) saturate(1.25);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.28), inset 0 -8px 12px -11px rgba(255, 255, 255, 0.85), 0 0 0 0.5px rgba(20, 26, 40, 0.12), 0 8px 24px -14px rgba(20, 26, 40, 0.3);
+  transition: color 0.3s ease, background 0.3s ease;
+}
+.bar.is-light {
+  color: #fff;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05) 55%, rgba(255, 255, 255, 0.12));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.16), 0 10px 30px -14px rgba(0, 0, 0, 0.5);
+}
+.bar__ic { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; }
+.bar__ic svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.bar__r { justify-self: end; display: flex; }
+.bar__mark { display: block; width: clamp(138px, 42vw, 190px); padding: 6px 0; }
+.bar :focus-visible, .menu :focus-visible, .shop :focus-visible, .foot :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.bar .helppop { color: #111; top: calc(100% + 8px); right: 0; border-radius: 16px; background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.bar .helppop__track { background: #f2f2f2; }
+.w3 { position: relative; display: block; width: 100%; aspect-ratio: 1200 / 213; }
+.w3 img, .w3 canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.w3.live img { visibility: hidden; }
+
+/* ---- цэс ---- */
+.shade { position: fixed; inset: 0; z-index: 69; background: rgba(0, 0, 0, 0.28); opacity: 0; pointer-events: none; transition: opacity 0.25s; }
+.menu { position: fixed; z-index: 70; top: 8px; left: 8px; bottom: 8px; width: min(340px, calc(100% - 16px)); padding: 8px 20px 20px; overflow: auto; background: #fff; border-radius: 18px; transform: translateX(-104%); visibility: hidden; transition: transform 0.32s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0.32s; }
+.menu-on .menu { transform: none; visibility: visible; transition: transform 0.32s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s; }
+.menu-on .shade { opacity: 1; pointer-events: auto; }
+.menu__top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--fg-dim); }
+.menu__find input { width: 100%; height: 46px; margin: 4px 0 8px; padding: 0 14px; border: 1px solid #dcdcdc; border-radius: 12px; background: #f6f6f6; font: inherit; font-size: 16px; color: #111; }
+.menu__l { display: flex; align-items: center; min-height: 52px; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; border-bottom: 1px solid #e8e8e8; }
+.menu__s { display: flex; align-items: center; min-height: 44px; font-size: 14px; color: #444; }
+.menu__hit { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 8px 0; font-size: 14px; line-height: 1.3; border-bottom: 1px solid #e8e8e8; }
+.menu__hit b { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; }
+.menu__none { padding: 14px 0; font-size: 14px; line-height: 1.5; color: var(--fg-dim); }
+
+/* ---- ковер ---- */
+.hero { position: relative; overflow: hidden; display: block; height: 62vw; height: min(92svh, 62vw); min-height: 520px; max-height: 1060px; background: linear-gradient(#a9adbb 80%, #fff 96%); }
+[data-cover="night"] .hero { background: #1c2540; }
+[data-cover="morn"] .hero { background: #bdbcc2; }
+[data-cover="snow"] .hero { background: #b9bcc4; }
+.hero a { position: absolute; inset: 0; display: block; }
+.hero picture { display: block; height: calc(100% - 3px); overflow: hidden; }
+.hero img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 88%; animation: nhOpen 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.hero::after, .band a::after { content: ""; position: absolute; inset: auto 0 -1px; height: 11%; background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #fff 90%); pointer-events: none; }
+@keyframes nhOpen { from { transform: scale(1.05); } }
+
+/* ---- бараа ---- */
+.shop, .use { width: min(1300px, calc(100% - 32px)); margin: 0 auto; }
+.shop { padding: 34px 0 20px; min-height: 70vh; }
+.shop__t { font-size: clamp(22px, 2.2vw, 32px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; text-transform: uppercase; }
+.shop__n { margin-top: 4px; min-height: 18px; font-size: 12px; color: #6b6b6b; }
+.shop__cats { position: sticky; z-index: 10; top: 0; margin: 12px -16px 22px; padding: 72px 16px 0; background: linear-gradient(#fff, #fff) 0 100% / 100% calc(100% - 66px) no-repeat; border-bottom: 1px solid #e4e4e4; display: flex; gap: 22px; overflow-x: auto; scrollbar-width: none; pointer-events: none; margin-top: -54px; }
+.shop__cats::-webkit-scrollbar, .good__track::-webkit-scrollbar, .use__strip::-webkit-scrollbar { display: none; }
+.shop__cats button { flex: none; pointer-events: auto; min-height: 46px; font-size: 13px; font-weight: 500; color: #6b6b6b; border-bottom: 2px solid transparent; white-space: nowrap; }
+.shop__cats button[aria-pressed="true"] { color: #111; font-weight: 700; border-bottom-color: #111; }
+.shop__cats sup { font-size: 10px; margin-left: 3px; font-weight: 500; }
+.goods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 14px; }
+#plist { margin-top: 2rem; }
+#plist .plist__note, .goods > .plist__note { grid-column: 1 / -1; }
+.good { display: flex; flex-direction: column; min-width: 0; color: #111; transition: opacity 0.55s ease, transform 0.55s ease; transition-delay: calc(var(--i, 0) * 70ms); }
+.good.is-off { opacity: 0; transform: translateY(22px); }
+.good__pics { position: relative; display: block; aspect-ratio: 4 / 5; }
+.good__track { position: absolute; inset: 0; display: flex; overflow-x: auto; gap: 4px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.good__track > span { position: relative; flex: 0 0 100%; min-width: 0; scroll-snap-align: start; overflow: hidden; }
+.good__cut img { position: absolute; inset: 4%; width: 92%; height: 92%; object-fit: contain; transform: scale(var(--z, 1)); }
+.good__photo img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
+.good__seg { display: flex; gap: 4px; margin-top: 8px; min-height: 2px; }
+.good__seg i { flex: 1; height: 1.5px; background: #d6d6d6; }
+.good__seg i.is-on { background: #111; }
+.good__cat { margin-top: 12px; font-size: 11px; color: #6b6b6b; }
+.good__new { margin-left: 5px; padding: 1px 6px; border-radius: 5px; background: #111; color: #fff; font-weight: 600; font-size: 10px; }
+.good__name { margin-top: 3px; font-size: 14px; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; text-wrap: balance; }
+.good__sub { margin-top: 2px; font-size: 12px; line-height: 1.35; color: #6b6b6b; }
+.good__tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+.good__tags .tag { font-weight: 600; }
+.good__tags .tag--soft { background: #f0f0f0; color: #555; }
+.good__row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: auto; padding-top: 8px; min-height: 52px; }
+.good__price { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.good__price s { display: block; font-size: 11px; font-weight: 400; color: #767676; }
+.good__go { display: grid; place-items: center; height: 44px; padding: 0 13px; border-radius: 12px; background: #111; color: #fff; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.good.is-soldout .good__pics { opacity: 0.5; filter: grayscale(1); }
+.good.is-soldout .good__go { background: #fff; color: #111; box-shadow: inset 0 0 0 1px #bbb; }
+
+/* ---- хоёр зураг, хэрэглээ ---- */
+.band { width: calc(100% - 16px); margin: 54px auto 0; display: grid; grid-template-columns: 1fr; border-radius: 18px; overflow: hidden; }
+.band a { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; }
+.band img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+.band a::after { height: 17%; background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.94) 62%, #fff 96%); }
+.band__t { position: absolute; z-index: 2; left: 0; right: 0; bottom: 14px; text-align: center; font-weight: 700; font-size: clamp(16px, 1.7vw, 24px); letter-spacing: -0.01em; text-transform: uppercase; color: #111; }
+.band__t small { display: block; margin-top: 3px; font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; color: #444; }
+.use { margin-top: 56px; }
+.use__strip { display: flex; gap: 10px; overflow-x: auto; margin-top: 16px; padding-bottom: 10px; scroll-snap-type: x proximity; scrollbar-width: none; }
+.use__strip a { flex: 0 0 min(44vw, 250px); scroll-snap-align: start; }
+.use__strip img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 10px; }
+
+/* ---- барааны хуудас ковер шиг нээгдэнэ ---- */
+.pdp4__hero .frame__track > img[src^="assets/home/"]:first-child { animation: nhOpen 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+/* ковертой нэг ертөнцийн зураг: нэр, үнэ доод хэсэгт давхардах тул барааг нь дээш өргөж, доорх зайг тавцангийн өнгөөр нөхнө */
+.pdp4__hero .frame__track > img[src^="assets/home/"] { padding-bottom: 24%; object-position: 50% 100%; background: #86827c; }
+.pdp4__hero .frame__track > img[src^="assets/home/door"] { background: #2b303c; }
+.pdp4__hero .frame__track > img[src^="assets/home/rgb"] { background: #a09aa0; }
+
+/* ковер бутархай өндөртэй дэлгэц дээр доод ирмэгээрээ зураас үлдээхгүй */
+.hero + .shop { position: relative; margin-top: -2px; background: #fff; }
+
+/* ---- хөл ---- */
+.foot { margin: 48px 8px 8px; border: 1px solid #e4e4e4; border-radius: 18px; overflow: hidden; background: #fff; color: #111; }
+.foot__in { width: min(1300px, calc(100% - 32px)); margin: 0 auto; padding: 24px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
+.foot__in b { display: block; font-size: 13px; margin-bottom: 4px; }
+.foot__in a { display: flex; align-items: center; min-height: 40px; font-size: 13px; color: #555; }
+.foot__note { font-size: 12px; line-height: 1.8; color: #6b6b6b; grid-column: 1 / -1; }
+.foot__big { border-top: 1px solid #e4e4e4; padding: 34px 5% 30px; }
+
+@media (max-width: 700px) {
+  .hero { height: 172vw; height: min(90svh, 172vw); }
+  .hero img { object-position: 50% 62%; }
+  .hero::after { height: 13%; }
+}
+@media (min-width: 900px) {
+  .bar { padding: 0 20px; }
+  .bar__mark { width: clamp(150px, 16vw, 232px); }
+  .goods { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 44px 22px; }
+  .shop__cats { margin-inline: 0; padding-inline: 0; }
+  .band { width: calc(100% - 64px); grid-template-columns: 1fr 1fr; }
+  .band a { aspect-ratio: auto; height: min(84vh, 860px); min-height: 420px; }
+  .foot__in { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .foot__note { grid-column: auto; overflow-wrap: anywhere; }
+}
+/* тунгалаг байдлыг багасгах тохиргоотой хүнд толгой бүрэн цагаан */
+@media (prefers-reduced-transparency: reduce) { .bar, .bar.is-light { background: #fff; color: #111; -webkit-backdrop-filter: none; backdrop-filter: none; } }
