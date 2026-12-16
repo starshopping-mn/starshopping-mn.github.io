@@ -50,7 +50,7 @@ function ssNav(on, themeQ) {
     nooc:     { data: 'nooc',     extra: {}, render: 'renderNooc' },   // блок NC (12-11): бараа бүрийн амьдралын мөчлөг — stock_lifecycle
     ops:      { data: 'stock',    extra: { waitlist: 'waitlist', reorder: 'reorder' }, render: 'renderOps' }, // блок BF→C3: зөвхөн нөөц · PO (захиалга→orders, мөнгө→money)
     orders:   { data: 'orders2',  extra: { districts: 'districts', chat: 'chat', cguard: 'cguard' /* NE */ }, render: 'renderOrders', passQuery: true }, // блок C1: захиалга (хаягтай / сонирхол), шүүлт = URL query
-    money:    { data: 'money2',   extra: { wc: 'wcfloor' /* WF */ }, render: 'renderMoney2', passQuery: true, keep: true }, // блок DB (10-31): мөнгө v2 — money_summary нэг дуудлага
+    money:    { data: 'money2',   extra: {} /* NK: wc нь money_page2 дотор ирнэ */, render: 'renderMoney2', passQuery: true, keep: true }, // блок DB (10-31): мөнгө v2 — money_summary нэг дуудлага
     growth:   { data: 'growth',   extra: {}, render: 'renderGrowth', keep: true },   // блок EK (11-03): өсөлтийн шат — growth_plan, дохио
     reach:    { data: 'reach',    extra: { outlook: 'outlook' }, render: 'renderReach' },    // блок FL (11-07): хүрээний хамгаалалт — reach_board, засварын бүртгэл
     leak:     { data: 'leak',     extra: { crm: 'crm' }, render: 'renderLeak' },  // блок GG (11-11): алдагдлын газрын зураг — leak_map; машин эзэмшигчдийн сан — car_owner_book
