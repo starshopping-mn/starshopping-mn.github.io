@@ -280,7 +280,7 @@
           "color": "Toyota · Далавч",
           "image": "https://starshopping.mn/img/dl-t1-1200.webp",
           "sku_id": "door-light-toyota",
-          "on_hand": 12,
+          "on_hand": 11,
           "in_stock": true
         },
         {
@@ -328,7 +328,7 @@
           "color": "Lexus · Ралли",
           "image": "https://starshopping.mn/img/dl-l2-1200.webp",
           "sku_id": "door-light-lexus-ralli",
-          "on_hand": 18,
+          "on_hand": 17,
           "in_stock": true
         },
         {
@@ -368,6 +368,6 @@
   "reviews": [],
   "stock": {
     "Halaaguurtai-hantaaz": 25,
-    "mashiny-haalganii-gerel": 197
+    "mashiny-haalganii-gerel": 195
   }
 }
