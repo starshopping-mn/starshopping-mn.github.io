@@ -59,8 +59,7 @@
     /* --- залгах ширээ --- */
     var TC = A(d.to_call).map(function (x) { return { id: x.order_id, p: x.phone, c: x.customer, g: short(x.product), v: x.variant, m: n(x.total_mnt), h: n(x.hours_since), t: x.note, s: x.state }; });
     P_('<div class="gxcol"><section class="gxp" id="gxcall" style="flex:1">' + (TC.length ? '' : '<div class="gxc"><h2>Залгах</h2></div><div class="gxempty">Залгах хүн алга. Сайн байна.</div>') + '</section>');
-    var ai = typeof window.ssAiCard === 'function' && d.ai ? window.ssAiCard(d.ai) : '';
-    P_(ai + '</div>');
+    P_('</div>');
     /* --- бараа --- */
     P_('<section class="gxp c6"><div class="gxc"><h2>Бараа · 7 хоног</h2><a class="r" href="/board/?view=nooc">Нөөц харах</a></div><div class="gxl">');
     var OP = A(d.outlook && d.outlook.products).slice().sort(function (a, b) { return n(b.last7) - n(a.last7); }), mx = Math.max.apply(0, OP.map(function (x) { return n(x.last7); }).concat([1]));
@@ -75,6 +74,8 @@
     A(d.next).forEach(function (x) { var f = x.action && x.action !== 'board' && !x.href; var c = cut(x.text); TK.push({ p: n(x.p) || 3, b: c[0] || x.label || 'Хийх', s: c[1], h: x.href || (f ? G().form + x.action : ''), l: 'Нээх', x: !!f }); });
     TK.sort(function (a, b) { return a.p - b.p; });
     P_('<section class="gxp c6" id="gxtasks"><div class="gxc"><h2>Өнөөдөр</h2><span class="r" id="gxtc"></span></div><div class="gxl" id="gxtl"></div><form class="gxadd" id="gxta"><input maxlength="120" placeholder="Өөрийн ажлаа нэмэх…" aria-label="Ажил нэмэх"><button aria-label="Нэмэх">' + ico('plus') + '</button></form></section>');
+    /* --- AI лимит (ai.js) --- */
+    if (typeof window.ssAiCard === 'function' && d.ai) P_(window.ssAiCard(d.ai));
     /* --- үйл явдал / шилдэг зар / шат --- */
     var EV = []; A(O2.orders).forEach(function (o) {
       if (o.is_test) return;

@@ -40,7 +40,7 @@ function ssNav(on, themeQ) {
   var GLASS = !!(window.ssGlass && window.ssGlass.on(q));   /* GX (12-16): шилэн загвар (glass.js); «Хуучин загвар» сонгосон эсвэл glass.js ачаалагдаагүй бол хуучнаараа */
   var VIEWS = {
     home:     GLASS /* GX (12-16): шилэн нүүр; хуучин 3D нүүр = ?view=board */
-      ? { data: 'board', extra: { orders2: 'orders2', money_m: { view: 'money', range: 'month' }, outlook: 'outlook', nx: 'nxsettle', needs: 'needs' }, render: 'renderHome' }
+      ? { data: 'board', extra: { orders2: 'orders2', money_m: { view: 'money', range: 'month' }, outlook: 'outlook', nx: 'nxsettle', needs: 'needs', ai: 'ai' /* AI1 */ }, render: 'renderHome' }
       : { data: 'board',    extra: { funnel_ads: 'funnel', meta: 'meta', adsctl: 'adsctl', budget: 'budget', money_m: { view: 'money', range: 'month' }, money_a: { view: 'money', range: 'all', lite: 1 }, rep_m: { view: 'report', range: 'month' }, sat: 'sat', output: 'output', outlook: 'outlook', nx: 'nxsettle', needs: 'needs' /* NY */ }, render: 'renderBoard' },  // НҮҮР: системийн зураглал (3D, бүх мэдээлэл нэг дор) — эзний шийдвэр 10-03
     research: { data: 'research', extra: {}, render: 'renderResearch' },
     board:    { data: 'board',    extra: { funnel_ads: 'funnel', meta: 'meta', adsctl: 'adsctl', budget: 'budget', money_m: { view: 'money', range: 'month' }, money_a: { view: 'money', range: 'all', lite: 1 }, rep_m: { view: 'report', range: 'month' }, sat: 'sat', output: 'output', outlook: 'outlook', nx: 'nxsettle', needs: 'needs' /* NY */ }, render: 'renderBoard' },  // блок BC: бараа × зар маягт
@@ -265,7 +265,7 @@ function ssNav(on, themeQ) {
     var block = function (e) {
       if (!stale) return;
       var b = e.type === 'submit' ? e.target : (e.target.closest && e.target.closest('button, input[type="submit"], input[type="button"]'));
-      if (!b || (b.closest && b.closest('.perseg')) || b.id === 'tb' || (b.closest && b.closest('[data-gx],#gxo,#gxcall,#gxta')) || (b.hasAttribute && b.hasAttribute('data-say'))) return;
+      if (!b || (b.closest && b.closest('.perseg')) || b.id === 'tb' || (b.closest && b.closest('[data-gx],#gxo,#gxcall,#gxta,#gxai')) || (b.hasAttribute && b.hasAttribute('data-say'))) return;
       e.preventDefault(); e.stopPropagation();
       var el = document.getElementById('ssWarm'); if (el) { el.style.outline = '2px solid #fff'; setTimeout(function () { el.style.outline = ''; }, 500); }
     };

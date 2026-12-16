@@ -77,6 +77,10 @@
     var rs = d.money_m && d.money_m.engine && d.money_m.engine.reserve;
     var notes = [];
     ((d.needs && d.needs.items) || []).slice(0, 6).forEach(function (x) { notes.push({ p: x.pri || 3, t: x.title || '', s: x.action || '', h: (x.page && x.page.url) || x.href || '/board/' }); });
+    if (d.ai && d.ai.gate && window.ssAiOld) {   /* AI лимит: зөвхөн анхаарах үед */
+      if (window.ssAiOld(d.ai)) notes.push({ p: 2, t: 'AI лимит', s: 'Usage-ийн хувиа оруулна уу', h: '/board/#gxai' });
+      else if (d.ai.state !== 'green') notes.push({ p: d.ai.state === 'red' ? 1 : 2, t: 'AI лимит ' + (d.ai.state === 'red' ? 'дүүрэх гэж байна' : 'өндөр байна'), s: '7 хоногийн ' + d.ai.last.week_pct + '%' + (d.ai.proj_end_pct ? ' · эцэст ~' + d.ai.proj_end_pct + '%' : ''), h: '/board/#gxai' });
+    }
     (Array.isArray(d.next) ? d.next : []).forEach(function (x) { var c = cut(x.text); if (notes.length < 14) notes.push({ p: x.p || 3, t: c[0] || x.label || 'Анхаар', s: c[1], h: x.href || '' }); });
     notes.sort(function (a, b) { return a.p - b.p; });
     return { t: Date.now(), badge: { orders: n(oc.order) + (Array.isArray(O2.callbacks) ? O2.callbacks.length : 0), chat: n(C.operator_queue), win: ((d.needs && d.needs.items) || []).length },
