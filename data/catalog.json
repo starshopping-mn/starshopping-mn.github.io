@@ -328,7 +328,7 @@
           "color": "Lexus · Ралли",
           "image": "https://starshopping.mn/img/dl-l2-1200.webp",
           "sku_id": "door-light-lexus-ralli",
-          "on_hand": 17,
+          "on_hand": 16,
           "in_stock": true
         },
         {
@@ -368,6 +368,6 @@
   "reviews": [],
   "stock": {
     "Halaaguurtai-hantaaz": 25,
-    "mashiny-haalganii-gerel": 191
+    "mashiny-haalganii-gerel": 190
   }
 }
