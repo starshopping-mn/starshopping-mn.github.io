@@ -151,7 +151,7 @@ function renderMoney2(DATA, QUERY) {
     o('<section class="mq-k" aria-label="Гол тоо">'
       + '<div class="cd"><div class="lb">Бараанд зарцуулж болно</div><div class="big nm">' + mnt(C.spendable_mnt) + '</div><div class="sb">' + (has(S.after_nx) ? 'Nexpress орж ирвэл ≈' + bn(S.after_nx) : 'доор задаргаатай') + '</div></div>'
       + '<div class="cd"><div class="lb">Бэлэн мөнгө</div><div class="big nm">' + mnt(ic.reduce((t, a) => t + n(a.mnt), 0)) + '</div><div class="sb">' + ic.map((a) => '••' + esc(a.last4) + ' ' + (a.currency === 'USD' ? '$' + n(a.balance).toFixed(0) : bn(a.balance))).join(' · ') + '</div></div>'
-      + '<div class="cd"><div class="lb">Nexpress-ээс орно</div><div class="big nm">' + mnt(P.receivable) + '</div><div class="sb">' + (S.recv_pay_day ? '≈' + day(S.recv_pay_day) + '-нд (таамаг)' : 'хүргэгдсэн, хөлс хассан') + '</div></div>'
+      + '<div class="cd"><div class="lb">Nexpress-ээс орно</div><div class="big nm">' + mnt(P.receivable) + '</div><div class="sb">' + (S.recv_pay_day ? '≈' + day(S.recv_pay_day) + '-нд ' + (n(S.recv) && Math.abs(n(S.recv) - n(P.receivable)) > 1 ? mnt(S.recv) + ', үлдсэн нь дараагийн 7 хоногт' /* NX7 */ : '(таамаг)') : 'хүргэгдсэн, хөлс хассан') + '</div></div>'
       + '<div class="cd"><div class="lb">Ашиг · ' + days + ' хоног</div><div class="big nm ' + (rs >= 0 ? 'pos' : 'neg') + '">' + sg(rs) + '₮</div><div class="sb">борлуулалт ' + bn(PL.revenue) + '</div></div></section>');
 
     // «Данс хооронд»-ыг хаашаа явснаар нь салгана (гүйлгээ бүгд ирсэн үед л); шилжүүлэг, хураамжийг доор нь

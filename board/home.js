@@ -1,5 +1,6 @@
 /* ШИНЭ НҮҮР (блок GX, 2026-12-16) — шилэн самбарын «Нүүр». Хуучин 3D нүүр → ?view=board («Систем зураг»), юу ч хасаагүй.
    Өгөгдөл: board + orders2, money_m, output, outlook, nx, needs, ai (бүгд өмнөх функцүүд; SQL өөрчлөөгүй).
+   NX7 (2026-12-17): «Энэ 7 хоногт нийлэх» = nx_settle().due (хаагдсан үе) → expect (борлуулалт − хөлс − буцаалт); Систем зураг, Мөнгө хуудастай нэг тоо. Өмнө дөнгөж эхэлсэн үеийг харуулдаг байв.
    Дүрэм: тоо бүр бодит. Өдрийн борлуулалт = orders2-ийн сүүлийн 400 захиалгаас (цуцлагдсан, хаяггүй сонирхол ОРОХГҮЙ); хамгийн эхний өдөр дутуу тул хасна. */
 (function () {
   var A = function (v) { return Array.isArray(v) ? v : []; }, n = function (v) { return Number(v) || 0; };
@@ -41,7 +42,7 @@
 
   function cut(t) { return G().cut(t); }
   window.renderHome = function (d) {
-    var O2 = d.orders2 || {}, C = O2.counts || {}, M = d.money_m || {}, NX = (d.nx && d.nx.open) || null, DR = d.delivery_real || {}, P = d.pulse || {};
+    var O2 = d.orders2 || {}, C = O2.counts || {}, M = d.money_m || {}, NO = (d.nx && d.nx.open) || null, ND = (d.nx && d.nx.due) || null, NX = ND || NO, DR = d.delivery_real || {}, P = d.pulse || {};
     var D = days(O2.orders), h = [], P_ = function (s) { h.push(s); };
     var sum = function (a, f) { return a.reduce(function (s, x) { return s + f(x); }, 0); };
     var full = D.slice(0, -1), l7 = full.slice(-7), p7 = full.slice(-14, -7);
@@ -49,11 +50,16 @@
     P_('<div class="gxgrid">');
     /* --- 4 үзүүлэлт --- */
     var rv = M.revenue || {}, net = M.net || {};
-    P_('<section class="gxp c3 gxk"><div class="gxc">' + ico('money') + 'Энэ сард орсон' + '</div><div class="gxn">' + mm(rv.paid) + '</div><div class="gxsu">' + com(rv.paid_n) + ' захиалга · хүргэлтэд ' + G().money(O2.courier && O2.courier.on_road && O2.courier.on_road.gross) + '</div>' + spark(full.slice(-14).map(function (x) { return x.v; }), 'var(--gxa2)') + '</section>');
-    P_('<section class="gxp c3 gxk"><div class="gxc">' + ico('truck') + 'Nexpress өгөх' + (NX && NX.pay_day ? '<span class="gxd1 nt">' + md(NX.pay_day) + '-нд</span>' : '') + '</div><div class="gxn">' + (NX ? mm(NX.net) : '—') + '</div><div class="gxsu">' + (NX ? com(NX.n) + ' хүргэгдсэн · хөлс хассан' : 'өгөгдөл ирсэнгүй') + '</div>' + spark(A(d.nx && d.nx.weeks).map(function (w) { return n(w.net); }).reverse(), 'var(--f3)') + '</section>');
+    P_('<section class="gxp c3 gxk"><div class="gxc">' + ico('money') + 'Энэ сарын орлого' + '</div><div class="gxn">' + mm(rv.paid) + '</div><div class="gxsu">' + com(rv.paid_n) + ' захиалгын мөнгө орсон' + (M.from ? ' · ' + md(String(M.from)) + '-ээс' : '') + '<br>замд яваа ' + G().money(O2.courier && O2.courier.on_road && O2.courier.on_road.gross) + '</div>' + spark(A(d.nx && d.nx.weeks).filter(function (w) { return w.state === 'settled' && n(w.n); }).map(function (w) { return n(w.paid_net); }).reverse(), 'var(--gxa2)') + '</section>');
+    var ex = function (w) { return w.expect != null ? n(w.expect) : n(w.open_net) - n(w.ret_cost); }, late = ND && d.nx.today ? Math.round((new Date(d.nx.today) - new Date(ND.pay_day)) / 864e5) : 0;
+    P_('<section class="gxp c3 gxk" id="gxnx"><div class="gxc">' + ico('truck') + '7 хоногт нийлэх' + (NX && NX.pay_day ? '<span class="gxd1 ' + (late > 0 ? 'dn">' + late + ' хоног хэтэрсэн' : 'nt">' + md(NX.pay_day) + '-нд') + '</span>' : '') + '</div><div class="gxn">' + (NX ? mm(ex(NX)) : '—') + '</div>' + (NX
+      ? '<div class="gxsu">Nexpress · ' + md(NX.from) + '–' + md(NX.to) + ' · ' + com(NX.open_n) + ' хүргэлт' + (ND ? '' : ' · үргэлжилж байна') + '</div><div class="gxsu">' + com(NX.open_cod) + ' − хөлс ' + com(NX.open_fee) + (n(NX.ret_cost) ? ' − буцаалт ' + com(NX.ret_cost) : '') + ' = <b style="color:var(--ink)">' + com(ex(NX)) + '₮</b></div>'
+        + (NX.stmt_net != null ? '<div class="gxsu">Nexpress-ийн тайлан ' + com(NX.stmt_net) + '₮' + (n(NX.stmt_net) === ex(NX) ? ' · таарсан' : ' · зөрүү ' + com(n(NX.stmt_net) - ex(NX)) + '₮') + '</div>' : '')
+        + (ND && NO ? '<div class="gxsu">Дараагийн 7 хоног: ' + com(ex(NO)) + '₮ · ' + md(NO.pay_day) + '-нд</div>' : '')
+      : '<div class="gxsu">өгөгдөл ирсэнгүй</div>') + '</section>');
     var pc = n(DR.pct), R = 38, L = 2 * Math.PI * R;
     P_('<section class="gxp c3 gxk"><div class="gxc">' + ico('check') + 'Хүргэлтийн хувь</div><div class="gxring"><svg viewBox="0 0 92 92" role="img" aria-label="' + pc + '%"><circle cx="46" cy="46" r="' + R + '" fill="none" stroke="rgba(255,246,236,.14)" stroke-width="9"/><circle cx="46" cy="46" r="' + R + '" fill="none" stroke="var(--gxa)" stroke-width="9" stroke-linecap="round" stroke-dasharray="' + (L * pc / 100).toFixed(1) + ' ' + L.toFixed(1) + '" transform="rotate(-90 46 46)"/><text x="46" y="52.500" text-anchor="middle" fill="var(--ink)" style="font:700 19px Manrope,system-ui">' + pc + '%</text></svg><p>Дууссан <b>' + com(DR.closed) + '</b> захиалгын <b>' + com(DR.delivered) + '</b> нь хүнд очсон</p></div></section>');
-    P_('<section class="gxp c3 gxk"><div class="gxc">' + ico('bag') + 'Захиалга · 7 хоног' + delta(sum(l7, function (x) { return x.n; }), sum(p7, function (x) { return x.n; }), 'өмнөх 7 хоногтой харьцуулахад') + '</div><div class="gxn">' + sum(l7, function (x) { return x.n; }) + '<small>ш</small></div><div class="gxsu">цуцалсныг хассан · 24 цагт ' + com(P.orders_net) + '</div>' + spark(full.slice(-14).map(function (x) { return x.n; }), 'var(--good)') + '</section>');
+    P_('<section class="gxp c3 gxk"><div class="gxc">' + ico('bag') + 'Захиалга · 7 хоног' + delta(sum(l7, function (x) { return x.n; }), sum(p7, function (x) { return x.n; }), 'өмнөх 7 хоногтой харьцуулахад') + '</div><div class="gxn">' + sum(l7, function (x) { return x.n; }) + '<small>ш</small></div><div class="gxsu">цуцалсан, хаяггүйг хассан · өнөөдөр ' + com((D[D.length - 1] || {}).n) + '</div>' + spark(full.slice(-14).map(function (x) { return x.n; }), 'var(--good)') + '</section>');
     /* --- борлуулалтын зураг --- */
     P_('<section class="gxp c8 gxrev"><div class="gxc"><h2>Борлуулалт</h2><div class="gxseg perseg" style="margin-left:auto" id="gxseg"><button type="button" data-n="7">7 хоног</button><button type="button" data-n="14" class="on">14 хоног</button><button type="button" data-n="0">Бүгд</button></div></div><div class="top"><div class="gxn" id="gxrv"></div><span id="gxrd"></span><div class="gxlg"><span><i></i>Өдрийн дүн</span><span><i></i>7 өдрийн дундаж</span></div></div><div class="gxch" id="gxch"></div></section>');
     /* --- залгах ширээ --- */
@@ -62,7 +68,10 @@
     P_('</div>');
     /* --- бараа --- */
     P_('<section class="gxp c6"><div class="gxc"><h2>Бараа · 7 хоног</h2><a class="r" href="/board/?view=nooc">Нөөц харах</a></div><div class="gxl">');
-    var OP = A(d.outlook && d.outlook.products).slice().sort(function (a, b) { return n(b.last7) - n(a.last7); }), mx = Math.max.apply(0, OP.map(function (x) { return n(x.last7); }).concat([1]));
+    var bs = {}, w7 = {}; l7.forEach(function (x) { w7[x.d] = 'last7'; }); p7.forEach(function (x) { w7[x.d] = 'prev7'; });   /* NX7: дээрх «Захиалга · 7 хоног»-той нэг тоолол (outlook нь цуцалсныг оруулдаг) */
+    A(O2.orders).forEach(function (o) { var k = !o.is_test && o.placed_at && o.stage !== 'cancelled' && o.stage !== 'lead' && w7[iso(ub(o.placed_at))]; if (k && o.slug) { var z = bs[o.slug] || (bs[o.slug] = { slug: o.slug, name: o.product, last7: 0, prev7: 0, status: 'ads_off' }); z[k]++; } });
+    A(d.outlook && d.outlook.products).forEach(function (p) { var z = bs[p.slug] || { last7: 0, prev7: 0 }; bs[p.slug] = Object.assign({}, p, { last7: z.last7, prev7: z.prev7 }); });
+    var OP = Object.keys(bs).map(function (k) { return bs[k]; }).sort(function (a, b) { return b.last7 - a.last7 || b.prev7 - a.prev7; }), mx = Math.max.apply(0, OP.map(function (x) { return n(x.last7); }).concat([1]));
     OP.slice(0, 5).forEach(function (p) {
       var up = n(p.last7) - n(p.prev7), off = p.status === 'ads_off';
       P_('<a href="/board/?view=orders&amp;slug=' + encodeURIComponent(p.slug) + '">' + thumb(ni[p.slug], p.name) + '<span class="m"><b>' + esc(short(p.name)) + '</b><small><i class="gxdot" style="--c:' + (off ? 'var(--mut)' : 'var(--good)') + ';margin-right:6px"></i>' + (off ? 'зар унтраалттай' : 'зар ажиллаж байна' + (p.forecast7 ? ' · дараагийн 7 хоног ≈' + Math.round(p.forecast7) : '')) + '</small><span class="gxbar" style="margin-top:6px"><i style="width:' + Math.max(1.5, n(p.last7) / mx * 100) + '%"></i></span></span><span class="v">' + n(p.last7) + ' ш<small>' + (up > 0 ? '+' + up : up < 0 ? '−' + -up : '±0') + ' өмнөхөөс</small></span></a>');
@@ -87,12 +96,12 @@
     if (!EV.length) P_('<div class="gxempty">Үйл явдал алга</div>');
     P_('</div></section>');
     var CR = A(d.creatives).filter(function (c) { return n(c.net_mnt) > 0; }).sort(function (a, b) { return n(b.net_mnt) - n(a.net_mnt); }).slice(0, 6), cm = CR.length ? n(CR[0].net_mnt) : 1;
-    P_('<section class="gxp c4"><div class="gxc"><h2>Шилдэг зар</h2><a class="r" href="/board/?view=lessons">Туршлага</a></div><div style="margin-top:8px">');
+    P_('<section class="gxp c4"><div class="gxc"><h2>Шилдэг зар · 30 хоног</h2><a class="r" href="/board/?view=lessons">Туршлага</a></div><div style="margin-top:8px">');
     CR.forEach(function (c, i) { P_('<div class="gxrk"><b>' + (i + 1) + '. ' + esc(c.creative_id) + ' <small>' + esc(short(c.product)) + '</small></b><span>' + G().money(c.net_mnt) + '</span><div class="gxbar"><i style="width:' + (n(c.net_mnt) / cm * 100).toFixed(1) + '%"></i></div></div>'); });
     if (!CR.length) P_('<div class="gxempty">Ашигтай зар бүртгэгдээгүй байна</div>');
     P_('</div></section>');
-    var ST = [['Сонирхол', C.lead, 'rgba(255,246,236,.34)', '&stage=lead'], ['Хаягтай', C.order, 'var(--warn)', '&stage=order'], ['Баталгаатай', C.confirmed, 'var(--f3)', '&stage=confirmed'], ['Хүргэгдсэн', C.delivered, 'var(--good)', '&stage=delivered'], ['Мөнгө орсон', C.paid, 'var(--gxa)', '&stage=paid']], sm = Math.max.apply(0, ST.map(function (s) { return n(s[1]); }).concat([1]));
-    P_('<section class="gxp c4"><div class="gxc"><h2>Захиалгын шат</h2><a class="r" href="/board/?view=flow">Урсгал нээх</a></div><div class="gxst">');
+    var ST = [['Сонирхол', C.lead, 'rgba(255,246,236,.34)', '&stage=lead'], ['Хаягтай', C.order, 'var(--warn)', '&stage=order'], ['Баталгаатай', C.confirmed, 'var(--f3)', '&stage=confirmed'], ['Мөнгө хүлээж буй', C.delivered, 'var(--good)', '&stage=delivered'], ['Мөнгө орсон', C.paid, 'var(--gxa)', '&stage=paid']], sm = Math.max.apply(0, ST.map(function (s) { return n(s[1]); }).concat([1]));
+    P_('<section class="gxp c4"><div class="gxc"><h2>Захиалгын шат · 60 хоног</h2><a class="r" href="/board/?view=flow">Урсгал нээх</a></div><div class="gxst">');
     ST.forEach(function (s) { P_('<a href="/board/?view=orders' + s[3].replace('&', '&amp;') + '"><span>' + s[0] + '</span><i style="--c:' + s[2] + ';width:' + Math.max(2, n(s[1]) / sm * 100).toFixed(1) + '%"></i><b>' + com(s[1]) + '</b></a>'); });
     P_('</div><div class="gxsu" style="margin-top:auto;padding-top:10px">Цуцлагдсан ' + com(C.cancelled) + ' — зурагт ороогүй</div></section>');
     /* --- шинэ сонирхол / удахгүй --- */
@@ -101,7 +110,7 @@
     LD.slice(0, 5).forEach(function (x) { P_('<div>' + av(x.who || x.a) + '<span class="m"><b>' + esc(short(x.a)) + '</b><small>' + esc(x.b) + ' · ' + ago(x.t) + '</small></span>' + (x.p ? '<a class="gxchip" style="text-decoration:none" href="tel:' + esc(String(x.p).replace(/[^\d+]/g, '')) + '">' + ico('phone') + esc(x.p) + '</a>' : '') + '</div>'); });
     if (!LD.length) P_('<div class="gxempty">Шинэ сонирхол алга</div>');
     P_('</div></section>');
-    var UP = []; if (NX && NX.pay_day) UP.push({ d: NX.pay_day, b: 'Nexpress мөнгө шилжүүлнэ', s: com(NX.n) + ' захиалга · ' + G().money(NX.net), h: '/board/?view=orders&tab=dsp' });
+    var UP = []; [ND, NO].forEach(function (w) { if (w && w.pay_day && n(w.open_n)) UP.push({ d: w.pay_day, b: 'Nexpress мөнгө шилжүүлнэ', s: com(w.open_n) + ' хүргэлт · ' + com(ex(w)) + '₮' + (w === ND ? '' : ' (хуримтлагдаж байна)'), h: '/board/?view=orders&tab=dsp' }); });
     A(d.waiting_goods).forEach(function (w) { if (w.eta) UP.push({ d: w.eta, b: 'PO' + w.po_id + ' · ' + short(w.product), s: (n(w.late_days) > 0 ? w.late_days + ' хоног хоцорсон' : 'ирэх ёстой') + ' · ' + w.orders + ' захиалга хүлээж байна', h: '/board/?view=ops', w: n(w.late_days) > 0 }); });
     A(d.seasons && d.seasons.list).forEach(function (s) { UP.push({ d: s.event_date, b: s.name, s: s.days_left + ' хоног үлдсэн · ' + (s.band_label || ''), h: '/board/?view=research&tab=rank' }); });
     UP.sort(function (a, b) { return a.d < b.d ? -1 : 1; });

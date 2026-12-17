@@ -513,22 +513,23 @@ root.addEventListener('change',function(e){if(!e.target.classList.contains('adck
       const due = NX.due || null, opn = NX.open || null, cr = NX.carry || {}, ls = NX.last_settle || null;
       const lateD = due ? Math.round((new Date(String(NX.today).slice(0, 10)) - new Date(String(due.pay_day).slice(0, 10))) / 864e5) : 0;
       const cell = (l, v, s, cls, tip) => '<div class="mb"' + (tip ? ' title="' + esc(tip) + '"' : '') + '><div class="l">' + esc(l) + '</div><div class="kv ' + (cls || '') + '">' + esc(v) + '</div><div class="ks">' + esc(s) + '</div></div>';
+      const ex = (w) => (has(w.expect) ? n(w.expect) : n(w.open_net) - n(w.ret_cost));   // NX7: данс руу орох ёстой дүн
       let h = '<div class="money4 nx4" id="nxrow">';
       if (due) {
-        h += cell('Nexpress-ээс авах · ' + dm(due.from) + '–' + dm(due.to), mnt(due.open_net),
-          n(due.open_n) + ' хүргэлт · хүргэлтийн хөлс ' + mnt(due.open_fee) + ' хассан дүн · ' + (lateD > 0 ? lateD + ' хоног хэтэрсэн (' + dm(due.pay_day) + ')' : dow(due.pay_day) + ' ' + dm(due.pay_day) + '-нд орох ёстой')
-            + (n(NX.due_n) > 1 ? ' · нийт хүлээгдэж буй ' + short(NX.due_net) : ''),
-          lateD > 0 ? 'crit' : 'warn', 'COD ' + mnt(due.open_cod) + ' − хүргэлтийн хөлс ' + mnt(due.open_fee) + ' = ' + mnt(due.open_net) + (n(due.ret_n) ? ' · энэ үеийн буцаалт ' + n(due.ret_n) + ' (' + mnt(due.ret_cost) + ') — суутгавал хасагдана' : ''));
+        h += cell('Энэ 7 хоногт нийлэх · ' + dm(due.from) + '–' + dm(due.to), mnt(ex(due)) /* NX7: буцаалт хасаад — Нүүртэй нэг тоо */,
+          n(due.open_n) + ' хүргэлт · хөлс ' + mnt(due.open_fee) + (n(due.ret_cost) ? ', буцаалт ' + mnt(due.ret_cost) : '') + ' хассан · ' + (has(due.stmt_net) ? 'Nexpress-ийн тайлан ' + mnt(due.stmt_net) + ' · ' : '') + (lateD > 0 ? lateD + ' хоног хэтэрсэн (' + dm(due.pay_day) + ')' : dow(due.pay_day) + ' ' + dm(due.pay_day) + '-нд орох ёстой')
+            + (n(NX.due_n) > 1 ? ' · нийт хүлээгдэж буй ' + short((Array.isArray(NX.weeks) ? NX.weeks : []).filter((w) => w.state === 'due').reduce((t, w) => t + ex(w), 0)) : ''),
+          lateD > 0 ? 'crit' : 'warn', 'COD ' + mnt(due.open_cod) + ' − хүргэлтийн хөлс ' + mnt(due.open_fee) + (n(due.ret_n) ? ' − буцаалт ' + n(due.ret_n) + ' ш ' + mnt(due.ret_cost) : '') + ' = ' + mnt(ex(due)));
       } else {
         h += cell('Nexpress-ээс авах', '0₮', 'хаагдсан үеийн тооцоо бүгд орсон', 'good');
       }
-      h += opn ? cell('Хуримтлагдаж буй · ' + dm(opn.from) + '–' + dm(opn.to), mnt(opn.open_net), n(opn.open_n) + ' хүргэлт · хөлс ' + mnt(opn.open_fee) + ' хассан · ' + dow(opn.pay_day) + ' ' + dm(opn.pay_day) + '-нд', '',
+      h += opn ? cell('Хуримтлагдаж буй · ' + dm(opn.from) + '–' + dm(opn.to), mnt(ex(opn)), n(opn.open_n) + ' хүргэлт · хөлс ' + mnt(opn.open_fee) + ' хассан · ' + dow(opn.pay_day) + ' ' + dm(opn.pay_day) + '-нд', '',
         'COD ' + mnt(opn.open_cod) + ' − хүргэлтийн хөлс ' + mnt(opn.open_fee)) : cell('Хуримтлагдаж буй', '—', 'энэ үед хүргэлт алга');
       h += ls ? cell('Сүүлд орсон', mnt(ls.amount), new Date(ls.at).toLocaleDateString('en-US', { timeZone: 'Asia/Ulaanbaatar', month: '2-digit', day: '2-digit' }) + ' · ' + String(ls.utga || ''), 'good') : cell('Сүүлд орсон', '—', 'банкны бүртгэл алга');
       const retN = due ? n(due.ret_n) : 0, retC = due ? n(due.ret_cost) : 0;
       h += n(cr.n) ? cell('Өмнөх тооцоонд ороогүй', mnt(cr.net), n(cr.n) + ' хүргэлт · Nexpress-ээс асуух', 'crit',
-          dm(NX.anchor) + ' хүртэл хүргэгдсэн ч мөнгө нь ирээгүй ' + n(cr.n) + ' хүргэлт' + (retN ? ' · энэ үеийн буцаалт ' + retN + ' (' + mnt(retC) + ') — Nexpress суутгавал авах дүнгээс хасагдана' : ''))
-        : cell('Буцаалтын хөлс · энэ үе', retN ? '−' + mnt(retC) : '0₮', retN ? retN + ' буцаалт — суутгавал авах дүнгээс хасагдана' : 'буцаалт алга', retN ? 'warn' : 'good');
+          dm(NX.anchor) + ' хүртэл хүргэгдсэн ч мөнгө нь ирээгүй ' + n(cr.n) + ' хүргэлт' + (retN ? ' · энэ үеийн буцаалт ' + retN + ' (' + mnt(retC) + ') — авах дүнгээс хасчихсан' : ''))
+        : cell('Буцаалтын хөлс · энэ үе', retN ? '−' + mnt(retC) : '0₮', retN ? retN + ' буцаалт — авах дүнгээс хасчихсан' : 'буцаалт алга', retN ? 'warn' : 'good');
       h += '</div>';
       P(h);
       // дэлгэрэнгүй: үе бүрийн мөр (Мөнгө хэсэгт)
@@ -936,7 +937,7 @@ root.addEventListener('change',function(e){if(!e.target.classList.contains('adck
     prod: chip(n(C.products) + ' амьд', 'on') + (lowStock.length ? chip(lowStock.length + ' нөөц бага', 'w') : chip('нөөц ✓')),
     crea: (acOn === null ? '' : chip(acOn + ' on', acOn ? 'on' : '')) + (acWait ? chip(acWait + ' 07:00', 'w') : '') + (acRev ? chip(acRev + ' review', 'w') : ''),
     chat: msgIn ? chip(msgIn + ' мессеж', 'on') + (has(PU.conv_24h) ? chip(n(PU.conv_24h) + ' яриа') : '') : chip('чимээгүй'),
-    ordr: (n(C.needs_review) ? chip(n(C.needs_review) + ' шалгах', 'c') : '') + chip(ordNet + ' өнөөдөр', ordNet ? 'on' : '') + (ordCanc ? chip(ordCanc + ' цуцлагдсан', 'w') : ''),
+    ordr: (n(C.needs_review) ? chip(n(C.needs_review) + ' шалгах', 'c') : '') + chip(ordNet + ' · 24ц', ordNet ? 'on' : '') + (ordCanc ? chip(ordCanc + ' цуцлагдсан', 'w') : ''),
     conf: (n(C.awaiting_confirm) ? chip(n(C.awaiting_confirm) + ' хүлээж', 'w') : '') + (toCall.length ? chip(toCall.length + ' залгах', 'c') : ''),
     delv: (stalled.length ? chip(stalled.length + ' гацсан', 'c') : '') + chip(has(DR.pct) ? 'бодит ' + DR.pct + '%' : 'хүргэсэн ' + n(PU.delivered))
   };
@@ -980,7 +981,7 @@ root.addEventListener('change',function(e){if(!e.target.classList.contains('adck
   // үйл явдлын тууз — байгаа цагийн тэмдгүүдээс (SQL нэмэлтгүй)
   const tkAt = (iso) => (iso ? new Date(iso).toLocaleTimeString('en-GB', { timeZone: 'Asia/Ulaanbaatar', hour: '2-digit', minute: '2-digit' }) : '');
   const TKS = [];
-  if (PU.last_order) TKS.push([tkAt(PU.last_order), 'сүүлийн захиалга · ' + n(PU.orders) + ' өнөөдөр']);
+  if (PU.last_order) TKS.push([tkAt(PU.last_order), 'сүүлийн захиалга · ' + n(PU.orders) + ' / 24 цаг']);
   if (PU.last_inbound) TKS.push([tkAt(PU.last_inbound), 'чат мессеж · ' + n(PU.msg_in) + ' (24ц)']);
   if (PU.last_spend) TKS.push([tkAt(PU.last_spend), 'зар ' + mnt(PU.spend_mnt) + ' (24ц)']);
   if (EN && EN.bank && EN.bank.last_sms_at) TKS.push([tkAt(EN.bank.last_sms_at), 'банкны SMS · бэлэн ' + (EN.cash && has(EN.cash.now) ? mnt(EN.cash.now) : '—')]);
