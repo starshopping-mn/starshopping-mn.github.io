@@ -176,8 +176,13 @@ function ssNav(on, themeQ) {
       body: JSON.stringify({ p: p }) })
       .then(function (r) {
         if (r.status === 401 || r.status === 403) { store(''); throw new Error('key'); }
-        if (!r.ok) return viaN8n(v, extra);
-        return r.json();
+        if (r.ok) return r.json();
+        /* NX8 (2026-12-17): сан завгүй (хугацаа хэтэрсэн, холболт дүүрсэн) үед n8n руу ШИЛЖИХГҮЙ — тэр нь яг ижил хүнд бодолтыг дахин эхлүүлж, ачааллыг нэмээд
+           Telegram-д «WORKFLOW АЛДАА» явуулдаг байв. Дэлгэцийн хуулбар үлдэж, самбар өөрөө дахин оролдоно. n8n = зөвхөн сүлжээ тасарсан эсвэл board_read эвдэрсэн үед. */
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (r.status > 500 || /^(57014|53300|PGRST00[0-3])$/.test(String(j && j.code))) throw new Error('busy');
+          return viaN8n(v, extra);
+        });
       }, function () { return viaN8n(v, extra); });
   }
   // extra: 'view' эсвэл { view, range:'month'|'all' } (мөнгөний хугацаа УБ цагаар)
@@ -311,7 +316,7 @@ function ssNav(on, themeQ) {
     }, function (e) {
       if (e && e.message === 'key') { stale = false; try { sessionStorage.removeItem(WARM); } catch (er) { /* private */ } return location.reload(); }
       warmChip('Шинэ өгөгдөл ирсэнгүй — ' + hhmm(at) + '-ийн хуулбар. Дахин оролдож байна…', true);
-      setTimeout(function () { warmRefresh(at, attempt + 1); }, attempt < 2 ? 2500 : 20000);
+      setTimeout(function () { warmRefresh(at, attempt + 1); }, e && e.message === 'busy' ? 15000 : attempt < 2 ? 2500 : 20000);
     });
   }
 
@@ -536,7 +541,7 @@ function ssNav(on, themeQ) {
       // сүлжээ/серверийн түр алдаа: 2 удаа өөрөө дахин оролдоно (зурагчийн алдаанд дахин татахгүй)
       if (!(e && e.render) && attempt < 2) {
         say('<h1>Starshopping · Самбар</h1><p>Ачааллаж байна… (дахин оролдож байна ' + (attempt + 1) + '/2)</p>');
-        return setTimeout(function () { boot(attempt + 1); }, 1500 * (attempt + 1));
+        return setTimeout(function () { boot(attempt + 1); }, why === 'busy' ? 8000 : 1500 * (attempt + 1));
       }
       report(e && e.render ? 'render' : 'data', why);
       var c = recall();
@@ -552,7 +557,7 @@ function ssNav(on, themeQ) {
         return;
       }
       say('<h1>Starshopping · Самбар</h1><p>Өгөгдөл ачаалж чадсангүй. 20 секундын дараа өөрөө дахин оролдоно.</p>'
-        + '<form id="rf"><button>Одоо дахин оролдох</button></form><div class="err" style="font-size:12px">' + why.replace(/</g, '&lt;') + '</div>');
+        + '<form id="rf"><button>Одоо дахин оролдох</button></form><div class="err" style="font-size:12px">' + (why === 'busy' ? 'сан завгүй байна (олон хүсэлт зэрэг ирсэн)' : why.replace(/</g, '&lt;')) + '</div>');
       var t = setTimeout(function () { boot(0); }, 20000);
       document.getElementById('rf').addEventListener('submit', function (ev) {
         ev.preventDefault(); clearTimeout(t);
