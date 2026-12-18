@@ -165,6 +165,96 @@
       ]
     },
     {
+      "slug": "galyn-doltei-chiigshuulegch",
+      "product_id": "1ca1f7e3-bd49-4f3b-8e84-d7ba78599acc",
+      "category": "ger-ahui",
+      "name": "Галын дөлтэй чийгшүүлэгч · аромат диффузер",
+      "desc": "Өрөөндөө задгай зуухны дулаан уур амьсгал\n★ 🔥 Галын дөл мэт бүжих уур — жинхэнэ гал биш: ус, нарийн уур, LED гэрэл. Халдаггүй, утаагүй\n★ 🎵 Хөгжимд бүжиглэнэ — дууны хэмнэлээр гэрэл нь хувирна\n🌈 7 өнгө — улбар шар галаас ягаан, ногоон, цэнхэр хүртэл\n💧 Чийгшүүлэгч ба аромат — 200 мл ус, хүссэн үнэрт тосоо дусаана\n🎛 Пульттэй · 2 / 4 / 6 цагийн таймер · чимээ бага\n🛡 Ус дуусахад өөрөө унтарна\n🔌 Type-C кабелиар (5V/2A) — утасны цэнэглэгчийн толгой, компьютер, power bank-д залгана\n📏 20 × 10.5 × 11.3 см · 505 г · Хар, Цагаан\n📦 Багцад: төхөөрөмж, пульт, Type-C кабель, заавар\nАнхаар: ширээ, жижиг өрөөнд зориулсан (≈10 м² хүртэл) — том өрөөг бүхэлд нь чийгшүүлэх том чийгшүүлэгчийг орлохгүй. Цахилгааны толгой, үнэрт тос багцад ороогүй",
+      "price": 97000,
+      "discount": null,
+      "compareAt": null,
+      "images": [
+        "https://starshopping.mn/img/galdol-1-1200.webp",
+        "https://starshopping.mn/img/galdol-2-1200.webp",
+        "https://starshopping.mn/img/galdol-3-1200.webp",
+        "https://starshopping.mn/img/galdol-4-1200.webp",
+        "https://starshopping.mn/img/galdol-5-1200.webp",
+        "https://starshopping.mn/img/galdol-6-1200.webp"
+      ],
+      "featured": false,
+      "deliveryPaidBy": "included",
+      "fulfillment": "test",
+      "shipsInDays": 14,
+      "maxPerOrder": 3,
+      "active": true,
+      "saleUntil": null,
+      "variants": [
+        {
+          "size": null,
+          "color": "Хар",
+          "image": "https://starshopping.mn/img/galdol-1-1200.webp",
+          "sku_id": "galdol-har",
+          "on_hand": null,
+          "in_stock": true
+        },
+        {
+          "size": null,
+          "color": "Цагаан",
+          "image": "https://starshopping.mn/img/galdol-3-1200.webp",
+          "sku_id": "galdol-tsagaan",
+          "on_hand": null,
+          "in_stock": true
+        }
+      ],
+      "colors": [
+        "Хар",
+        "Цагаан"
+      ],
+      "colorImages": [
+        "https://starshopping.mn/img/galdol-1-1200.webp",
+        "https://starshopping.mn/img/galdol-3-1200.webp"
+      ]
+    },
+    {
+      "slug": "shilbenii-massazher",
+      "product_id": "2b9899b4-caf3-4278-a32f-8c10498d0f31",
+      "category": "ger-ahui",
+      "name": "Халаалттай шилбэний массажер · хос",
+      "desc": "Өдөржин зогссон хөлөө 15 минутад амраа\n★ 🌬 Агаарын даралтаар зуурна — доороос дээш шахаж шилбэний ядаргааг тайлна\n★ 🔥 Халаалт 3 шатлал — 40 / 45 / 50 °C\n🎚 3 горим (тайвшруулах, зуурах, өргөх) · горим бүр 3 хүчтэй\n🔋 Утасгүй — 2000 mAh батерей, Type-C-ээр 3 цагт цэнэглэгдэнэ\n⏱ 15 минутад өөрөө унтарна\n🧵 Наалдуурт тууз — шилбэндээ ороогоод л болно · бохир даадаг даавуу, дотор нь агаар нэвтрүүлэх тор\n👣 Шилбээс гадна хөлийн тавхай, гарт ороож болно\n📦 Хос — 2 хөлд 2 ширхэг, тус бүр өөрийн удирдлагатай · Type-C кабель 2 · заавар\nАнхаар: эмчилгээний хэрэгсэл биш. Варикоз, тромбоз, жирэмсэн, зүрхний аппараттай, хөлд шарх, хавдартай бол эмчээсээ асууж хэрэглээрэй",
+      "price": 139000,
+      "discount": null,
+      "compareAt": null,
+      "images": [
+        "https://starshopping.mn/img/shilbe-1-1200.webp",
+        "https://starshopping.mn/img/shilbe-2-1200.webp",
+        "https://starshopping.mn/img/shilbe-3-1200.webp",
+        "https://starshopping.mn/img/shilbe-4-1200.webp"
+      ],
+      "featured": false,
+      "deliveryPaidBy": "included",
+      "fulfillment": "test",
+      "shipsInDays": 14,
+      "maxPerOrder": 3,
+      "active": true,
+      "saleUntil": null,
+      "variants": [
+        {
+          "size": null,
+          "color": "Саарал",
+          "image": "https://starshopping.mn/img/shilbe-1-1200.webp",
+          "sku_id": "shilbe-hos",
+          "on_hand": null,
+          "in_stock": true
+        }
+      ],
+      "colors": [
+        "Саарал"
+      ],
+      "colorImages": [
+        "https://starshopping.mn/img/shilbe-1-1200.webp"
+      ]
+    },
+    {
       "slug": "rgb-bulangiin-gerel",
       "product_id": "b3b0fa27-a2bf-41cd-80c8-481f63a4c136",
       "category": "gerel",
@@ -272,7 +362,7 @@
           "color": "Lexus · Далавч",
           "image": "https://starshopping.mn/img/dl-l1-1200.webp",
           "sku_id": "door-light-lexus",
-          "on_hand": 7,
+          "on_hand": 6,
           "in_stock": true
         },
         {
@@ -280,7 +370,7 @@
           "color": "Toyota · Далавч",
           "image": "https://starshopping.mn/img/dl-t1-1200.webp",
           "sku_id": "door-light-toyota",
-          "on_hand": 6,
+          "on_hand": 5,
           "in_stock": true
         },
         {
@@ -368,6 +458,6 @@
   "reviews": [],
   "stock": {
     "Halaaguurtai-hantaaz": 25,
-    "mashiny-haalganii-gerel": 185
+    "mashiny-haalganii-gerel": 183
   }
 }
