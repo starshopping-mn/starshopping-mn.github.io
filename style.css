@@ -1768,3 +1768,16 @@ body { letter-spacing: -0.01em; }
 .wrp__modes, .wrp__heats { margin-top: 6px; }
 .wrp__heats { grid-template-columns: repeat(4, 1fr); }
 @media (prefers-reduced-motion: reduce) { .wrp__press, .flm.is-beat .flm__img { animation: none !important; } }
+
+/* ==========================================================================
+   WT3 (2026-12-18) · flame/wrap тайз галерейн байранд, галерей (мэдээлэлтэй зураг) тайзны хуучин байранд
+   ========================================================================== */
+.pdp__left--mood > .mood { margin-top: 0; }
+@media (min-width: 860px) { .pdp__left--mood { position: static; } }
+.mood__over { position: static; padding: 0.2rem 0 0.9rem; background: none; pointer-events: auto; }
+.mood__over .pdp4__eyebrow, .mood__over .pdp4__sub { color: var(--fg-dim); }
+.mood__over .pdp4__name, .mood__over .pdp4__priceline .price-now { color: var(--fg); }
+.mood__over .pdp4__priceline .price-was { color: var(--fg-dim); }
+.mood__over .pdp4__priceline .shipline, .mood__over .pdp4__priceline .shipline--in { color: var(--fg); }
+.mood--gal .pdp__gallery { margin-bottom: 0.7rem; }
+.mood--gal .pdp__dots { margin-bottom: 0.2rem; }
