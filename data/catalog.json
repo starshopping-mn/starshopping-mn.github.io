@@ -378,7 +378,7 @@
           "color": "Crown · Далавч",
           "image": "https://starshopping.mn/img/dl-c1-1200.webp",
           "sku_id": "door-light-crown",
-          "on_hand": 21,
+          "on_hand": 20,
           "in_stock": true
         },
         {
@@ -394,7 +394,7 @@
           "color": "Toyota · Зураас",
           "image": "https://starshopping.mn/img/dl-t3-1200.webp",
           "sku_id": "door-light-toyota-zuraas",
-          "on_hand": 32,
+          "on_hand": 31,
           "in_stock": true
         },
         {
@@ -410,7 +410,7 @@
           "color": "Crown · Ралли",
           "image": "https://starshopping.mn/img/dl-c3-1200.webp",
           "sku_id": "door-light-crown-ralli",
-          "on_hand": 26,
+          "on_hand": 25,
           "in_stock": true
         },
         {
@@ -458,6 +458,6 @@
   "reviews": [],
   "stock": {
     "Halaaguurtai-hantaaz": 25,
-    "mashiny-haalganii-gerel": 182
+    "mashiny-haalganii-gerel": 179
   }
 }
