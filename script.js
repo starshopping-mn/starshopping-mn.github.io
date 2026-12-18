@@ -2091,6 +2091,28 @@ function bindWrap(el, m) {
   hBtns.forEach((b, i) => b.addEventListener("click", () => heat(i)));
   moodCoach(el, el.querySelector(".wrp__modes"), pBtns, (i, isAuto) => { mode(i, isAuto); heat(Math.min(i + 1, m.heat.length - 1)); });
 }
+/* WT3 (2026-12-18, эзэн 16:07 «3D ба мэдээлэлтэй зургийн байрыг соль — орж ирсэн хүн доор нь олж харахгүй»):
+   flame/wrap тайз (товч, тайлбартайгаа) галерейн байранд (pdp__left) гарна, нэр/үнэ тайзны дээр (HT5 шиг);
+   галерей (мэдээлэлтэй зураг) + цэг + баримт/хайрцаг тайзны хуучин байранд. Өнгө сонголт, захиалгын зураг хэвээр. */
+function moodSwap(el) {
+  const pdp = el.closest(".pdp"), left = pdp && pdp.querySelector(".pdp__left");
+  const gal = left && left.querySelector(".pdp__gallery");
+  if (!left || !gal || left.contains(el)) return;
+  const spot = document.createElement("section");
+  spot.className = "mood mood--gal";
+  el.parentNode.insertBefore(spot, el);
+  const over = gal.querySelector(".pdp4__over");
+  if (over) { over.classList.add("mood__over"); el.insertBefore(over, el.firstChild); }
+  left.classList.remove("pdp4__hero");
+  left.classList.add("pdp__left--mood");
+  left.insertBefore(el, left.firstChild);
+  spot.appendChild(gal);
+  const dots = left.querySelector(".pdp__dots");
+  if (dots) spot.appendChild(dots);
+  el.querySelectorAll(".flm__facts, .mood__box").forEach((n) => spot.appendChild(n));
+  el.querySelectorAll("img").forEach((i) => { i.loading = "eager"; });
+  stopFrames(); startFrames(document.body);
+}
 function moodHtml(m) {
   if (m.kind === "flame") return flameHtml(m);
   if (m.kind === "wrap") return wrapHtml(m);
@@ -2129,8 +2151,8 @@ function bindMood(root, slug) {
   if (el.classList.contains("retro")) return bindRetro(el, MOOD[slug]);
   if (el.classList.contains("cpl")) return bindCplay(el);
   if (el.classList.contains("heat")) return bindHeat(el, MOOD[slug]);
-  if (el.classList.contains("flm")) return bindFlame(el, MOOD[slug]); /* WT2 */
-  if (el.classList.contains("wrp")) return bindWrap(el, MOOD[slug]);
+  if (el.classList.contains("flm")) { moodSwap(el); return bindFlame(el, MOOD[slug]); } /* WT2 · WT3 */
+  if (el.classList.contains("wrp")) { moodSwap(el); return bindWrap(el, MOOD[slug]); }
   const sw = el.querySelector(".mood__sw");
   let solid = MOOD_COLORS[0][1];
   const set = (mode, isAuto) => {
