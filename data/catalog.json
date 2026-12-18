@@ -280,7 +280,7 @@
           "color": "Toyota · Далавч",
           "image": "https://starshopping.mn/img/dl-t1-1200.webp",
           "sku_id": "door-light-toyota",
-          "on_hand": 8,
+          "on_hand": 6,
           "in_stock": true
         },
         {
@@ -368,6 +368,6 @@
   "reviews": [],
   "stock": {
     "Halaaguurtai-hantaaz": 25,
-    "mashiny-haalganii-gerel": 187
+    "mashiny-haalganii-gerel": 185
   }
 }
