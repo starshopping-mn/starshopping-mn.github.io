@@ -1533,6 +1533,9 @@ function renderPending() {
    ========================================================================== */
 const DOORLIGHT_SLUG = "mashiny-haalganii-gerel";
 const isDoorLight = (p) => !!p && String(p.slug || "").toLowerCase() === DOORLIGHT_SLUG;
+/* WT2: хосоор зардаг бараа — захиалгын мөрөнд «ширхэг» биш «хос». */
+const PAIR_SLUGS = ["shilbenii-massazher"];
+const unitOf = (p) => (isDoorLight(p) || PAIR_SLUGS.includes(String((p && p.slug) || "").toLowerCase()) ? "хос" : "ширхэг");
 const EXTRA_CATEGORIES = [
   { slug: "avto", name: "МАШИНЫ ХЭРЭГСЭЛ", image: "assets/cat-avto.png", order: 3, active: true },
   /* RG (2026-12-04, эзэн): «Гэрэл» ангилал — RGB булангийн гэрлээс эхэлнэ. Зураг = 1688-ын дугуй суурьтай
@@ -1613,6 +1616,49 @@ const MOOD = {
      хантаазны зураг (hantaaz-1); халаалтын шатлал сонгоход Higgsfield-ээр ЗӨВХӨН гэрэл нэмсэн хувилбар
      (hantaaz-heat: хүзүү + 2 талын халаас гэрэлтэнэ — эзэн 21:29 «2 талын кармаагаараа халдаг», бараа өөрчлөгдөөгүй) гэрэлтэж, цээжний товчны гэрэл тухайн өнгөөр асна (25° цэнхэр ·
      35° цагаан · 45° улаан — нийлүүлэгчийн заавар). «* дулааны дүрслэл» гэж тэмдэглэнэ. */
+  /* WT2 (2026-12-18, эзэн 15:43 «Зөвшөөрлөө»): Win тест 16 — бодит барааны зураг (галтай) дээр өнгө солино
+     (hue-rotate; бодит бараа 7 өнгөтэй — нийлүүлэгчийн зураг), хөгжмийн горимд хэмнэл. «* өнгөний дүрслэл». */
+  "galyn-doltei-chiigshuulegch": {
+    kind: "flame",
+    img: "/img/galdol-stage.webp",
+    alt: "Галын дөлтэй чийгшүүлэгч · бодит зураг",
+    title: "Өрөөндөө|задгай зуух",
+    sub: "Доорх товчийг дараад үзээрэй",
+    cue: "Товч дээр дар — дөлний өнгө солигдоно",
+    colors: [["Гал", 0, "#ff7a2a"], ["Улаан", -28, "#ff2b3a"], ["Шар", 28, "#ffd21f"], ["Ногоон", 95, "#39ff5a"], ["Оюу", 150, "#19f0d0"], ["Цэнхэр", 200, "#2f6bff"], ["Ягаан", 290, "#ff3df2"]],
+    says: {
+      fire: "<b>Гал</b> — ус нарийн уур болж, доороос LED гэрэл тусахад дөл шиг бүжинэ. Жинхэнэ гал биш: утаагүй, халдаггүй.",
+      color: "<b>7 өнгө</b> — улбар шар галаас улаан, шар, ногоон, оюу, цэнхэр, ягаан хүртэл. Доорх өнгө дээр дар.",
+      cycle: "<b>Солигдоно</b> — өнгө нь аажуухан ээлжлэн солигдоно. Унтахын өмнө 2, 4, 6 цагийн таймераар унтарна.",
+      music: "<b>Хөгжим</b> — дуу тавихад гэрэл нь хэмнэлээр хувирна.",
+    },
+    facts: [["200 мл", "усны сав"], ["7", "өнгө"], ["2·4·6", "цагийн таймер"], ["5V", "Type-C"]],
+    box: "Төхөөрөмж · пульт · Type-C кабель · заавар (цахилгааны толгой, үнэрт тос ороогүй)",
+  },
+  /* WT2: Win тест 15 — бодит хос массажерын зураг; даралтын долгион, дулааны туяа = «* дүрслэл», 15 минутын таймер. */
+  "shilbenii-massazher": {
+    kind: "wrap",
+    img: "/img/shilbe-stage.webp",
+    mask: "/img/shilbe-sleeve-mask.png",
+    alt: "Халаалттай шилбэний массажер, хос · бодит зураг",
+    title: "Ядарсан хөлд|15 минут",
+    sub: "Горим, халаалтаа сонгоод үзээрэй",
+    cue: "Товч дээр дар — массажер ажиллаж эхэлнэ",
+    intro: "Шилбэндээ ороож наалдуураар бэхэлнэ. Агаарын дэр <b>доороос дээш</b> шахаж, зэрэг халаана.",
+    modes: [
+      ["relax", "Тайвшруулах", "1.8s", "<b>Тайвшруулах</b> — зөөлөн, удаан шахалт. Өдрийн ядаргааг аажмаар тайлна."],
+      ["knead", "Зуурах", "0.9s", "<b>Зуурах</b> — богино, ээлжлэн шахалт — гараар зуурч байгаа мэт."],
+      ["lift", "Өргөх", "1.3s", "<b>Өргөх</b> — доороос дээш дараалсан шахалт. Горим бүр 3 хүчтэй."],
+    ],
+    heat: [
+      [0, "Унтраах", 0, "Халаалтгүй — зөвхөн агаарын даралтаар массаж хийнэ."],
+      [40, "40°", 0.38, "<b>40°</b> — зөөлөн дулаан, өдөр тутамд."],
+      [45, "45°", 0.55, "<b>45°</b> — хүйтэн өдөр гаднаас орж ирээд."],
+      [50, "50°", 0.72, "<b>50°</b> — хамгийн дулаан. Нэг удаад 30 минутаас бүү хэтрүүл."],
+    ],
+    facts: [["3×3", "горим · хүч"], ["40–50°", "халаалт"], ["2000 mAh", "утасгүй"], ["Хос", "2 хөлд"]],
+    box: "2 массажер (2 хөлд) · 2 Type-C кабель · заавар. Эмчилгээний хэрэгсэл биш — эрүүл мэндийн асуудалтай бол эмчээсээ асуугаарай.",
+  },
   "Halaaguurtai-hantaaz": {
     kind: "heat",
     bg: "/img/hantaaz-city-bg.webp",
@@ -1690,7 +1736,7 @@ function moodCoach(el, group, btns, pick) {
   };
   btns.forEach((b, i) => b.addEventListener("click", (e) => { if (e.isTrusted) { stop(); cur = i; } }));
   el.querySelectorAll(".mood__dot").forEach((d) => d.addEventListener("click", (e) => { if (e.isTrusted) stop(); }));
-  const stage = el.querySelector(".mood__stage, .retro__stage, .heat__stage");
+  const stage = el.querySelector(".mood__stage, .retro__stage, .heat__stage, .flm__stage, .wrp__stage"); /* WT2 */
   if (stage) {
     stage.style.cursor = "pointer";
     stage.addEventListener("click", () => { stop(); cur = next(); pick(cur, false); });
@@ -1924,7 +1970,130 @@ function bindHeat(el, m) {
   side("front");
   moodCoach(el, el.querySelector(".heat__modes"), btns, (i, isAuto) => { set(i, isAuto); if (isAuto && sides.length) side(m.levels[i].t === 45 ? "back" : "front"); });
 }
+/* WT2 · flame / wrap тайз. Гарчгийн «|» = 2-р мөр налуу. */
+const moodTitle = (t) => { const [a, b] = String(t).split("|"); return esc(a) + (b ? `<br><i>${esc(b)}</i>` : ""); };
+function flameHtml(m) {
+  return `<section class="mood flm" id="mood" data-mode="fire" style="--hue:0deg;--g:${m.colors[0][2]}">
+    <div class="flm__stage">
+      <div class="flm__glow" aria-hidden="true"></div>
+      <div class="mood__txt"><h2>${moodTitle(m.title)}</h2><p>${esc(m.sub)}</p></div>
+      <small class="flm__note">* өнгөний дүрслэл</small>
+      <i class="flm__shadow" aria-hidden="true"></i>
+      <img class="flm__img" src="${esc(m.img)}" alt="${esc(m.alt || "")}" loading="lazy" decoding="async">
+      <div class="mood__eq" aria-hidden="true">${"<b></b>".repeat(9)}</div>
+    </div>
+    <p class="mood__cue" aria-hidden="true"><span>👇</span> ${esc(m.cue)}</p>
+    <div class="mood__modes flm__modes" role="group" aria-label="Горим">
+      <button type="button" class="mood__mode is-on" data-m="fire">🔥 Гал</button>
+      <button type="button" class="mood__mode" data-m="color">🎨 7 өнгө</button>
+      <button type="button" class="mood__mode" data-m="cycle">🌈 Солигдоно</button>
+      <button type="button" class="mood__mode" data-m="music">🎵 Хөгжим</button>
+    </div>
+    <div class="mood__sw flm__sw" hidden>${m.colors.map(([n, , c], i) => `<button type="button" class="mood__dot${i === 0 ? " is-on" : ""}" style="--d:${c}" aria-label="${esc(n)}"></button>`).join("")}</div>
+    <div class="flm__tm" role="group" aria-label="Таймер"><span>Таймер</span>${[2, 4, 6].map((t) => `<button type="button" data-t="${t}">${t} цаг</button>`).join("")}</div>
+    <p class="flm__say">${m.says.fire}</p>
+    <div class="flm__facts">${m.facts.map(([a, b]) => `<span><b>${esc(a)}</b>${esc(b)}</span>`).join("")}</div>
+    ${m.box ? `<p class="mood__box"><b>📦 Хайрцагт:</b> ${esc(m.box)}</p>` : ""}
+  </section>`;
+}
+let flmBeat = null;
+function bindFlame(el, m) {
+  const say = el.querySelector(".flm__say"), sw = el.querySelector(".flm__sw");
+  const btns = [...el.querySelectorAll(".flm__modes .mood__mode")];
+  const dots = [...el.querySelectorAll(".flm__sw .mood__dot")];
+  let solid = 0;
+  const paint = (c) => { el.style.setProperty("--hue", `${c[1]}deg`); el.style.setProperty("--g", c[2]); };
+  const set = (mode, isAuto) => {
+    el.dataset.mode = mode;
+    btns.forEach((b) => b.classList.toggle("is-on", b.dataset.m === mode));
+    sw.hidden = mode !== "color";
+    if (flmBeat) { clearInterval(flmBeat); flmBeat = null; }
+    if (mode === "fire") paint(m.colors[0]);
+    if (mode === "color") paint(m.colors[solid]);
+    if (mode === "cycle" || mode === "music") {
+      let k = 0;
+      const step = () => {
+        paint(m.colors[k++ % m.colors.length]);
+        if (mode === "music") { el.classList.remove("is-beat"); void el.offsetWidth; el.classList.add("is-beat"); }
+      };
+      step();
+      flmBeat = setInterval(() => { if (!document.body.contains(el)) { clearInterval(flmBeat); flmBeat = null; return; } step(); }, mode === "music" ? 480 : 1600);
+    }
+    say.innerHTML = m.says[mode];
+    if (!isAuto && window.fbq) try { fbq("trackCustom", "MoodMode", { mode: "flame-" + mode }); } catch {}
+  };
+  btns.forEach((b) => b.addEventListener("click", () => set(b.dataset.m, false)));
+  dots.forEach((b, i) => b.addEventListener("click", () => { solid = i; dots.forEach((x) => x.classList.toggle("is-on", x === b)); paint(m.colors[i]); }));
+  el.querySelectorAll(".flm__tm button").forEach((b) => b.addEventListener("click", () => {
+    el.querySelectorAll(".flm__tm button").forEach((x) => x.classList.toggle("is-on", x === b));
+    say.innerHTML = `<b>${b.dataset.t} цаг</b> — асаагаад унтаарай, ${b.dataset.t} цагийн дараа өөрөө унтарна.`;
+  }));
+  moodCoach(el, el.querySelector(".flm__modes"), btns, (i, isAuto) => {
+    if (btns[i].dataset.m === "color") { solid = (solid + 1) % m.colors.length; dots.forEach((x, j) => x.classList.toggle("is-on", j === solid)); }
+    set(btns[i].dataset.m, isAuto);
+  });
+}
+function wrapHtml(m) {
+  return `<section class="mood wrp" id="mood" style="--ha:0;--sp:1.6s">
+    <div class="wrp__stage">
+      <div class="mood__txt"><h2>${moodTitle(m.title)}</h2><p>${esc(m.sub)}</p></div>
+      <small class="wrp__note">* даралт, дулааны дүрслэл</small>
+      <i class="wrp__shadow" aria-hidden="true"></i>
+      <div class="wrp__fig" style="--mask:url('${esc(m.mask)}')">
+        <img src="${esc(m.img)}" alt="${esc(m.alt || "")}" loading="lazy" decoding="async">
+        <i class="wrp__ov wrp__heat" aria-hidden="true"></i><i class="wrp__ov wrp__press" aria-hidden="true"></i>
+      </div>
+      <div class="wrp__chip wrp__temp"><b class="wrp__deg">—</b><span>Халаалт</span></div>
+      <div class="wrp__chip wrp__clock"><b class="wrp__min">15:00</b><span>Өөрөө унтарна</span></div>
+    </div>
+    <p class="mood__cue" aria-hidden="true"><span>👇</span> ${esc(m.cue)}</p>
+    <p class="wrp__cap">Горим · агаарын даралт</p>
+    <div class="mood__modes wrp__modes" role="group" aria-label="Горим">${m.modes.map(([k, n]) => `<button type="button" class="mood__mode" data-p="${k}">${esc(n)}</button>`).join("")}</div>
+    <p class="wrp__cap">Халаалт</p>
+    <div class="mood__modes wrp__heats" role="group" aria-label="Халаалт">${m.heat.map(([, n], i) => `<button type="button" class="mood__mode${i === 0 ? " is-on" : ""}">${esc(n)}</button>`).join("")}</div>
+    <p class="flm__say wrp__say">${m.intro}</p>
+    <div class="flm__facts">${m.facts.map(([a, b]) => `<span><b>${esc(a)}</b>${esc(b)}</span>`).join("")}</div>
+    ${m.box ? `<p class="mood__box"><b>📦 Хайрцагт:</b> ${esc(m.box)}</p>` : ""}
+  </section>`;
+}
+let wrpTick = null;
+function bindWrap(el, m) {
+  const say = el.querySelector(".wrp__say"), deg = el.querySelector(".wrp__deg"), clk = el.querySelector(".wrp__min");
+  const pBtns = [...el.querySelectorAll(".wrp__modes .mood__mode")], hBtns = [...el.querySelectorAll(".wrp__heats .mood__mode")];
+  let left = 900;
+  if (wrpTick) { clearInterval(wrpTick); wrpTick = null; }
+  const run = () => {
+    if (wrpTick) return;
+    wrpTick = setInterval(() => {
+      if (!document.body.contains(el)) { clearInterval(wrpTick); wrpTick = null; return; }
+      left = left > 0 ? left - 1 : 900;
+      clk.textContent = `${String(Math.floor(left / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}`;
+    }, 1000);
+  };
+  const mode = (i, isAuto) => {
+    const md = m.modes[i];
+    pBtns.forEach((b, j) => b.classList.toggle("is-on", j === i));
+    el.classList.add("is-press");
+    el.style.setProperty("--sp", md[2]);
+    say.innerHTML = md[3];
+    run();
+    if (!isAuto && window.fbq) try { fbq("trackCustom", "MoodMode", { mode: "wrap-" + md[0] }); } catch {}
+  };
+  const heat = (i) => {
+    const h = m.heat[i];
+    hBtns.forEach((b, j) => b.classList.toggle("is-on", j === i));
+    el.style.setProperty("--ha", String(h[2]));
+    deg.textContent = h[0] ? `${h[0]}°` : "—";
+    say.innerHTML = h[3];
+    if (h[0]) run();
+  };
+  pBtns.forEach((b, i) => b.addEventListener("click", () => mode(i, false)));
+  hBtns.forEach((b, i) => b.addEventListener("click", () => heat(i)));
+  moodCoach(el, el.querySelector(".wrp__modes"), pBtns, (i, isAuto) => { mode(i, isAuto); heat(Math.min(i + 1, m.heat.length - 1)); });
+}
 function moodHtml(m) {
+  if (m.kind === "flame") return flameHtml(m);
+  if (m.kind === "wrap") return wrapHtml(m);
   if (m.kind === "retro") return retroHtml(m);
   if (m.kind === "cplay") return cplayHtml(m);
   if (m.kind === "heat") return heatHtml(m);
@@ -1960,6 +2129,8 @@ function bindMood(root, slug) {
   if (el.classList.contains("retro")) return bindRetro(el, MOOD[slug]);
   if (el.classList.contains("cpl")) return bindCplay(el);
   if (el.classList.contains("heat")) return bindHeat(el, MOOD[slug]);
+  if (el.classList.contains("flm")) return bindFlame(el, MOOD[slug]); /* WT2 */
+  if (el.classList.contains("wrp")) return bindWrap(el, MOOD[slug]);
   const sw = el.querySelector(".mood__sw");
   let solid = MOOD_COLORS[0][1];
   const set = (mode, isAuto) => {
@@ -2871,7 +3042,7 @@ function renderProduct(slug) {
     // absent when the product is sold out — the button is replaced, not hidden
     if (!buyTotal) return;
     const extra = bnd ? bnd.price : 0;
-    buyTotal.textContent = `${qty} ${dl ? "хос" : "ширхэг"}${bnd ? " + гэрэл" : ""} · ${money(orderTotal() + extra)}`;
+    buyTotal.textContent = `${qty} ${unitOf(p)}${bnd ? " + гэрэл" : ""} · ${money(orderTotal() + extra)}`;
     if (stickyPrice) stickyPrice.textContent = money(orderTotal() + extra);
   };
 
@@ -3272,7 +3443,7 @@ async function renderOrder() {
         <div>
           <div class="sum__name">${esc(d.name)}</div>
           <div class="sum__meta">
-            ${d.car ? esc(carText(d.car)) + " · " : ""}${d.color ? esc(d.color) + " · " : ""}${d.size ? esc(d.size) + " · " : ""}<span id="sumQty">${d.qty}</span> ${d.car ? "хос" : "ширхэг"}
+            ${d.car ? esc(carText(d.car)) + " · " : ""}${d.color ? esc(d.color) + " · " : ""}${d.size ? esc(d.size) + " · " : ""}<span id="sumQty">${d.qty}</span> ${d.car || /(^|[\s·(])хос\)?$/.test(String(d.name || "").trim()) ? "хос" : "ширхэг"}
             ${d.pack ? `<span class="sum__pack">${esc(d.pack)}</span>` : ""}
           </div>
         </div>
