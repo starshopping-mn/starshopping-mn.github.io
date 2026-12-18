@@ -394,7 +394,7 @@
           "color": "Toyota · Зураас",
           "image": "https://starshopping.mn/img/dl-t3-1200.webp",
           "sku_id": "door-light-toyota-zuraas",
-          "on_hand": 33,
+          "on_hand": 32,
           "in_stock": true
         },
         {
@@ -458,6 +458,6 @@
   "reviews": [],
   "stock": {
     "Halaaguurtai-hantaaz": 25,
-    "mashiny-haalganii-gerel": 183
+    "mashiny-haalganii-gerel": 182
   }
 }
