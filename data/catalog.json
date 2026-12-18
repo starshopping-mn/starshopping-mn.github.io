@@ -378,7 +378,7 @@
           "color": "Crown · Далавч",
           "image": "https://starshopping.mn/img/dl-c1-1200.webp",
           "sku_id": "door-light-crown",
-          "on_hand": 20,
+          "on_hand": 19,
           "in_stock": true
         },
         {
@@ -458,6 +458,6 @@
   "reviews": [],
   "stock": {
     "Halaaguurtai-hantaaz": 25,
-    "mashiny-haalganii-gerel": 177
+    "mashiny-haalganii-gerel": 175
   }
 }
