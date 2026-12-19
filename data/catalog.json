@@ -378,7 +378,7 @@
           "color": "Crown · Далавч",
           "image": "https://starshopping.mn/img/dl-c1-1200.webp",
           "sku_id": "door-light-crown",
-          "on_hand": 19,
+          "on_hand": 18,
           "in_stock": true
         },
         {
@@ -386,7 +386,7 @@
           "color": "Toyota · Од",
           "image": "https://starshopping.mn/img/dl-t2-1200.webp",
           "sku_id": "door-light-toyota-od",
-          "on_hand": 29,
+          "on_hand": 28,
           "in_stock": true
         },
         {
@@ -394,7 +394,7 @@
           "color": "Toyota · Зураас",
           "image": "https://starshopping.mn/img/dl-t3-1200.webp",
           "sku_id": "door-light-toyota-zuraas",
-          "on_hand": 29,
+          "on_hand": 30,
           "in_stock": true
         },
         {
@@ -426,7 +426,7 @@
           "color": "Lexus · Сум",
           "image": "https://starshopping.mn/img/dl-l3-1200.webp",
           "sku_id": "door-light-lexus-sum",
-          "on_hand": 20,
+          "on_hand": 19,
           "in_stock": true
         }
       ],
@@ -458,6 +458,6 @@
   "reviews": [],
   "stock": {
     "Halaaguurtai-hantaaz": 25,
-    "mashiny-haalganii-gerel": 174
+    "mashiny-haalganii-gerel": 171
   }
 }
