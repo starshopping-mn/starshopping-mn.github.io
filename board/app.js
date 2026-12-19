@@ -8,6 +8,7 @@ function ssNav(on, themeQ) {
     ['home', '/board/' + (themeQ ? '?theme=' + themeQ : ''), 'Нүүр'],
     ['brief', '/board/?view=brief' + tq, '☀ Тайлан'],
     ['agents', '/board/?view=agents' + tq, 'Ажилтнууд'],
+    ['reader', '/board/?view=reader' + tq, 'Уншигч'],   /* UN1 (12-20): текстийг эзний хоолойгоор уншуулах — хөдөлгүүр нь эзний Mac дээр */
     ['win', '/board/?view=win' + tq, 'Win Product'],   /* WN (12-11): Тест · Хайлт · Шууд захиалга · Систем дүгнэлт нэг хуудсанд (табаар) */
     ['orders', '/board/?view=orders' + tq, 'Захиалга'],
     ['money', '/board/?view=money' + tq, 'Мөнгө'],
@@ -57,6 +58,7 @@ function ssNav(on, themeQ) {
     lessons:  { data: 'lessons',  extra: {}, render: 'renderLessons' },  // блок MQ (11-30): зарын туршлага — ad_lessons (хэлбэр бүрийн ₮/A, батлагдсан дүрэм)
     brief:    { data: 'brief',    extra: {}, render: 'renderBrief', keep: true },   // блок GM (11-11): өглөөний тайлан — morning_brief, «Сонсох»
     chat:     { data: 'chat',     extra: {}, render: 'renderChat' },   // блок ID (11-16): чатботын менежер — cm_board (олдвор, хариуны хурд, юүлүүр)
+    reader:   { data: null,       extra: {}, render: 'renderReader', fresh: true },   // блок UN1 (12-20): Уншигч — өгөгдөл татахгүй (data null), эзний Mac дээрх локал програмтай (127.0.0.1:8765) ярина
     flow:     { data: 'orders2',  extra: {}, render: 'renderFlow' },   // блок GX (12-16): Урсгал — захиалгын шатны самбар (зөвхөн унших)
     'new':    { data: { rpc: 'board_order_form' }, extra: { districts: 'districts' }, render: 'renderNew', file: 'neworder', fresh: true },   // блок OR1 (12-16): Гар захиалга — маягт (утас, хаяг хадгалахгүй)
     mine:     { data: 'wf',       extra: {}, render: 'renderWf' },     // блок WF1 (12-14): Хайлт = Хайгч → Судлаач-МН → Судлаач-Гүн (wf_board)
@@ -348,7 +350,7 @@ function ssNav(on, themeQ) {
       var sc = document.createElement('script'); sc.src = (V.file || view) + '.js?t=' + (Date.now() / 60000 | 0);
       sc.onload = res; sc.onerror = function () { rej(new Error((V.file || view) + '.js ачаалагдсангүй')); }; document.head.appendChild(sc);
     });
-    return needR.then(function () { return Promise.all([typeof V.data === 'string' ? get(V.data, PQ, mode) : xget(V.data, mode)].concat(ex.map(function (x) { return x.p; }))); }).then(function (res) {
+    return needR.then(function () { return Promise.all([V.data === null ? Promise.resolve({}) /* UN1: өгөгдөлгүй хуудас */ : typeof V.data === 'string' ? get(V.data, PQ, mode) : xget(V.data, mode)].concat(ex.map(function (x) { return x.p; }))); }).then(function (res) {
       var old = 0;
       res.forEach(function (r) { if (r && r._cache) { old = Math.max(old, +r._cache.age || 0); delete r._cache; } });
       gotAt = Date.now() - old * 1000; gotOld = mode === 'swr' && old > lim;
@@ -419,7 +421,7 @@ function ssNav(on, themeQ) {
   function refresh(force) {
     if (painting) return;
     if (view === 'office') { pending = false; if (window.ssOfficePoll) window.ssOfficePoll(); return; }   /* GX2: 3D оффис өөрөө 60 сек тутам шинэчлэгддэг — дахин зурвал дүр зураг бүхэлдээ шинээр эхэлж гацдаг байсан */
-    if (view === 'new') { pending = false; return; }   /* OR1: бөглөж буй маягтыг хэзээ ч дарж зурахгүй */
+    if (view === 'new' || view === 'reader') { pending = false; return; }   /* OR1: бөглөж буй маягтыг хэзээ ч дарж зурахгүй · UN1: Уншигчийн текст, үр дүнг дарахгүй */
     if (!force && busy()) { pending = true; return; }
     painting = true; pending = false;
     fetchAll().then(paint).catch(function () { /* дараагийн удаа */ }).then(function () { painting = false; });
@@ -434,6 +436,7 @@ function ssNav(on, themeQ) {
       }, { passive: true, capture: true });
     });
     function tick() {
+      if (view === 'reader') return;   /* UN1: Уншигч серверээс юу ч уншдаггүй — хувилбар шалгах дуудлага хэрэггүй (урт хугацаанд нээлттэй байдаг хуудас) */
       if (document.visibilityState !== 'visible') return;
       if (Date.now() - lastAct > IDLE) return;   // 10 мин хөдлөөгүй бол n8n дуудахгүй
       if (pending && !busy()) { refresh(); lastPaint = Date.now(); return; }
@@ -445,6 +448,7 @@ function ssNav(on, themeQ) {
       }).catch(function () { /* сүлжээ түр тасарвал дараагийн удаа */ });
     }
     function health() {
+      if (view === 'reader') return;   /* UN1: Уншигч дээр серверийн дуудлага 0 */
       if (document.visibilityState !== 'visible' || Date.now() - lastAct > IDLE) return;
       get('health').then(function (h) {
         if (!h || !h.overall || h.overall === 'none') return;
