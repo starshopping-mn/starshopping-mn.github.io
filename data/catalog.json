@@ -151,7 +151,7 @@
           "color": "Хар",
           "image": "https://starshopping.mn/img/hantaaz-1-1200.webp",
           "sku_id": "halaaguurtai-hantaaz-har-3xl",
-          "on_hand": 11,
+          "on_hand": 12,
           "in_stock": true
         },
         {
@@ -271,8 +271,8 @@
       ],
       "featured": false,
       "deliveryPaidBy": "included",
-      "fulfillment": "test",
-      "shipsInDays": 14,
+      "fulfillment": "live",
+      "shipsInDays": null,
       "maxPerOrder": 3,
       "active": true,
       "saleUntil": null,
@@ -282,7 +282,7 @@
           "color": "120 см · апп + пульт",
           "image": null,
           "sku_id": "rgb-gerel-120",
-          "on_hand": null,
+          "on_hand": 93,
           "in_stock": true
         }
       ],
@@ -370,7 +370,7 @@
           "color": "Toyota · Далавч",
           "image": "https://starshopping.mn/img/dl-t1-1200.webp",
           "sku_id": "door-light-toyota",
-          "on_hand": 4,
+          "on_hand": 3,
           "in_stock": true
         },
         {
@@ -378,7 +378,7 @@
           "color": "Crown · Далавч",
           "image": "https://starshopping.mn/img/dl-c1-1200.webp",
           "sku_id": "door-light-crown",
-          "on_hand": 18,
+          "on_hand": 17,
           "in_stock": true
         },
         {
@@ -394,7 +394,7 @@
           "color": "Toyota · Зураас",
           "image": "https://starshopping.mn/img/dl-t3-1200.webp",
           "sku_id": "door-light-toyota-zuraas",
-          "on_hand": 30,
+          "on_hand": 29,
           "in_stock": true
         },
         {
@@ -457,7 +457,8 @@
   "bundles": [],
   "reviews": [],
   "stock": {
-    "Halaaguurtai-hantaaz": 25,
-    "mashiny-haalganii-gerel": 171
+    "Halaaguurtai-hantaaz": 26,
+    "rgb-bulangiin-gerel": 93,
+    "mashiny-haalganii-gerel": 169
   }
 }
