@@ -50,7 +50,7 @@ function ssNav(on, themeQ) {
     office:   { data: 'agents',   extra: {}, render: 'renderOffice', passQuery: true }, // блок OF1 (12-13): 3D Оффис — office_live (Supabase шууд, 60 сек)
     nooc:     { data: 'nooc',     extra: {}, render: 'renderNooc' },   // блок NC (12-11): бараа бүрийн амьдралын мөчлөг — stock_lifecycle
     ops:      { data: 'stock',    extra: { waitlist: 'waitlist', reorder: 'reorder' }, render: 'renderOps' }, // блок BF→C3: зөвхөн нөөц · PO (захиалга→orders, мөнгө→money)
-    orders:   { data: 'orders2',  extra: { districts: 'districts', chat: 'chat', cguard: 'cguard' /* NE */ }, render: 'renderOrders', passQuery: true }, // блок C1: захиалга (хаягтай / сонирхол), шүүлт = URL query
+    orders:   { data: 'orders2',  extra: { districts: 'districts', chat: 'chat', cguard: 'cguard' /* NE */ }, soft: { chat: 1 }, fresh: true /* OG1 */, render: 'renderOrders', passQuery: true }, // блок C1: захиалга (хаягтай / сонирхол), шүүлт = URL query
     money:    { data: 'money2',   extra: {} /* NK: wc нь money_page2 дотор ирнэ */, render: 'renderMoney2', passQuery: true, keep: true }, // блок DB (10-31): мөнгө v2 — money_summary нэг дуудлага
     growth:   { data: 'growth',   extra: {}, render: 'renderGrowth', keep: true },   // блок EK (11-03): өсөлтийн шат — growth_plan, дохио
     reach:    { data: 'reach',    extra: { outlook: 'outlook' }, render: 'renderReach' },    // блок FL (11-07): хүрээний хамгаалалт — reach_board, засварын бүртгэл
@@ -310,6 +310,15 @@ function ssNav(on, themeQ) {
   }
   /* SP1: хулгана очиход Chrome дараагийн хуудсыг далд бэлддэг (Speculation Rules). Хүнд бодолт, амьд шинэчлэлийг ЖИНХЭНЭ нээгдсэн үед л эхлүүлнэ. */
   function whenSeen(f) { if (document.prerendering) document.addEventListener('prerenderingchange', f, { once: true }); else f(); }
+  /* OG1: гол өгөгдөл шинэ, туслах хэсэг (чатын мөр) л хуучин → товч түгжихгүй, тэмдэг гаргахгүй; зөвхөн тэр хэсгийг татаж, өөрчлөгдсөн бол л зурна */
+  function softRefresh(names, attempt) {
+    var p = fetchAll('bg', names), g = gen;
+    p.then(function (html) {
+      if (g !== gen || painting) return;   /* энэ хооронд шинэ таталт эхэлсэн — тэр нь илүү шинэ */
+      if (shown && same(html) === same(shown)) { shown = html; return; }
+      shown = html; calm(function () { if (g === gen && !painting) paint(html); });
+    }, function () { if (attempt < 2) setTimeout(function () { softRefresh(names, attempt + 1); }, 6000); });
+  }
   function warmRefresh(at, attempt) {
     fetchAll('bg').then(function (html) {
       stale = false;
@@ -341,19 +350,29 @@ function ssNav(on, themeQ) {
     return false;
   }
   var gotAt = 0, gotOld = false;   /* SP1: сүүлд ирсэн өгөгдлийн цаг; хуулбар хуучин эсэх */
-  function fetchAll(mode) {
-    var lost = [], lim = okAge();
-    var ex = Object.keys(V.extra).map(function (name) { return { name: name, p: xget(V.extra[name], mode).catch(function () { lost.push(name); return null; }) }; });
+  /* OG1 (2026-12-20): gotSoft = гол өгөгдөл шинэ, зөвхөн V.soft-д заасан туслах хэсэг (захиалга хуудасны чатын мөр) хуучин → түгжихгүй, тэр хэсгийг л цаанаа татна.
+     lastRes = сүүлд ирсэн түүхий өгөгдөл (only-д ороогүй хэсгийг эндээс авна) · gen = таталтын дугаар (хуучин таталт шинийг дарж зурахгүй). */
+  var gotSoft = [], lastRes = null, gen = 0;
+  function fetchAll(mode, only) {
+    var lost = [], lim = okAge(), keep = only && lastRes ? lastRes : null, soft = V.soft || {};
+    gen++;
+    var ex = Object.keys(V.extra).map(function (name, i) { return { name: name, p: keep && only.indexOf(name) < 0 ? Promise.resolve(keep[i + 1]) : xget(V.extra[name], mode).catch(function () { lost.push(name); return null; }) }; });
     if (view === 'research' && q.tab === 'pack' && q.c) ex.push({ name: 'pack', p: get('pack', '&c=' + encodeURIComponent(q.c)) });
     /* OF1: index.html 10 минут кэшлэгддэг тул шинэ хуудасны зурагч (жишээ office.js) хуучин index-д байхгүй байж болно → хэрэгтэй үед өөрөө татна */
     var needR = typeof window[V.render] === 'function' ? Promise.resolve() : new Promise(function (res, rej) {
       var sc = document.createElement('script'); sc.src = (V.file || view) + '.js?t=' + (Date.now() / 60000 | 0);
       sc.onload = res; sc.onerror = function () { rej(new Error((V.file || view) + '.js ачаалагдсангүй')); }; document.head.appendChild(sc);
     });
-    return needR.then(function () { return Promise.all([V.data === null ? Promise.resolve({}) /* UN1: өгөгдөлгүй хуудас */ : typeof V.data === 'string' ? get(V.data, PQ, mode) : xget(V.data, mode)].concat(ex.map(function (x) { return x.p; }))); }).then(function (res) {
-      var old = 0;
-      res.forEach(function (r) { if (r && r._cache) { old = Math.max(old, +r._cache.age || 0); delete r._cache; } });
-      gotAt = Date.now() - old * 1000; gotOld = mode === 'swr' && old > lim;
+    return needR.then(function () { return Promise.all([keep ? Promise.resolve(keep[0]) : V.data === null ? Promise.resolve({}) /* UN1: өгөгдөлгүй хуудас */ : typeof V.data === 'string' ? get(V.data, PQ, mode) : xget(V.data, mode)].concat(ex.map(function (x) { return x.p; }))); }).then(function (res) {
+      var old = 0, sf = [];
+      res.forEach(function (r, i) {
+        if (!r || !r._cache) return;
+        var a = +r._cache.age || 0, nm = i > 0 && ex[i - 1] ? ex[i - 1].name : '';
+        delete r._cache;
+        if (nm && soft[nm]) { if (a > lim) sf.push(nm); } else old = Math.max(old, a);
+      });
+      gotAt = Date.now() - old * 1000; gotOld = mode === 'swr' && old > lim; gotSoft = mode === 'swr' && !gotOld ? sf : [];
+      if (!lost.length) lastRes = res;
       var d = scrub(res[0] || {});
       ex.forEach(function (x, i) { if (res[i + 1]) d[x.name] = scrub(res[i + 1]); });
       var html;
@@ -368,21 +387,74 @@ function ssNav(on, themeQ) {
     });
   }
   // Дараагийн зурагт нээлттэй байсныг сэргээх түлхүүрүүд (data-keep="..." бүхий элементүүд)
+  /* OG1 (2026-12-20): дахин зурахад хэрэглэгчийн хийж буй зүйл алга болдоггүй — нээлттэй маягт (.frm.on), бичсэн/сонгосон утга, тэмдэглэсэн
+     нүд, фокус ба курсор, мөн харж байсан мөр (дээр нь мөр нэмэгдэж хасагдсан ч байрандаа). Утгыг зөвхөн тавина — change/input үйл явдал
+     ҮҮСГЭХГҮЙ (зарим талбар change дээр шууд хадгалдаг); хуудас «ss:restored»-ыг сонсож тооцоогоо шинэчилнэ. */
+  function cssq(k) { return window.CSS && CSS.escape ? CSS.escape(k) : String(k).replace(/["\\]/g, '\\$&'); }
+  function keyOf(el) { if (el.id) return '#' + cssq(el.id); var d = el.getAttribute('data-id'), c = (el.className || '').split(' ')[0]; return d && c ? el.tagName.toLowerCase() + '.' + cssq(c) + '[data-id="' + cssq(d) + '"]' : ''; }
   function snapshot() {
-    return {
+    var st = {
       y: window.scrollY,
-      open: Array.prototype.map.call(document.querySelectorAll('[data-keep].open, details[data-keep][open]'), function (el) { return el.getAttribute('data-keep'); })
+      open: Array.prototype.map.call(document.querySelectorAll('[data-keep].open, details[data-keep][open]'), function (el) { return el.getAttribute('data-keep'); }),
+      frm: Array.prototype.map.call(document.querySelectorAll('.frm.on[id]'), function (el) { return el.id; }),
+      val: [], foc: null, at: null
     };
+    try {
+      Array.prototype.forEach.call(document.querySelectorAll('input, select, textarea'), function (el) {
+        var k = keyOf(el), t = el.type; if (!k || t === 'file' || t === 'password' || t === 'hidden' || t === 'submit' || t === 'button') return;
+        if (t === 'checkbox' || t === 'radio') { if (el.checked !== el.defaultChecked) st.val.push([k, 'c', el.checked]); return; }
+        if (el.tagName === 'SELECT') {
+          var o = el.options[el.selectedIndex], def = Array.prototype.some.call(el.options, function (x) { return x.defaultSelected; });
+          if (o && !o.defaultSelected && (def || el.selectedIndex > 0)) st.val.push([k, 's', el.value, o.text]);
+          return;
+        }
+        if (el.value !== el.defaultValue) st.val.push([k, 'v', el.value]);
+      });
+      var a = document.activeElement;
+      if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && keyOf(a)) { st.foc = { k: keyOf(a) }; try { st.foc.s = a.selectionStart; st.foc.e = a.selectionEnd; } catch (e) { /* огноо, сонголт */ } }
+      var W = window.innerWidth, H = window.innerHeight;
+      [[0.5, 0.3], [0.3, 0.3], [0.5, 0.5], [0.7, 0.4]].some(function (p) {
+        var el = document.elementFromPoint(W * p[0], H * p[1]), r = el && el.closest && el.closest('tr[data-keep]');
+        if (!r) return false;
+        st.at = { k: r.getAttribute('data-keep'), top: r.getBoundingClientRect().top }; return true;
+      });
+    } catch (e) { /* хадгалж чадаагүй ч зурна */ }
+    return st;
   }
   function restore(st) {
     (st.open || []).forEach(function (k) {
-      var el = document.querySelector('[data-keep="' + (window.CSS && CSS.escape ? CSS.escape(k) : k) + '"]');
+      var el = document.querySelector('[data-keep="' + cssq(k) + '"]');
       if (!el) return;
       if (el.tagName === 'DETAILS') el.open = true;
       else el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
+    try {
+      (st.frm || []).forEach(function (id) { var el = document.getElementById(id); if (el) el.classList.add('on'); });
+      (st.val || []).forEach(function (v) {
+        var el = document.querySelector(v[0]); if (!el) return;
+        if (v[1] === 'c') el.checked = v[2];
+        else if (v[1] === 's') { if (!Array.prototype.some.call(el.options, function (o) { return o.value === v[2]; })) el.add(new Option(v[3], v[2])); el.value = v[2]; }
+        else el.value = v[2];
+      });
+    } catch (e) { /* утга сэргээгдээгүй ч хуудас гарна */ }
     window.scrollTo(0, st.y);
+    try {
+      var r = st.at && document.querySelector('tr[data-keep="' + cssq(st.at.k) + '"]');
+      if (r && r.offsetParent) { var dy = r.getBoundingClientRect().top - st.at.top; if (Math.abs(dy) > 1) window.scrollBy(0, dy); }
+      var f = st.foc && document.querySelector(st.foc.k);
+      if (f && f.offsetParent) { f.focus({ preventScroll: true }); if (st.foc.s != null && f.setSelectionRange) { try { f.setSelectionRange(st.foc.s, st.foc.e); } catch (e) { /* огноо */ } } }
+      if (st.val.length || st.frm.length) document.body.dispatchEvent(new Event('ss:restored', { bubbles: true }));
+    } catch (e) { /* байрлал сэргээгдээгүй */ }
   }
+  /* OG1: хуудасны скрипт document/window дээр сонсогч бүртгэдэг (хаяг дэлгэх, «залгасан» тэмдэг, хугацааны товч…). <body> солигдоход тэд үлддэг тул
+     зураг бүрд нэгээр нэмэгдэж, нэг товшилт 2, 3, 6 удаа ажилладаг байв (тэгш тоонд хаяг огт дэлгэгдэхгүй). Одоо хуудасны скрипт ажиллах үед
+     бүртгэгдсэнийг тэмдэглэж, дараагийн зургийн өмнө авч хаяна. */
+  var pageL = [], tracking = false;
+  [document, window].forEach(function (t) {
+    var add = t.addEventListener;
+    t.addEventListener = function (ty, f, o) { if (tracking && ty !== 'error' && ty !== 'unhandledrejection') pageL.push([t, ty, f, o]); return add.call(t, ty, f, o); };
+  });
+  function dropPageL() { pageL.forEach(function (l) { try { l[0].removeEventListener(l[1], l[2], l[3]); } catch (e) { /* аль хэдийн алга */ } }); pageL = []; }
   /* DOMParser-ийн <script> идэвхгүй — шинээр үүсгэж, ДАРААЛЛААР нь ажиллуулна (гадны файлтай бол ачаалж дуустал дараагийнх нь хүлээнэ: 3D Оффис) */
   function runScripts(list, i, end) {
     for (; i < list.length; i++) {
@@ -390,7 +462,7 @@ function ssNav(on, themeQ) {
       for (var k = 0; k < sc.attributes.length; k++) n.setAttribute(sc.attributes[k].name, sc.attributes[k].value);
       n.textContent = sc.textContent;
       if (n.src) { n.onload = n.onerror = function () { runScripts(list, i + 1, end); }; sc.replaceWith(n); return; }
-      sc.replaceWith(n);
+      tracking = true; try { sc.replaceWith(n); } finally { tracking = false; }
     }
     if (end) end();
   }
@@ -399,6 +471,7 @@ function ssNav(on, themeQ) {
     var doc = new DOMParser().parseFromString(html, 'text/html');
     var old = document.getElementById('ssHealth');
     if (GLASS) headTo(doc);
+    dropPageL();
     document.body.replaceWith(document.adoptNode(doc.body));
     if (GLASS) document.head.querySelectorAll('style[data-pg="old"],#gst').forEach(function (e) { e.remove(); });
     runScripts(Array.prototype.slice.call(document.body.querySelectorAll('script')), 0);
@@ -418,13 +491,21 @@ function ssNav(on, themeQ) {
     doc.head.querySelectorAll('style').forEach(function (e) { var n = document.createElement('style'); n.setAttribute('data-pg', '1'); n.textContent = e.textContent; H.insertBefore(n, gl); });
     if (doc.title) document.title = doc.title;
   }
+  /* OG1: сонголтын жагсаалт / огноо сонгогч нээлттэй үед дахин зурвал тэр нь хаагддаг → фокус гартал (дээд тал нь 8 сек) хүлээнэ */
+  function calm(fn, t0) {
+    var a = document.activeElement, t = t0 || Date.now();
+    if (a && (a.tagName === 'SELECT' || (a.tagName === 'INPUT' && /^(date|time|month|datetime-local)$/.test(a.type))) && Date.now() - t < 8000) return setTimeout(function () { calm(fn, t); }, 250);
+    fn();
+  }
+  var again = false;
   function refresh(force) {
-    if (painting) return;
+    if (painting) { if (force) again = true; else pending = true; return; }   /* OG1: өмнө нь шинэчлэл явж байхад хийсэн үйлдлийн шинэчлэл хаягдаж, хуудас 2 минут хуучнаараа үлддэг байв */
     if (view === 'office') { pending = false; if (window.ssOfficePoll) window.ssOfficePoll(); return; }   /* GX2: 3D оффис өөрөө 60 сек тутам шинэчлэгддэг — дахин зурвал дүр зураг бүхэлдээ шинээр эхэлж гацдаг байсан */
     if (view === 'new' || view === 'reader') { pending = false; return; }   /* OR1: бөглөж буй маягтыг хэзээ ч дарж зурахгүй · UN1: Уншигчийн текст, үр дүнг дарахгүй */
     if (!force && busy()) { pending = true; return; }
     painting = true; pending = false;
-    fetchAll().then(paint).catch(function () { /* дараагийн удаа */ }).then(function () { painting = false; });
+    fetchAll().then(function (html) { return new Promise(function (ok) { calm(function () { try { paint(html); } finally { ok(); } }); }); })
+      .catch(function () { /* дараагийн удаа */ }).then(function () { painting = false; if (again) { again = false; refresh(true); } });
   }
   function live() {
     var ver = null, T = 120000, IDLE = 600000, lastPaint = Date.now();   // n8n квот: 20с→120с, 10 мин идэвхгүй бол зогсоно
@@ -537,7 +618,7 @@ function ssNav(on, themeQ) {
       shown = warm.html; show(warm.html); refreshing(warm.t);
       return;
     }
-    fetchAll('swr').then(function (html) { var at = gotAt, old = gotOld; shown = html; show(html); if (old) refreshing(at);
+    fetchAll('swr').then(function (html) { var at = gotAt, old = gotOld, sf = gotSoft; shown = html; show(html); if (old) refreshing(at); else if (sf.length) whenSeen(function () { softRefresh(sf, 0); });
       else if (document.prerendering) whenSeen(function () { if (Date.now() - at > okAge() * 1000) refreshing(at); });   /* далд бэлдсэн хуудсыг хэсэг хугацааны дараа нээвэл */
     }, function (e) {
       var why = e && e.message ? String(e.message) : 'тодорхойгүй';
