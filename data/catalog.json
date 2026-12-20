@@ -172,6 +172,46 @@
       ]
     },
     {
+      "slug": "khulnii-massazher",
+      "product_id": "870c8751-c18e-4724-86bc-172b8cb834b6",
+      "category": "ger-ahui",
+      "name": "Агаарын даралтат хөлний массажер · хос",
+      "desc": "Хөлөө тавхайгаас гуя хүртэл амраа\n★ Хос — 2 хөлд, нэг удирдлагатай\n★ 3 хэсэг — тавхай, шилбэ, өвдгийг зэрэг шахна\nӨвдөг дулаацуулна — 2 шатны халаалт, хэт халахаас хамгаалалттай\n3 горим, 3 хүч — өөртөө тааруулна\n20 минут — нэг ээлжийн массаж\nЗалгуураас ажиллана — 12V адаптер, Евро залгуур\nХэнд — өдөржин зогсдог, хөл нь ядардаг хүмүүс, аав ээж\nАнхаар: эмчилгээний хэрэгсэл биш. Эрүүл мэндийн асуудалтай бол эмчээсээ асуугаарай",
+      "price": 249000,
+      "discount": null,
+      "compareAt": null,
+      "images": [
+        "https://starshopping.mn/img/khul-1-1200.webp",
+        "https://starshopping.mn/img/khul-2-1200.webp",
+        "https://starshopping.mn/img/khul-3-1200.webp",
+        "https://starshopping.mn/img/khul-4-1200.webp"
+      ],
+      "featured": false,
+      "deliveryPaidBy": "included",
+      "fulfillment": "test",
+      "shipsInDays": 14,
+      "maxPerOrder": 3,
+      "active": true,
+      "saleUntil": null,
+      "variants": [
+        {
+          "size": null,
+          "color": "Саарал",
+          "image": "https://starshopping.mn/img/khul-1-1200.webp",
+          "price": null,
+          "sku_id": "khul-hos",
+          "on_hand": null,
+          "in_stock": true
+        }
+      ],
+      "colors": [
+        "Саарал"
+      ],
+      "colorImages": [
+        "https://starshopping.mn/img/khul-1-1200.webp"
+      ]
+    },
+    {
       "slug": "galyn-doltei-chiigshuulegch",
       "product_id": "1ca1f7e3-bd49-4f3b-8e84-d7ba78599acc",
       "category": "ger-ahui",
@@ -353,7 +393,7 @@
           "image": "https://starshopping.mn/img/dl-c1-1200.webp",
           "price": null,
           "sku_id": "door-light-crown",
-          "on_hand": 16,
+          "on_hand": 15,
           "in_stock": true
         },
         {
@@ -440,6 +480,6 @@
   "stock": {
     "Halaaguurtai-hantaaz": 27,
     "rgb-bulangiin-gerel": 88,
-    "mashiny-haalganii-gerel": 163
+    "mashiny-haalganii-gerel": 162
   }
 }
