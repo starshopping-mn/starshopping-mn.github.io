@@ -282,7 +282,7 @@
           "color": "120 см · апп + пульт",
           "image": null,
           "sku_id": "rgb-gerel-120",
-          "on_hand": 93,
+          "on_hand": 92,
           "in_stock": true
         }
       ],
@@ -362,7 +362,7 @@
           "color": "Lexus · Далавч",
           "image": "https://starshopping.mn/img/dl-l1-1200.webp",
           "sku_id": "door-light-lexus",
-          "on_hand": 5,
+          "on_hand": 4,
           "in_stock": true
         },
         {
@@ -370,7 +370,7 @@
           "color": "Toyota · Далавч",
           "image": "https://starshopping.mn/img/dl-t1-1200.webp",
           "sku_id": "door-light-toyota",
-          "on_hand": 2,
+          "on_hand": 3,
           "in_stock": true
         },
         {
@@ -402,7 +402,7 @@
           "color": "Crown · Од",
           "image": "https://starshopping.mn/img/dl-c2-1200.webp",
           "sku_id": "door-light-crown-od",
-          "on_hand": 27,
+          "on_hand": 26,
           "in_stock": true
         },
         {
@@ -426,7 +426,7 @@
           "color": "Lexus · Сум",
           "image": "https://starshopping.mn/img/dl-l3-1200.webp",
           "sku_id": "door-light-lexus-sum",
-          "on_hand": 17,
+          "on_hand": 19,
           "in_stock": true
         }
       ],
@@ -458,7 +458,7 @@
   "reviews": [],
   "stock": {
     "Halaaguurtai-hantaaz": 27,
-    "rgb-bulangiin-gerel": 93,
-    "mashiny-haalganii-gerel": 166
+    "rgb-bulangiin-gerel": 92,
+    "mashiny-haalganii-gerel": 167
   }
 }
