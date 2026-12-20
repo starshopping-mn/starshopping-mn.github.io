@@ -293,7 +293,7 @@
           "image": null,
           "price": null,
           "sku_id": "rgb-gerel-120",
-          "on_hand": 88,
+          "on_hand": 86,
           "in_stock": true
         }
       ],
@@ -479,7 +479,7 @@
   "reviews": [],
   "stock": {
     "Halaaguurtai-hantaaz": 27,
-    "rgb-bulangiin-gerel": 88,
+    "rgb-bulangiin-gerel": 86,
     "mashiny-haalganii-gerel": 160
   }
 }
