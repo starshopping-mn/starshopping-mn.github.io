@@ -225,46 +225,6 @@
       ]
     },
     {
-      "slug": "shilbenii-massazher",
-      "product_id": "2b9899b4-caf3-4278-a32f-8c10498d0f31",
-      "category": "ger-ahui",
-      "name": "Халаалттай шилбэний массажер · хос",
-      "desc": "Өдөржин зогссон хөлөө 15 минутад амраа\n★ 🌬 Агаарын даралтаар зуурна — доороос дээш шахаж шилбэний ядаргааг тайлна\n★ 🔥 Халаалт 3 шатлал — 40 / 45 / 50 °C\n🎚 3 горим (тайвшруулах, зуурах, өргөх) · горим бүр 3 хүчтэй\n🔋 Утасгүй — 2000 mAh батерей, Type-C-ээр 3 цагт цэнэглэгдэнэ\n⏱ 15 минутад өөрөө унтарна\n🧵 Наалдуурт тууз — шилбэндээ ороогоод л болно · бохир даадаг даавуу, дотор нь агаар нэвтрүүлэх тор\n👣 Шилбээс гадна хөлийн тавхай, гарт ороож болно\n📦 Хос — 2 хөлд 2 ширхэг, тус бүр өөрийн удирдлагатай · Type-C кабель 2 · заавар\nАнхаар: эмчилгээний хэрэгсэл биш. Варикоз, тромбоз, жирэмсэн, зүрхний аппараттай, хөлд шарх, хавдартай бол эмчээсээ асууж хэрэглээрэй",
-      "price": 139000,
-      "discount": null,
-      "compareAt": null,
-      "images": [
-        "https://starshopping.mn/img/shilbe-1-1200.webp",
-        "https://starshopping.mn/img/shilbe-2-1200.webp",
-        "https://starshopping.mn/img/shilbe-3-1200.webp",
-        "https://starshopping.mn/img/shilbe-4-1200.webp"
-      ],
-      "featured": false,
-      "deliveryPaidBy": "included",
-      "fulfillment": "test",
-      "shipsInDays": 14,
-      "maxPerOrder": 3,
-      "active": true,
-      "saleUntil": null,
-      "variants": [
-        {
-          "size": null,
-          "color": "Саарал",
-          "image": "https://starshopping.mn/img/shilbe-1-1200.webp",
-          "price": null,
-          "sku_id": "shilbe-hos",
-          "on_hand": null,
-          "in_stock": true
-        }
-      ],
-      "colors": [
-        "Саарал"
-      ],
-      "colorImages": [
-        "https://starshopping.mn/img/shilbe-1-1200.webp"
-      ]
-    },
-    {
       "slug": "rgb-bulangiin-gerel",
       "product_id": "b3b0fa27-a2bf-41cd-80c8-481f63a4c136",
       "category": "gerel",
@@ -293,7 +253,7 @@
           "image": null,
           "price": null,
           "sku_id": "rgb-gerel-120",
-          "on_hand": 92,
+          "on_hand": 88,
           "in_stock": true
         }
       ],
@@ -393,7 +353,7 @@
           "image": "https://starshopping.mn/img/dl-c1-1200.webp",
           "price": null,
           "sku_id": "door-light-crown",
-          "on_hand": 17,
+          "on_hand": 16,
           "in_stock": true
         },
         {
@@ -447,7 +407,7 @@
           "image": "https://starshopping.mn/img/dl-l3-1200.webp",
           "price": 72000,
           "sku_id": "door-light-lexus-sum",
-          "on_hand": 19,
+          "on_hand": 18,
           "in_stock": true
         }
       ],
@@ -479,7 +439,7 @@
   "reviews": [],
   "stock": {
     "Halaaguurtai-hantaaz": 27,
-    "rgb-bulangiin-gerel": 92,
-    "mashiny-haalganii-gerel": 166
+    "rgb-bulangiin-gerel": 88,
+    "mashiny-haalganii-gerel": 163
   }
 }
