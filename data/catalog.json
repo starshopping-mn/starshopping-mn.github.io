@@ -293,7 +293,7 @@
           "image": null,
           "price": null,
           "sku_id": "rgb-gerel-120",
-          "on_hand": 88,
+          "on_hand": 87,
           "in_stock": true
         }
       ],
@@ -438,7 +438,7 @@
           "image": "https://starshopping.mn/img/dl-l2-1200.webp",
           "price": 72000,
           "sku_id": "door-light-lexus-ralli",
-          "on_hand": 15,
+          "on_hand": 14,
           "in_stock": true
         },
         {
@@ -479,7 +479,7 @@
   "reviews": [],
   "stock": {
     "Halaaguurtai-hantaaz": 27,
-    "rgb-bulangiin-gerel": 88,
-    "mashiny-haalganii-gerel": 162
+    "rgb-bulangiin-gerel": 87,
+    "mashiny-haalganii-gerel": 161
   }
 }
