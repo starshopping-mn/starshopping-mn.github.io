@@ -949,6 +949,9 @@ function skuFor(p, color, size) {
 /* Cheapest variant, so a list row shows "from" pricing that matches reality. */
 function lowestPrice(p) {
   const sp = listOf(p.sizePrices).map(Number).filter((n) => n > 0);
+  /* D72: загвар бүр өөр үнэтэй (DB skus.price_mnt → variants[].price) */
+  const vp = (Array.isArray(p.variants) ? p.variants : []).filter((v) => v && v.in_stock !== false).map((v) => Number(v.price)).filter((n) => n > 0);
+  if (vp.length && !sp.length) return Math.min(Number(p.price), ...vp);
   return sp.length ? Math.min(...sp) : Number(p.price);
 }
 
@@ -1188,7 +1191,7 @@ function goodsCard(p, i, rise) {
     <h3 class="good__name"><a href="${href}">${esc(name)}</a></h3>
     <p class="good__sub">${esc(rest.join(" · "))}</p>
     <div class="good__tags">${stockBadge(p.slug)}${pr.on ? `<span class="tag">-${pr.pct}%</span>` : ""}</div>
-    <div class="good__row"><span class="good__price">${money(pr.now)}${sizePrices.length > 1 ? "-с" : ""}${pr.on ? `<s>${money(pr.was)}</s>` : ""}</span>
+    <div class="good__row"><span class="good__price">${money(pr.now)}${sizePrices.length > 1 || lowestPrice(p) < Number(p.price) ? "-с" : ""}${pr.on ? `<s>${money(pr.was)}</s>` : ""}</span>
       <a class="good__go" href="${href}" aria-label="${esc(name)}, ${out ? "үзэх" : "захиалах"}">${out ? "Үзэх" : "Захиалах"}</a></div>`;
   const track = el.querySelector(".good__track");
   const seg = el.querySelectorAll(".good__seg i");
@@ -2317,12 +2320,13 @@ function mountCarPicker(p, root, onState) {
   const designBox = $c("cbDesignBox"), designRow = $c("cbDesign"), designName = $c("cbDesignName");
   const designOf = (v) => String((v && v.color) || "").split("·").pop().trim().replace(/^./, (c) => c.toUpperCase());
   const designsFor = (base) => (Array.isArray(p.variants) ? p.variants : []).filter((v) => v && v.sku_id && (v.sku_id === base || String(v.sku_id).indexOf(base + "-") === 0));
-  const hideDesigns = () => { S.dsku = null; S.dlabel = null; S.dimg = ""; designBox.hidden = true; designRow.innerHTML = ""; };
+  const hideDesigns = () => { S.dsku = null; S.dlabel = null; S.dimg = ""; designBox.hidden = true; designRow.innerHTML = ""; root.dispatchEvent(new CustomEvent("dl:price", { detail: { price: 0 }, bubbles: true })); };   // D72
   const pickDesign = (v, push) => {
     S.dsku = v.sku_id; S.dlabel = v.color; S.dimg = v.image || "";
     designName.textContent = designOf(v);
     designRow.querySelectorAll(".chip").forEach((c) => c.classList.toggle("is-active", c.dataset.sku === v.sku_id));
     if (push && v.image) root.dispatchEvent(new CustomEvent("dl:design", { detail: { src: v.image }, bubbles: true }));
+    root.dispatchEvent(new CustomEvent("dl:price", { detail: { price: Number(v.price) || 0 }, bubbles: true }));   // D72: загварын үнэ
     if (push) { ckSlug = p.slug; ck("car_design", v.sku_id); }
   };
   const showDesigns = (r) => {
@@ -2330,8 +2334,9 @@ function mountCarPicker(p, root, onState) {
     if (list.length < 2) { hideDesigns(); return; }
     designRow.innerHTML = list.map((v) => {
       const out = v.in_stock === false;
+      const vpr = list.some((x) => Number(x.price) > 0) && !out ? Number(v.price) || Number(p.price) : 0;   // D72
       const th = String(v.image || "").replace(/-1200\.(webp|jpg)$/, "-400.webp");
-      return `<button type="button" class="chip chip--pic${out ? " is-out" : ""}" data-sku="${esc(v.sku_id)}"${out ? " disabled" : ""}>${th ? `<img src="${esc(th)}" alt="" loading="lazy">` : ""}<span>${esc(designOf(v))}${out ? " · дууссан" : ""}</span></button>`;
+      return `<button type="button" class="chip chip--pic${out ? " is-out" : ""}" data-sku="${esc(v.sku_id)}"${out ? " disabled" : ""}>${th ? `<img src="${esc(th)}" alt="" loading="lazy">` : ""}<span>${esc(designOf(v))}${out ? " · дууссан" : vpr ? " · " + money(vpr) : ""}</span></button>`;
     }).join("");
     designBox.hidden = false;
     const first = list.find((v) => v.in_stock !== false) || list[0];
@@ -3068,8 +3073,9 @@ function renderProduct(slug) {
     if (stickyPrice) stickyPrice.textContent = money(orderTotal() + extra);
   };
 
+  let dlPrice = 0;   // D72: хаалганы гэрлийн сонгосон загварын үнэ (0 = барааны үнэ)
   const refreshPrice = () => {
-    pr = priceOf(p, sizeIdx >= 0 ? priceForSize(sizeIdx) : p.price);
+    pr = priceOf(p, dlPrice > 0 ? dlPrice : sizeIdx >= 0 ? priceForSize(sizeIdx) : p.price);
     priceBox.innerHTML = `
       <span class="price-now">${money(pr.now)}</span>
       ${pr.on ? `<span class="price-was">${money(pr.was)}</span>` : ""}
@@ -3095,6 +3101,7 @@ function renderProduct(slug) {
       }
     });
     right.addEventListener("dl:design", (e) => { if (e.detail && e.detail.src) showVariantImage(variantPhoto(e.detail.src)); });   // MC
+    right.addEventListener("dl:price", (e) => { const np = (e.detail && Number(e.detail.price)) || 0; if (np !== dlPrice) { dlPrice = np; refreshPrice(); } });   // D72
   }
 
   right.querySelectorAll(".opt__row").forEach((row) =>
