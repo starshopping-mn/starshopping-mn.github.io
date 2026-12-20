@@ -3791,11 +3791,20 @@ async function renderOrder() {
     const fillKhoroo = (keep) => {
       const g = A.ub.find((x) => x.district === aDist.value);
       const list = g ? g.khoroos : [];
+      /* NXK2 (2026-12-20): the courier split a few khoroos in two. Such a khoroo
+         is offered once per side; the value stays the courier's full string, with
+         the side after a bar, and the side travels in the written address. */
+      const opts = [];
+      list.forEach((k) => {
+        const parts = Array.isArray(k.parts) ? k.parts.filter(Boolean) : [];
+        if (parts.length > 1) parts.forEach((p) => opts.push({ v: `${k.full}|${p}`, t: `${k.khoroo} · ${p} тал` }));
+        else opts.push({ v: k.full, t: k.khoroo });
+      });
       aKhoroo.innerHTML =
         '<option value="">Хороо</option>' +
-        list.map((k) => `<option value="${esc(k.full)}">${esc(k.khoroo)}</option>`).join("");
+        opts.map((o) => `<option value="${esc(o.v)}">${esc(o.t)}</option>`).join("");
       aKhoroo.disabled = !list.length;
-      if (keep && list.some((k) => k.full === keep)) aKhoroo.value = keep;
+      if (keep && opts.some((o) => o.v === keep)) aKhoroo.value = keep;
     };
     /* soums of the chosen aimag (CZ); an aimag the list holds no soums for keeps the aimag string */
     const fillSoum = (keep) => {
@@ -3902,6 +3911,7 @@ async function renderOrder() {
     page.querySelectorAll(".input.is-invalid").forEach((n) => n.classList.remove("is-invalid"));
     const el = id ? $(id) : null;
     E.el.textContent = msg;
+    E.el.style.marginBottom = "";
     if (!el) {
       homeErr();
       bring(E.el);
@@ -3915,6 +3925,7 @@ async function renderOrder() {
 
   const clearFail = () => {
     E.el.textContent = "";
+    E.el.style.marginBottom = "";
     page.querySelectorAll(".input.is-invalid").forEach((n) => n.classList.remove("is-invalid"));
     homeErr();
   };
@@ -4216,7 +4227,7 @@ async function renderOrder() {
   let sendingAddr = false;
   /* M10 (2026-10-20): Gyals-ийн хүргэлтийн бүсээс гадуурх хаяг (жишээ Тахилт) — нэг удаа анхааруулж, хамгийн ойр авах цэгийг бичүүлнэ.
      Хоёр дахь удаад дарвал хүлээж авна (эзэн залгаж тохирно). Шалгалт амжилтгүй бол хэзээ ч саатуулахгүй. */
-  let zoneWarned = false;
+  let zoneWarned = null; /* NXK2: the district the warning was shown for — another khoroo is checked again */
   const zoneCheck = async (district, address) => {
     try {
       const r = await timed(`${SUPABASE_URL}/rest/v1/rpc/zone_check`, {
@@ -4236,6 +4247,7 @@ async function renderOrder() {
        words; the written line carries only what no list can hold. */
     let where;
     let districtFull = "";
+    let side = ""; /* NXK2: which half of a khoroo the courier split in two */
     if ($("addrKind")) {
       const tidy = (id) => val(id).replace(/\s+/g, " ");
       const line1 = tidy("aLine1");
@@ -4243,7 +4255,7 @@ async function renderOrder() {
       const note = tidy("aNote");
       if (addrKind === "ub") {
         if (!val("aDist")) return fail("aDist", "Дүүргээ сонгоно уу.");
-        districtFull = val("aKhoroo");
+        [districtFull, side = ""] = val("aKhoroo").split("|");
         if (!districtFull) return fail("aKhoroo", "Хороогоо сонгоно уу.");
       } else {
         districtFull = val("aAimag");
@@ -4257,17 +4269,28 @@ async function renderOrder() {
       }
       if (!line1) return fail("aLine1", "Хороолол, байр эсвэл гудамжаа бичнэ үү.");
       if (!line2) return fail("aLine2", "Орц, давхар, тоот эсвэл хашааны дугаараа бичнэ үү.");
-      where = `${line1}, ${line2}` + (note ? ` · Тайлбар: ${note}` : "");
+      where = (side ? `${side} тал · ` : "") + `${line1}, ${line2}` + (note ? ` · Тайлбар: ${note}` : "");
     } else {
       where = val("fAddr").replace(/\s*\n+\s*/g, ", ");
       if (!where) return fail("fAddr", "Хүргүүлэх хаягаа бичнэ үү.");
     }
     clearFail();
 
-    if (addrKind !== "mn" && !zoneWarned) {
+    if (addrKind !== "mn" && zoneWarned !== districtFull) {
       const z = await zoneCheck(districtFull, where);
       if (z && z.out) {
-        zoneWarned = true;
+        zoneWarned = districtFull;
+        /* NXK2: a khoroo the courier does not reach brings its own wording (other address, or collect it yourself) */
+        if (z.msg) {
+          fail($("aKhoroo") ? "aKhoroo" : "fAddr", String(z.msg));
+          /* the wording is long and the khoroo box is half a row wide: it runs the full width, under the row */
+          const row = $("aKhoroo") && $("aKhoroo").closest(".field").parentNode;
+          if (row && row.parentNode) {
+            row.parentNode.insertBefore(E.el, row.nextSibling);
+            E.el.style.marginBottom = "14px"; /* the next label sits right under it otherwise */
+          }
+          return;
+        }
         return fail($("aLine1") ? "aLine1" : "fAddr", `Манай хүргэлт «${z.label}» руу очдоггүй. Хамгийн ойр авах цэг: ${z.pickup}. Аль цэг дээр авахаа хаягийн талбарт бичээд дахин дарна уу.`);
       }
     }
