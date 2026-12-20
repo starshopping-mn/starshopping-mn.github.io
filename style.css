@@ -1753,7 +1753,7 @@ body { letter-spacing: -0.01em; }
 .wrp__fig img, .wrp__ov { position: absolute; inset: 0; width: 100%; height: 100%; }
 .wrp__fig img { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 22%); mask-image: linear-gradient(180deg, transparent 0, #000 22%); }
 .wrp__ov { -webkit-mask: var(--mask) center / 100% 100% no-repeat; mask: var(--mask) center / 100% 100% no-repeat; }
-.wrp__heat { background: radial-gradient(30% 42% at 33% 58%, rgba(255, 128, 48, var(--ha)), rgba(255, 128, 48, 0) 72%), radial-gradient(30% 42% at 66% 62%, rgba(255, 128, 48, var(--ha)), rgba(255, 128, 48, 0) 72%); mix-blend-mode: screen; filter: blur(6px); }
+.wrp__heat { background: radial-gradient(var(--hs, 30% 42%) at var(--hx1, 33%) var(--hy1, 58%), rgba(255, 128, 48, var(--ha)), rgba(255, 128, 48, 0) 72%), radial-gradient(var(--hs, 30% 42%) at var(--hx2, 66%) var(--hy2, 62%), rgba(255, 128, 48, var(--ha)), rgba(255, 128, 48, 0) 72%); mix-blend-mode: screen; filter: blur(6px); } /* KM1: байрлал MOOD.heatAt-аас */
 .wrp__press { opacity: 0; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0) 0 34px, rgba(255, 255, 255, 0.55) 44px, rgba(255, 255, 255, 0) 54px); background-size: 100% 108px; animation: wrpUp var(--sp) linear infinite; transition: opacity 0.4s; filter: blur(1.5px); }
 .wrp.is-press .wrp__press { opacity: 0.8; }
 @keyframes wrpUp { from { background-position: 0 0; } to { background-position: 0 -108px; } }

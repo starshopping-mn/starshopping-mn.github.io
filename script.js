@@ -1537,7 +1537,7 @@ function renderPending() {
 const DOORLIGHT_SLUG = "mashiny-haalganii-gerel";
 const isDoorLight = (p) => !!p && String(p.slug || "").toLowerCase() === DOORLIGHT_SLUG;
 /* WT2: хосоор зардаг бараа — захиалгын мөрөнд «ширхэг» биш «хос». */
-const PAIR_SLUGS = ["shilbenii-massazher"];
+const PAIR_SLUGS = ["shilbenii-massazher", "khulnii-massazher"]; /* KM1 */
 const unitOf = (p) => (isDoorLight(p) || PAIR_SLUGS.includes(String((p && p.slug) || "").toLowerCase()) ? "хос" : "ширхэг");
 const EXTRA_CATEGORIES = [
   { slug: "avto", name: "МАШИНЫ ХЭРЭГСЭЛ", image: "assets/cat-avto.png", order: 3, active: true },
@@ -1661,6 +1661,35 @@ const MOOD = {
     ],
     facts: [["3×3", "горим · хүч"], ["40–50°", "халаалт"], ["2000 mAh", "утасгүй"], ["Хос", "2 хөлд"]],
     box: "2 массажер (2 хөлд) · 2 Type-C кабель · заавар. Эмчилгээний хэрэгсэл биш — эрүүл мэндийн асуудалтай бол эмчээсээ асуугаарай.",
+  },
+  /* KM1 (2026-12-20, эзэн «өмнөх 3D шиг»): Тест 15 шинэ бараа — бүтэн хөлний (тавхай·шилбэ·өвдөг·гуяны доод) хос массажер.
+     Бодит 1688 зураг (дэвсгэргүй); даралтын долгион ороолтын маскаар, халаалт ЗӨВХӨН өвдөгний дэвсгэр дээр (heatAt).
+     Хугацаа: нийлүүлэгчийн хүснэгтээр нэг ээлж 20 минут; халаалтын хэм тодорхойгүй тул «Бага/Их» гэж бичнэ. */
+  "khulnii-massazher": {
+    kind: "wrap",
+    img: "/img/khul-stage.webp",
+    mask: "/img/khul-sleeve-mask.png",
+    alt: "Агаарын даралтат хөлний массажер, хос · бодит зураг",
+    title: "Хөлөө бүтнээр нь|амраа",
+    sub: "Горим, халаалтаа сонгоод үзээрэй",
+    cue: "Товч дээр дар — массажер ажиллаж эхэлнэ",
+    intro: "Тавхайгаас гуя хүртэл ороож наалдуураар бэхэлнэ. Агаарын дэр <b>тавхайгаас дээш</b> долгион шиг шахаж, өвдгийг халаана.",
+    min: 20,
+    clockLabel: "Нэг ээлж",
+    heatAt: [[27, 41], [69, 41]],
+    heatSize: "17% 11%",
+    modes: [
+      ["easy", "Хөнгөн", "1.8s", "<b>Хөнгөн</b> — зөөлөн, удаан шахалт. Өдрийн ядаргааг аажмаар тайлна."],
+      ["soothe", "Зөөлөн", "1.3s", "<b>Зөөлөн</b> — тавхайгаас дээш дараалсан долгион. Хүч нь 3 шаттай."],
+      ["smart", "Ухаалаг", "0.9s", "<b>Ухаалаг</b> — хэмнэл, хүч нь ээлжлэн солигдоно — гараар зуурч байгаа мэт."],
+    ],
+    heat: [
+      [0, "Унтраах", 0, "Халаалтгүй — зөвхөн агаарын даралтаар массаж хийнэ."],
+      ["Бага", "Бага", 0.45, "<b>Бага</b> — өвдгийг зөөлөн дулаацуулна."],
+      ["Их", "Их", 0.75, "<b>Их</b> — илүү дулаан. Хэт халахаас хамгаалалттай: хэм хэтэрвэл халаалт өөрөө зогсоно."],
+    ],
+    facts: [["3×3", "горим · хүч"], ["2 шат", "өвдөг халаана"], ["20 мин", "нэг ээлж"], ["Хос", "2 хөлд"]],
+    box: "2 хөлний ороолт · гар удирдлага · 12V адаптер (Евро залгуур) · заавар. Эмчилгээний хэрэгсэл биш — эрүүл мэндийн асуудалтай бол эмчээсээ асуугаарай.",
   },
   "Halaaguurtai-hantaaz": {
     kind: "heat",
@@ -2037,7 +2066,8 @@ function bindFlame(el, m) {
   });
 }
 function wrapHtml(m) {
-  return `<section class="mood wrp" id="mood" style="--ha:0;--sp:1.6s">
+  const hp = (m.heatAt || []).map(([x, y], i) => `;--hx${i + 1}:${x}%;--hy${i + 1}:${y}%`).join("") + (m.heatSize ? `;--hs:${m.heatSize}` : ""); /* KM1 */
+  return `<section class="mood wrp" id="mood" style="--ha:0;--sp:1.6s${hp}">
     <div class="wrp__stage">
       <div class="mood__txt"><h2>${moodTitle(m.title)}</h2><p>${esc(m.sub)}</p></div>
       <small class="wrp__note">* даралт, дулааны дүрслэл</small>
@@ -2047,7 +2077,7 @@ function wrapHtml(m) {
         <i class="wrp__ov wrp__heat" aria-hidden="true"></i><i class="wrp__ov wrp__press" aria-hidden="true"></i>
       </div>
       <div class="wrp__chip wrp__temp"><b class="wrp__deg">—</b><span>Халаалт</span></div>
-      <div class="wrp__chip wrp__clock"><b class="wrp__min">15:00</b><span>Өөрөө унтарна</span></div>
+      <div class="wrp__chip wrp__clock"><b class="wrp__min">${String(m.min || 15).padStart(2, "0")}:00</b><span>${esc(m.clockLabel || "Өөрөө унтарна")}</span></div>
     </div>
     <p class="mood__cue" aria-hidden="true"><span>👇</span> ${esc(m.cue)}</p>
     <p class="wrp__cap">Горим · агаарын даралт</p>
@@ -2063,13 +2093,14 @@ let wrpTick = null;
 function bindWrap(el, m) {
   const say = el.querySelector(".wrp__say"), deg = el.querySelector(".wrp__deg"), clk = el.querySelector(".wrp__min");
   const pBtns = [...el.querySelectorAll(".wrp__modes .mood__mode")], hBtns = [...el.querySelectorAll(".wrp__heats .mood__mode")];
-  let left = 900;
+  const full = (m.min || 15) * 60; /* KM1 */
+  let left = full;
   if (wrpTick) { clearInterval(wrpTick); wrpTick = null; }
   const run = () => {
     if (wrpTick) return;
     wrpTick = setInterval(() => {
       if (!document.body.contains(el)) { clearInterval(wrpTick); wrpTick = null; return; }
-      left = left > 0 ? left - 1 : 900;
+      left = left > 0 ? left - 1 : full;
       clk.textContent = `${String(Math.floor(left / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}`;
     }, 1000);
   };
@@ -2086,7 +2117,7 @@ function bindWrap(el, m) {
     const h = m.heat[i];
     hBtns.forEach((b, j) => b.classList.toggle("is-on", j === i));
     el.style.setProperty("--ha", String(h[2]));
-    deg.textContent = h[0] ? `${h[0]}°` : "—";
+    deg.textContent = h[0] ? (typeof h[0] === "number" ? `${h[0]}°` : h[0]) : "—"; /* KM1 */
     say.innerHTML = h[3];
     if (h[0]) run();
   };
