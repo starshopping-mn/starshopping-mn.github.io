@@ -426,7 +426,7 @@
           "color": "Lexus · Сум",
           "image": "https://starshopping.mn/img/dl-l3-1200.webp",
           "sku_id": "door-light-lexus-sum",
-          "on_hand": 18,
+          "on_hand": 17,
           "in_stock": true
         }
       ],
@@ -459,6 +459,6 @@
   "stock": {
     "Halaaguurtai-hantaaz": 27,
     "rgb-bulangiin-gerel": 93,
-    "mashiny-haalganii-gerel": 168
+    "mashiny-haalganii-gerel": 167
   }
 }
