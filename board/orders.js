@@ -30,6 +30,7 @@ function renderOrders(DATA, QUERY) {
   const CK = { lead: n(C.lead) - arrN((r) => r.stage === 'lead'), confirmed: n(C.confirmed) - arrN((r) => r.stage === 'confirmed'), call_ready: n(C.call_ready) - arrN((r) => r.stage === 'lead' && r.call_ready) };
   const LS = d.lead_sms && typeof d.lead_sms === 'object' ? d.lead_sms : {}, LST = d.lead_sms_stat || {};   /* NK 12/02: сонирхолд хаяг асуух SMS */
   const DIST = A(Array.isArray(d.districts) ? d.districts : d.districts && (d.districts.districts || d.districts.body) || []); // C1b: district_list() → {districts:[…]}
+  const SPLIT = (d.districts && !Array.isArray(d.districts) && d.districts.split) || {};   /* NXS2 (12/21): Nexpress хоёр хуваасан хороо → талууд */
   const addressed = O.filter((r) => ['order', 'confirmed', 'delivered', 'paid'].indexOf(r.stage) >= 0);
   const leads = O.filter((r) => r.stage === 'lead');
   // HG (11-13): сайтын машин шалгагчаас «утсаа үлдээсэн» хүмүүс (web_callbacks, status new). Захиалга БИШ — SMS/зарын тоонд орохгүй.
@@ -247,10 +248,11 @@ function renderOrders(DATA, QUERY) {
     if (DIST.length) {
       /* OG1 (2026-12-20): өмнө нь маягт бүрд бүх дүүрэг/хороог (≈220 option × ≈240 маягт = 53,000 элемент, 3.6 MB) бичдэг байсан →
          дахин зурах бүрд хуудас ≈0.9 сек гацдаг байв. Одоо зөвхөн одоогийн утга; бүтэн жагсаалтыг жагсаалтыг нээх мөчид fillD() дүүргэнэ. */
-      const cur = r.district && DSET.has(r.district) ? r.district : '';
-      h += '<select class="dsel" id="d-' + esc(r.order_id) + '" data-d="' + esc(cur) + '"><option value="">— дүүрэг / хороо —</option>' + (cur ? '<option value="' + esc(cur) + '" selected>' + esc(cur) + '</option>' : '') + '</select> ';
+      let cur = r.district && DSET.has(r.district) ? r.district : '';
+      if (cur && SPLIT[cur]) { const m = /^(.{1,40}?) тал · /.exec(r.has_address ? (r.address || '') : ''); if (m && SPLIT[cur].indexOf(m[1]) >= 0) cur = cur + '|' + m[1]; }   /* NXS2 */
+      h += '<select class="dsel" id="d-' + esc(r.order_id) + '" data-d="' + esc(cur) + '"><option value="">— дүүрэг / хороо —</option>' + (cur ? '<option value="' + esc(cur) + '" selected>' + esc(cur.indexOf('|') > 0 ? cur.replace('|', ' · ') + ' тал' : cur) + '</option>' : '') + '</select> ';
     } else h += '<input list="dl-d" id="d-' + esc(r.order_id) + '" placeholder="Дүүрэг N-р хороо" value="' + esc(r.district || '') + '" size="22"> ';
-    h += '<input id="a-' + esc(r.order_id) + '" placeholder="Байр, орц, тоот" value="' + esc(r.has_address ? (r.address || '') : '') + '" size="24"> '
+    h += '<input id="a-' + esc(r.order_id) + '" placeholder="Байр, орц, тоот" value="' + esc((function (a) { const m = /^(.{1,40}?) тал · /.exec(a), sp = SPLIT[r.district]; return DIST.length && m && sp && sp.indexOf(m[1]) >= 0 ? a.slice(m[0].length) : a; })(r.has_address ? (r.address || '') : '')) + '" size="24"> '
       + '<input id="n-' + esc(r.order_id) + '" placeholder="тэмдэглэл (сонголттой)" size="16"> '
       + (r.shipped_at ? '' : '<label class="sm" title="' + (NXDAY > TODAY ? 'Өнөөдрийн Nexpress хаагдсан (' + NX_CUT_TXT + ') — маргаашаас' : NX_CUT_TXT + ' хүртэл баталбал өнөөдөр явна') + '">📅 <input type="date" id="w-' + esc(r.order_id) + '" min="' + NXDAY + '" value="' + esc(r.deliver_on && r.deliver_on > NXDAY ? r.deliver_on : NXDAY) + '"></label> ')
       + '<button class="btn go osave" data-id="' + esc(r.order_id) + '">Хадгалах → батлах</button><div class="sug" id="s-' + esc(r.order_id) + '"></div></div>';
@@ -771,8 +773,9 @@ function renderOrders(DATA, QUERY) {
     + 'o.className="out on"+(bad?" bad":"");o.innerHTML=(bad?"⚠️ ":"✅ ")+e(msg);var ms=keep||(bad?12000:6000);if(!keep)window.__ordSay={m:msg,b:!!bad,u:Date.now()+ms};clearTimeout(sayT);sayT=setTimeout(function(){o.className="out"},ms)}'
     + '(function(){var s=window.__ordSay;if(s&&s.u-Date.now()>800)say("",s.m,s.b,s.u-Date.now())})();'
     + 'function done(el){var tr=el&&el.closest&&el.closest("tr");if(tr)tr.classList.add("sv")}'
+    + 'var SPL=' + JSON.stringify(SPLIT).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, ' ') + ';'
     + 'var DL=' + JSON.stringify(DIST).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, ' ') + ';'
-    + 'function fillD(s){if(!s||s.tagName!=="SELECT"||s.dataset.f)return;s.dataset.f="1";var v=s.value,d=s.dataset.d||"",h="<option value=\\"\\">— дүүрэг / хороо —</option>";for(var i=0;i<DL.length;i++)h+="<option value=\\""+e(DL[i])+"\\""+(DL[i]===d?" selected":"")+">"+e(DL[i])+"</option>";s.innerHTML=h;s.value=v}'
+    + 'function fillD(s){if(!s||s.tagName!=="SELECT"||s.dataset.f)return;s.dataset.f="1";var v=s.value,d=s.dataset.d||"",h="<option value=\\"\\">— дүүрэг / хороо —</option>",o=function(val,t){h+="<option value=\\""+e(val)+"\\""+(val===d?" selected":"")+">"+e(t)+"</option>"};for(var i=0;i<DL.length;i++){var sp=SPL[DL[i]];if(sp&&sp.length>1){for(var j=0;j<sp.length;j++)o(DL[i]+"|"+sp[j],DL[i]+" · "+sp[j]+" тал");o(DL[i],DL[i]+" (тал мэдэхгүй)")}else o(DL[i],DL[i])}s.innerHTML=h;s.value=v}'
     + 'document.body.addEventListener("pointerdown",function(ev){var s=ev.target&&ev.target.closest&&ev.target.closest("select.dsel");if(s)fillD(s)},true);'
     + 'document.body.addEventListener("focusin",function(ev){var s=ev.target;if(s&&s.matches&&s.matches("select.dsel"))fillD(s)});'
     + 'function post(b,btn,out){if(btn){btn.disabled=true;btn.dataset.tx=btn.textContent;btn.textContent="…"}'
@@ -797,6 +800,7 @@ function renderOrders(DATA, QUERY) {
     + 'post({action:"order",order_id:id,do:d,note:note||undefined,by:"самбар"},b,"out-o").then(function(j){say("out-o",{confirm:"Баталгаажлаа",cancel:"Цуцлагдлаа",shipped:"Ачсан гэж тэмдэглэв",prepay_sms:(j.already?"SMS саяхан дараалалд орсон — дахин явуулсангүй":"Төлбөрийн SMS дараалалд орлоо — Mac-ээс 1–2 минутад явна"),prepaid:"Мөнгө орсон гэж бүртгэгдлээ ✓",deliver_sms:(j.already?"SMS саяхан дараалалд орсон — дахин явуулсангүй":"Хүргэлтийн SMS дараалалд орлоо — Mac-ээс 1–2 минутад явна"),lead_sms:(j.already?"Энэ хүнд 12 цагийн дотор SMS явсан — дахин явуулсангүй":"Хаяг асуух SMS дараалалд орлоо — Mac-ээс 1–2 минутад явна"),prepaid_undo:"Буцаалаа",nexpress:"Nexpress дараалалд орлоо — 11:40-д автоматаар бүртгэнэ",nexpress_undo:"Дарааллаас хасав",delivered:"Хүргэгдсэн ✓ — мөнгө хүргэлтийн тооцоогоор",paid:"Төлбөр бүртгэгдлээ ✓ "+(j.paid_mnt?Number(j.paid_mnt).toLocaleString("en-US")+"₮":"")}[d]||"OK");done(b);reload()}).catch(function(){})})});'
     + 'document.querySelectorAll(".osave").forEach(function(b){b.addEventListener("click",function(){var id=b.dataset.id,dv=(document.getElementById("d-"+id).value||"").trim(),av=(document.getElementById("a-"+id).value||"").trim(),nv=(document.getElementById("n-"+id).value||"").trim();'
     + 'if(!dv||!av){say("out-o","Дүүрэг/хороо ба байр-тоот хоёулаа хэрэгтэй",true);return}'
+    + 'var pp=dv.split("|");if(pp.length===2){dv=pp[0];av=pp[1]+" тал · "+av.replace(/^[^·]{1,40} тал *· */,"")}'   /* NXS2: тал → хаягийн эхэнд «<тал> тал · » */
     + 'post({action:"order",order_id:id,do:"address",district_full:dv,address_detail:av,note:nv||undefined,by:"самбар"},b,"out-o").then(function(){var w=document.getElementById("w-"+id),wv=w&&w.value||"",fm=document.getElementById("f-"+id);done(b);if(fm)fm.classList.remove("on");if(wv&&w.min&&wv>w.min){return post({action:"order",order_id:id,do:"deliver_on",date:wv,by:"самбар"},null,"out-o").then(function(){say("out-o","Баталгаажлаа ✓ · хүргэх өдөр "+wv.slice(5).replace("-","/"));reload()})}say("out-o","Баталгаажлаа ✓ · хүргэх өдөр "+(w?w.min.slice(5).replace("-","/"):"дараагийн бүртгэл"));reload()})'
     + '.catch(function(x){var sg=x.j&&x.j.suggest;if(sg&&sg.length){var box=document.getElementById("s-"+id);box.innerHTML="Ойролцоо: "+sg.slice(0,12).map(function(s){return "<button class=\\"btn\\" data-v=\\""+e(s)+"\\">"+e(s)+"</button>"}).join("");box.querySelectorAll("button").forEach(function(sb){sb.addEventListener("click",function(){var s=document.getElementById("d-"+id);s.value=sb.dataset.v;box.innerHTML=""})})}})})});'
     + 'function cp(t){try{if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t)}catch(x){}return new Promise(function(res){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(x){}a.remove();res()})}'
