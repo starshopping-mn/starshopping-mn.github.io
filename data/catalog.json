@@ -393,7 +393,7 @@
           "image": "https://starshopping.mn/img/dl-c1-1200.webp",
           "price": null,
           "sku_id": "door-light-crown",
-          "on_hand": 12,
+          "on_hand": 11,
           "in_stock": true
         },
         {
@@ -480,6 +480,6 @@
   "stock": {
     "Halaaguurtai-hantaaz": 27,
     "rgb-bulangiin-gerel": 87,
-    "mashiny-haalganii-gerel": 135
+    "mashiny-haalganii-gerel": 133
   }
 }
