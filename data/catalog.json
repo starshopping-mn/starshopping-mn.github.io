@@ -402,7 +402,7 @@
           "image": "https://starshopping.mn/img/dl-t2-1200.webp",
           "price": 72000,
           "sku_id": "door-light-toyota-od",
-          "on_hand": 24,
+          "on_hand": 23,
           "in_stock": true
         },
         {
@@ -420,7 +420,7 @@
           "image": "https://starshopping.mn/img/dl-c2-1200.webp",
           "price": 72000,
           "sku_id": "door-light-crown-od",
-          "on_hand": 26,
+          "on_hand": 25,
           "in_stock": true
         },
         {
@@ -480,6 +480,6 @@
   "stock": {
     "Halaaguurtai-hantaaz": 27,
     "rgb-bulangiin-gerel": 87,
-    "mashiny-haalganii-gerel": 136
+    "mashiny-haalganii-gerel": 135
   }
 }
