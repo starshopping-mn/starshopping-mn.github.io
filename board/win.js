@@ -74,7 +74,7 @@ function renderWin(DATA, QUERY) {
   o(typeof ssNav === 'function' ? ssNav('win', themeQ) : '');
   o('<div class="wn">');
 
-  const pros = P.filter((x) => x.verdict === 'win_pro');
+  const pros = P.filter((x) => x.verdict === 'win_pro' || x.verdict === 'candidate'); /* WL1 12/21: тестийн нэр дэвшигч мөн таны шийдвэрийг хүлээнэ */
   const last = W[0];
   if (tab === 'decide') {
     /* DZ (12/11 13:58): «Шийдвэр» = эзний ГАНЦ ажлын хуудас. Дараалал: 1 · таны хийх зүйл (owner_asks) → 2 · тест явц (алхам + reel-ийн материал)
@@ -87,7 +87,7 @@ function renderWin(DATA, QUERY) {
     const kfmt = (v) => (has(v) ? (n(v) >= 1e6 ? (n(v) / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n(v) >= 1000 ? (n(v) / 1000).toFixed(n(v) >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'K' : String(n(v))) : String(v || '—'));
     const nWait = AS.length + pros.length;
     // 0 · дүгнэлт (нэг мөр)
-    o('<div class="vd">' + (nWait ? '<b>Танаас ' + nWait + ' зүйл хүлээж байна:</b> ' + AS.map((a) => esc(({ reel: 'reel', stock_policy: 'нөөцийн шийдвэр', support: 'дэмжлэгийн шат', bundle: 'багц' })[a.kind] || a.kind)).concat(pros.length ? [pros.length + ' Win Pro бараа'] : []).join(', ') + '.'
+    o('<div class="vd">' + (nWait ? '<b>Танаас ' + nWait + ' зүйл хүлээж байна:</b> ' + AS.map((a) => esc(({ reel: 'reel', stock_policy: 'нөөцийн шийдвэр', support: 'дэмжлэгийн шат', bundle: 'багц' })[a.kind] || a.kind)).concat(pros.length ? [pros.length + ' шинэ бараа'] : []).join(', ') + '.'
       : '<b>Танаас хүлээж буй зүйл алга.</b>')
       + (P.length - pros.length ? ' Ажиглалтад ' + (P.length - pros.length) + ' бараа.' : '')
       + '<div class="rk" style="margin-top:5px">' + (last ? 'Claude сүүлд ' + esc(ub(last.at)) + (last.note ? ' — ' + esc(last.note) : '') + ' · ' : '') + 'дараагийн ажиллагаа 13:40 / 21:40 · Танд хамаатай бүх зүйл зөвхөн энэ хуудсанд гарна.</div></div>');
@@ -139,16 +139,16 @@ function renderWin(DATA, QUERY) {
     if (!P.length) o('<div class="em">Шийдвэр хүлээж буй шинэ бараа алга. Claude 13:40, 21:40-д хайгч ба судлаачийн олсныг шүүж энд гаргана.</div>');
     P.forEach((w) => {
       const z = w.dossier || {}, m = z.money || {}, dm = z.demand || {}, u = z.und || {}, pk = z.pack || {};
-      const pro = w.verdict === 'win_pro';
+      const pro = w.verdict === 'win_pro', cand = w.verdict === 'candidate'; /* WL1 */
       const ev = Array.isArray(w.evidence) ? w.evidence : [];
       const im = img(z.img);
       o('<section class="wc pc2 ' + (pro ? 'pro' : '') + '" data-id="' + esc(w.id) + '"><div class="top">' + (im ? '<img src="' + esc(im) + '" alt="">' : '<div class="noimg">зураг алга</div>') + '<div>');
       o('<div class="ttl">' + esc(String(w.product || '').replace(/\s*\([^)]*\)\s*$/, '')) + '<small>' + esc(((String(w.product || '').match(/\(([^)]*)\)\s*$/) || [])[1]) || '') + (z.cat ? ' · ' + esc(z.cat) : '') + ' · ' + esc(ub(w.made_at)) + '</small></div>');
-      o('<span class="wpill ' + (pro ? 'g' : 'w') + '">' + (pro ? 'WIN PRO' : 'АЖИГЛАЛТ') + (has(w.confidence) ? ' · итгэл ' + w.confidence + '%' : '') + '</span>'
+      o('<span class="wpill ' + (pro ? 'g' : 'w') + '">' + (pro ? 'WIN PRO' : cand ? 'ТЕСТИЙН НЭР ДЭВШИГЧ · Win Pro биш' : 'АЖИГЛАЛТ') + (pro && has(w.confidence) ? ' · таны батлалт ' + w.confidence + '%' : '') + '</span>'
         + (dm.first_mover ? '<span class="wpill g">Монголд анхдагч · 0 зарагч</span>' : has(dm.mn_found) ? '<span class="wpill n">Монголд зарагч ' + n(dm.mn_found) + '</span>' : '')
         + (has(dm.signals_n) ? '<span class="wpill ' + (n(dm.signals_n) >= 2 ? 'g' : 'w') + '">Эрэлтийн дохио ' + n(dm.signals_n) + '/3</span>' : '')
         + (has(dm.market_45d) ? '<span class="wpill ' + (n(dm.market_45d) >= n(dm.cap_min || 100) ? 'g' : 'w') + '">Зах зээл ~' + n(dm.market_45d) + ' ш/45 хоног</span>' : ''));
-      o('<div class="rec"><b>Claude-ийн санал: ' + (pro ? 'батлах.' : 'одоо батлахгүй.') + '</b> ' + esc(w.why_mn || '') + '</div></div></div>');
+      o('<div class="rec"><b>Claude-ийн санал: ' + (pro ? 'батлах.' : cand ? '$10 тест хийж болно — тааз шалгагдаагүй тул Win Pro биш.' : 'одоо батлахгүй.') + '</b> ' + esc(w.why_mn || '') + '</div></div></div>');
       const sell = has(m.sell) ? m.sell : w.price_mnt, landed = has(m.landed) ? m.landed : w.cost_mnt;
       const tile = (l, v, s, c) => '<div class="tl2"><i>' + l + '</i><b' + (c ? ' style="color:' + c + '"' : '') + '>' + v + '</b><small>' + s + '</small></div>';
       o('<div class="tiles">'
