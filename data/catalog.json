@@ -447,7 +447,7 @@
           "image": "https://starshopping.mn/img/dl-l3-1200.webp",
           "price": 72000,
           "sku_id": "door-light-lexus-sum",
-          "on_hand": 16,
+          "on_hand": 15,
           "in_stock": true
         }
       ],
@@ -480,6 +480,6 @@
   "stock": {
     "Halaaguurtai-hantaaz": 27,
     "rgb-bulangiin-gerel": 86,
-    "mashiny-haalganii-gerel": 159
+    "mashiny-haalganii-gerel": 157
   }
 }
