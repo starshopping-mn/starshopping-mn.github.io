@@ -293,7 +293,7 @@
           "image": null,
           "price": null,
           "sku_id": "rgb-gerel-120",
-          "on_hand": 86,
+          "on_hand": 87,
           "in_stock": true
         }
       ],
@@ -402,7 +402,7 @@
           "image": "https://starshopping.mn/img/dl-t2-1200.webp",
           "price": 72000,
           "sku_id": "door-light-toyota-od",
-          "on_hand": 29,
+          "on_hand": 28,
           "in_stock": true
         },
         {
@@ -447,7 +447,7 @@
           "image": "https://starshopping.mn/img/dl-l3-1200.webp",
           "price": 72000,
           "sku_id": "door-light-lexus-sum",
-          "on_hand": 15,
+          "on_hand": 16,
           "in_stock": true
         }
       ],
@@ -479,7 +479,7 @@
   "reviews": [],
   "stock": {
     "Halaaguurtai-hantaaz": 27,
-    "rgb-bulangiin-gerel": 86,
-    "mashiny-haalganii-gerel": 157
+    "rgb-bulangiin-gerel": 87,
+    "mashiny-haalganii-gerel": 158
   }
 }
