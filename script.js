@@ -773,7 +773,7 @@ const isSoldOut = (slug) => availableOf(slug) === 0;
 function stockBadge(slug) {
   const item = productBy(slug);
   if (isTest(item)) return "";
-  if (isPreorder(item)) return `<span class="tag tag--soft">Урьдчилсан захиалга</span>`;
+  if (isPreorder(item)) return ""; /* LAW1 (эзэн 12/20, Win 12/21): тест/урьдчилсан барааны нөөцийн байдлыг захиалгаас ӨМНӨ хэлэхгүй */
   const left = availableOf(slug);
   if (left === null) return "";
   if (left === 0) return `<span class="tag tag--out">Дууссан</span>`;
@@ -2918,7 +2918,7 @@ function renderProduct(slug) {
            <!-- The people this shop sells to are used to ordering by talking to
                 someone. The number is the one already in the header; here it
                 is a way to order, not a complaint line. -->
-           <p class="pdp4__trust"><span>${deliveryIncluded(p) ? "хүргэлт үнэгүй" : "хүргэлт " + esc(deliverySummary())}</span><span>${isPreorder(p) ? "урьдчилгаагүй" : "хүлээж аваад төлнө"}</span><span>${esc(leadTime)}</span></p>
+           <p class="pdp4__trust"><span>${deliveryIncluded(p) ? "хүргэлт үнэгүй" : "хүргэлт " + esc(deliverySummary())}</span><span>хүлээж аваад төлнө</span><span>${esc(leadTime)}</span></p>
            <p class="pdp4__alt">Асуух зүйл байна уу? <a class="callbuy" href="tel:95505717">9550-5717</a> · ${chatButton(p.name, p.slug)}</p>
            ${isPreorder(p) ? "" : `<p class="pdp4__alt pickline">📍 Өөрөө очиж үзэж, авч болно · <a class="callbuy" href="${PICKUP.map}" target="_blank" rel="noopener">${esc(PICKUP.place)}</a></p>`}`
     }
@@ -2933,7 +2933,7 @@ function renderProduct(slug) {
       <h2 class="pdp4__h">Яаж явагддаг вэ</h2>
       <div class="pdp4__step"><i>1</i><div><b>Утасны дугаараа үлдээнэ</b><span>30 секунд. Дараагийн алхамд хаяг.</span></div></div>
       <div class="pdp4__step"><i>2</i><div><b>${isPreorder(p) ? "Бид залгаж баталгаажуулна" : "Баталгаажуулна"}</b><span>${isPreorder(p) ? esc(leadTime) : "нөөцтэй бол шууд маргаашийн хүргэлтэд"}</span></div></div>
-      <div class="pdp4__step"><i>3</i><div><b>Хүлээж аваад төлнө</b><span>${isPreorder(p) ? "бараа ирэхэд, хүргэлтээр" : "өглөө 08:00–12:00 · бэлэн эсвэл шилжүүлэг"}</span></div></div>
+      <div class="pdp4__step"><i>3</i><div><b>Хүлээж аваад төлнө</b><span>${isPreorder(p) ? "хүргэгдэхэд · бэлэн эсвэл шилжүүлэг" : "өглөө 08:00–12:00 · бэлэн эсвэл шилжүүлэг"}</span></div></div>
     </section>
 
     <div class="pdp4__acc" id="pdpMore">
@@ -2942,7 +2942,7 @@ function renderProduct(slug) {
         <div class="trust">
           <div><b>Хүргэлт</b>${deliveryIncluded(p) ? "Үнэгүй · Монгол даяар" : deliverySummary() + " · тусдаа төлнө"}</div>
           <div><b>${isPreorder(p) ? "Хаяг" : "Хугацаа"}</b>${esc(leadTime)}</div>
-          <div><b>Төлбөр</b>${isPreorder(p) ? "Бараа ирэхэд, хүргэлтээр" : "Хүргэлтээр эсвэл шилжүүлгээр"}</div>
+          <div><b>Төлбөр</b>Хүргэлтээр эсвэл шилжүүлгээр</div>
           <div><b>Захиалгын код</b>Бүртгэл, хяналттай</div>
         </div>
         <p class="leadnote">${esc(leadNote)}</p>
