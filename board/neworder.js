@@ -40,7 +40,7 @@
 
   window.renderNew = function (d, q) {
     var glass = !!(window.ssGlass && window.ssGlass.on({})), P = Array.isArray(d.products) ? d.products : [];
-    window.__noD = { p: P, d: (d.districts && d.districts.districts) || [] };
+    window.__noD = { p: P, d: (d.districts && d.districts.districts) || [], s: (d.districts && d.districts.split) || {} };   /* NXS2 */
     var inner = '<div class="no" id="no"><section class="gxp no-p"><h2 id="noH1"><i>1</i>Бараа<small>дарж нэмнэ</small></h2><div class="no-g" id="noG"></div></section>'
       + '<section class="gxp no-p" id="noF"></section></div><scr' + 'ipt>window.ssNewBoot&&window.ssNewBoot()</scr' + 'ipt>';
     return '<!doctype html><html lang="mn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>Гар захиалга · Starshopping</title><style>' + CSS + '</style></head><body>'
@@ -48,7 +48,7 @@
   };
 
   window.ssNewBoot = function () {
-    var D = window.__noD || { p: [], d: [] }, F = $('noF'), G = $('noG'), S, tP = 0, tA = 0, seqP = 0, seqA = 0;
+    var D = window.__noD || { p: [], d: [], s: {} }, F = $('noF'), G = $('noG'), S, tP = 0, tA = 0, seqP = 0, seqA = 0;
     if (!F || !G) return;
     function fresh() { S = { uid: newId(), items: [], phone: '', name: '', addr: '', dist: '', man: false, pick: '', find: '', paid: false, who: null, zone: null, err: null, busy: false }; }
     fresh();
@@ -85,10 +85,10 @@
       return h;
     }
     function distHTML() {
-      if (S.dist && !S.pick) return '<div class="no-d"><span>✓ ' + esc(S.dist) + '</span><button type="button" data-pick="?">Солих</button></div>' + (S.zone && S.zone.out ? '<div class="no-h nw">' + esc(S.zone.label || 'Хүргэлтийн бүсээс гадуур байж магадгүй') + '</div>' : '');
+      if (S.dist && !S.pick) return '<div class="no-d"><span>✓ ' + esc(S.dist.indexOf('|') > 0 ? S.dist.replace('|', ' · ') + ' тал' : S.dist) + '</span><button type="button" data-pick="?">Солих</button></div>' + (S.zone && S.zone.out ? '<div class="no-h nw">' + esc(S.zone.label || 'Хүргэлтийн бүсээс гадуур байж магадгүй') + '</div>' : '');
       var h = '<div class="no-c">' + UB.concat(['Орон нутаг']).map(function (x) { return '<button type="button" data-pick="' + x + '" class="' + (S.pick === x ? 'on' : '') + '">' + x + '</button>'; }).join('') + '</div>';
       if (S.pick === 'Орон нутаг') h += '<input id="noR" style="margin-top:10px" autocomplete="off" placeholder="Аймаг эсвэл сумын нэр" value="' + esc(S.find) + '"><div class="no-k nr" id="noRl">' + ruralHTML() + '</div>';
-      else if (S.pick && S.pick !== '?') h += '<div class="no-k">' + D.d.filter(function (x) { return x.indexOf(S.pick + ' ') === 0; }).map(function (x) { return '<button type="button" data-dist="' + esc(x) + '">' + esc(x.slice(S.pick.length + 1).replace('-р хороо', '')) + '</button>'; }).join('') + '</div>';
+      else if (S.pick && S.pick !== '?') h += '<div class="no-k">' + D.d.filter(function (x) { return x.indexOf(S.pick + ' ') === 0; }).map(function (x) { var k = esc(x.slice(S.pick.length + 1).replace('-р хороо', '')), sp = (D.s || {})[x]; if (sp && sp.length > 1) return sp.map(function (p) { return '<button type="button" data-dist="' + esc(x + '|' + p) + '">' + k + ' · ' + esc(p) + '</button>'; }).join(''); return '<button type="button" data-dist="' + esc(x) + '">' + k + '</button>'; }).join('') + '</div>';
       return h;
     }
     function ruralHTML() { var v = S.find.trim().toLowerCase(); return D.d.filter(function (x) { return x.indexOf('Орон нутаг') === 0 && (!v || x.toLowerCase().indexOf(v) >= 0); }).slice(0, 40).map(function (x) { return '<button type="button" data-dist="' + esc(x) + '">' + esc(x.replace(/^Орон нутаг ?/, '') || x) + '</button>'; }).join('') || '<span class="no-h">Олдсонгүй</span>'; }
@@ -120,12 +120,13 @@
         if (S.who && S.who.found && S.who.address && !S.addr.trim()) useOld(); upd();
       }, function () { /* заавал биш */ }); }, 200);
     }
-    function useOld() { var w = S.who; S.addr = w.address || ''; $('noA').value = S.addr; if (w.district_full && D.d.indexOf(w.district_full) >= 0) { S.dist = w.district_full; S.man = true; S.pick = ''; } else { S.man = false; lookAddr(); } }
+    function useOld() { var w = S.who; S.addr = w.address || ''; $('noA').value = S.addr; if (w.district_full && D.d.indexOf(w.district_full) >= 0) { var sp = (D.s || {})[w.district_full], m = sp ? /^(.{1,40}?) тал · /.exec(S.addr) : null; if (!sp) { S.dist = w.district_full; S.man = true; S.pick = ''; } else if (m && sp.indexOf(m[1]) >= 0) { S.dist = w.district_full + '|' + m[1]; S.addr = S.addr.slice(m[0].length); $('noA').value = S.addr; S.man = true; S.pick = ''; } else { S.dist = ''; S.man = true; S.pick = w.district_full.replace(/ \d+-р хороо$/, ''); } } else { S.man = false; lookAddr(); } }
     function lookAddr() {
       clearTimeout(tA); var a = S.addr.trim(), my = ++seqA; if (S.man || a.length < 5) return;
       tA = setTimeout(function () { window.ssRpc('board_order_form', { do: 'addr', address: a }).then(function (r) {
         if (my !== seqA || S.man || !r || !r.ok) return; var x = r.addr || {}, f = x.district_full; S.zone = r.zone;
-        if (f && D.d.indexOf(f) >= 0 && x.need !== 'soum') { S.dist = f; S.pick = ''; }
+        var sp2 = f ? (D.s || {})[f] : null, hit = sp2 ? sp2.filter(function (p) { return String(S.addr || '').toLowerCase().indexOf(p.toLowerCase()) >= 0; }) : [];   /* NXS2: хуваагдсан хороо → талаа сонгуулна */
+        if (f && D.d.indexOf(f) >= 0 && x.need !== 'soum' && (!sp2 || hit.length === 1)) { S.dist = sp2 ? f + '|' + hit[0] : f; S.pick = ''; }
         else { S.dist = ''; if (x.district) S.pick = x.district; else if (x.rural) { S.pick = 'Орон нутаг'; S.find = f ? String(f).replace(/^Орон нутаг ?/, '') : ''; } }
         upd();
       }, function () { /* гараар сонгоно */ }); }, 450);
@@ -140,7 +141,7 @@
       if (!S.dist) return fail('Дүүрэг, хороогоо сонгоно уу.', '');
       S.busy = true; upd();
       var sum = {}; S.items.forEach(function (i) { var k = i.s + '|' + i.price; if (sum[k]) sum[k].qty += i.qty; else sum[k] = { product_id: i.p, sku_id: i.s, qty: i.qty, price: Number(i.price) }; });
-      window.ssRpc('board_order_add', { uid: S.uid, phone: dig(S.phone), district_full: S.dist, address: S.addr.trim(), prepaid: S.paid, force: !!opt.force, backorder: !!opt.back, items: Object.keys(sum).map(function (k) { return sum[k]; }) })
+      window.ssRpc('board_order_add', { uid: S.uid, phone: dig(S.phone), district_full: S.dist.split('|')[0], address: (S.dist.indexOf('|') > 0 ? S.dist.split('|')[1] + ' тал · ' + S.addr.trim().replace(/^[^·]{1,40} тал *· */, '') : S.addr.trim()), prepaid: S.paid, force: !!opt.force, backorder: !!opt.back, items: Object.keys(sum).map(function (k) { return sum[k]; }) })
         .then(function (r) {
           if (r && r.ok) return done(r);
           var e = (r && r.error) || '', t = (r && r.message) || 'Бүртгэж чадсангүй.';
