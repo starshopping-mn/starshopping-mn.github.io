@@ -1574,7 +1574,7 @@ const MOOD = {
       ["/img/rgb-poster-6", "Утасны апп · 40+ эффект"],
       ["/img/rgb-poster-7", "RGB солонгон өнгө"],
     ],
-    box: "Гэрлийн хоолой (угсардаг хэсгүүд) · дугуй суурь · пульт · USB кабель",
+    box: "Гэрлийн хоолой (угсардаг хэсгүүд) · гурван хөлтэй суурь · пульт · USB кабель",
   },
   /* RG2 (2026-12-04, эзэн «RS5-д ч ийм сонирхолтой хэсэг»): ТВ дээрх ретро цэс — консолын төрлөө сонгоход
      тухайн төрлийн тоглоомын тоо ба жинхэнэ нэрс гүйнэ. Нэрс = барааны тайлбар/постерт байгаа жагсаалт.
@@ -2164,7 +2164,7 @@ function moodHtml(m) {
       <div class="mood__wall" aria-hidden="true"></div>
       <div class="mood__floor" aria-hidden="true"></div>
       <div class="mood__lamp">
-        <img src="${esc(m.lamp)}" alt="RGB булангийн гэрэл · дугуй суурь" loading="lazy" decoding="async">
+        <img src="${esc(m.lamp)}" alt="RGB булангийн гэрэл · гурван хөлтэй суурь" loading="lazy" decoding="async">
         <i class="mood__tube" style="left:${t.l}%;right:${t.r}%;top:${t.t}%;bottom:${t.b}%"></i>
       </div>
       <div class="mood__txt"><h2>${esc(m.title)}</h2><p>${esc(m.sub)}</p></div>
