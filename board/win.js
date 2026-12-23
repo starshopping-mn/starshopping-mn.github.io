@@ -71,6 +71,16 @@ function renderWin(DATA, QUERY) {
     + '.wn .pzl{background:var(--s1);border:1px solid var(--ln);border-radius:12px;padding:3px 16px}.wn .pzr{display:grid;grid-template-columns:92px minmax(0,1fr) 108px 168px;gap:3px 14px;align-items:center;padding:11px 0;border-bottom:1px solid var(--ln3)}.wn .pzr:last-child{border-bottom:0}.wn .pzr.off{opacity:.6}.wn details.in.pzd{padding:0}.wn details.in.pzd summary{padding:11px 0;font-size:13px}.wn details.in.pzd[open] summary{border-bottom:1px solid var(--ln3)}'
     + '.wn .pzt{font-size:12.5px;font-weight:650;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap}.wn .pzw{min-width:0}.wn .pzw b{display:block;font-size:14px;font-weight:650;line-height:1.35}.wn .pzw small{display:block;font-size:12.5px;color:var(--mut);line-height:1.45;margin-top:2px}.wn .pzw small em{font-style:normal;color:var(--ink2)}'
     + '.wn .pzm{font-size:14px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.wn .pzs{text-align:right}'
+    /* W26 (12/23): тооцооны карт (.mw*) — саарал = зайлшгүй зардал, цэнхэр = бараа, цайвар цэнхэр = дараагийн бараанд хадгалах */
+    + '.wn .mwg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.wn .mwc{background:var(--s1);border:1px solid var(--ln);border-radius:12px;padding:14px 16px 12px;min-width:0;--mw-m:color-mix(in srgb,var(--mut) 55%,var(--s1));--mw-g:var(--f3);--mw-s:color-mix(in srgb,var(--f3) 38%,var(--s1))}'
+    + '.wn .mwh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.wn .mwh b{font-size:14px;font-weight:650;line-height:1.35}.wn .mwh small{display:block;font-size:12.5px;color:var(--mut);font-weight:400}'
+    + '.wn .mwn{font-size:24px;font-weight:700;letter-spacing:-.01em;margin-top:8px;font-variant-numeric:tabular-nums;line-height:1.2}.wn .mwn small{display:block;font-size:12.5px;font-weight:400;letter-spacing:0;color:var(--mut);margin-top:3px}'
+    + '.wn .mwb{display:flex;gap:2px;height:12px;margin:12px 0 4px}.wn .mwb i{display:block;min-width:3px;border-radius:3px;background:var(--mw-m)}.wn .mwb i.g{background:var(--mw-g)}.wn .mwb i.s{background:var(--mw-s)}.wn .mwb i.x{background:var(--crit)}'
+    + '.wn .mwl{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:0 9px;font-size:13.5px}.wn .mwl>div{display:contents}.wn .mwl i{width:9px;height:9px;border-radius:3px;background:var(--mw-m);margin-top:14px}.wn .mwl .g i{background:var(--mw-g)}.wn .mwl .s i{background:var(--mw-s)}.wn .mwl .x i{background:var(--crit)}'
+    + '.wn .mwl span,.wn .mwl b{padding:8px 0;border-bottom:1px solid var(--ln3);line-height:1.4;min-width:0}.wn .mwl>div:last-child span,.wn .mwl>div:last-child b{border-bottom:0}.wn .mwl b{font-weight:650;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.wn .mwl small{display:block;font-size:12.5px;color:var(--mut)}.wn .mwl .dn span,.wn .mwl .dn b{color:var(--mut)}'
+    + '.wn .mwk{padding:11px 16px}.wn .mwk summary{font-size:13px;font-weight:650}.wn .mwk summary em{font-style:normal;color:var(--warn)}.wn .mwk summary em.r{color:var(--crit)}.wn .mwk ul{margin:9px 0 2px;padding:0;list-style:none;font-size:13px;line-height:1.5}.wn .mwk li{padding:5px 0 5px 22px;position:relative;border-top:1px solid var(--ln3)}.wn .mwk li:before{content:"✓";position:absolute;left:2px;color:var(--good);font-weight:700}.wn .mwk li.warn:before{content:"!";color:var(--warn)}.wn .mwk li.fail:before{content:"✕";color:var(--crit)}'
+    + '.wn .pzm small{display:block;font-size:12px;font-weight:600;color:var(--mut);margin-top:1px}.wn .pzm small.y{color:var(--warn)}'
+    + '@media(max-width:860px){.wn .mwg{grid-template-columns:1fr}}'
     + '.wn .tkb{background:var(--s1);border:1px solid var(--ln);border-radius:12px;padding:14px 16px 4px}.wn .tkg{display:flex;gap:10px 22px;align-items:center;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--ln)}.wn .tkg p{margin:0;flex:1;min-width:230px;font-size:13.5px;line-height:1.5}.wn .tkg p small{display:block;font-size:12.5px;color:var(--mut)}'
     + '.wn .tkd{display:flex;gap:6px}.wn .tkd i{width:22px;height:22px;box-sizing:border-box;border-radius:7px;border:1.5px solid var(--ln2);display:grid;place-items:center;font:700 11px/1 inherit;font-style:normal;color:var(--mut)}.wn .tkd i.g{background:var(--good-a);border-color:var(--good);color:var(--good)}.wn .tkd i.r{background:var(--crit-a);border-color:var(--crit);color:var(--crit)}.wn .tkd i.y{border-color:var(--warn);color:var(--warn)}'
     + '.wn .tkr{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,.85fr) minmax(0,1.35fr) minmax(0,.8fr) minmax(0,1.1fr) 128px;gap:4px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln3);font-size:13px}.wn .tkr:last-child{border-bottom:0}.wn .tkr.off{opacity:.6}.wn .tkr>div{min-width:0}.wn .tkr b{display:block;font-weight:650;line-height:1.35;font-variant-numeric:tabular-nums}.wn .tkr small{display:block;font-size:12px;color:var(--mut);line-height:1.4;margin-top:1px}'
@@ -118,22 +128,57 @@ function renderWin(DATA, QUERY) {
         + '<span class="msg"></span></div></div>');
     });
 
-    // 2 · мөнгө зарцуулах төлөвлөгөө (W25, 12/23) — buy_plan_view(): төлөв нь PO, банк, зартай өдрийн захиалгаас өөрөө бодогдоно
+    // 2 · мөнгө зарцуулах төлөвлөгөө (W26, 12/23) — d.week = money_week(): Nexpress-ийн тооцоо бүрийн хуваарь, хоёр дахь аргаар шалгасан (money_week_check);
+    //     d.plan = buy_plan_view(): барааны нөхцөл, төлөв. Бүх тоог DB бодно, энд зөвхөн зурна
     let H = 1; const hd = (t) => o('<h4 class="wdh">' + (++H) + ' · ' + t + '</h4>');
     const md = (x) => String(x || '').slice(5).replace('-', '/');
-    const PZ = A((d.plan || {}).rows);
-    if (PZ.length) {
-      const stl = { done: ['g', '✓ Хийгдсэн'], ordered: ['g', '✓ Захиалсан'], ready: ['g', 'Захиалж болно'], wait: ['', 'Хүлээж байна'], no: ['y', 'Нөхцөл биелээгүй'], late: ['r', 'Өдөр өнгөрсөн'], limit: ['i', 'Сүүлчийн өдөр'] };
+    const WK = d.week || {}, CD = A(WK.cards), FU = WK.fund || {};
+    const PZ = A((d.plan || {}).rows).filter((r) => !CD.length || (r.kind !== 'cargo' && r.kind !== 'usd'));   /* карго, зарын карт тооцооны картад гарна */
+    if (CD.length || PZ.length) {
       hd('Мөнгө зарцуулах төлөвлөгөө');
-      const lim = new Date(Date.now() + 8 * 3600e3 + 9 * 864e5).toISOString().slice(0, 10);
-      const row = (r) => {
-        const s = stl[r.state] || ['', r.state || '—'], po = r.po || {}, off = r.state === 'done' || r.state === 'ordered';
-        return '<div class="pzr' + (off ? ' off' : '') + '"><div class="pzt">' + esc(md(r.from)) + (r.to && r.to !== r.from ? '–' + esc(md(r.to)) : '') + '</div>'
-          + '<div class="pzw"><b>' + esc(r.what) + '</b><small>' + esc(off && po.po ? 'PO ' + po.po + ' · ' + n(po.qty) + 'ш · ' + md(po.on) : r.cond || '') + (r.owner && !off ? ' · та шийднэ' : '') + (r.now && !off ? '<br><em>Одоо: ' + esc(r.now) + '</em>' : '') + '</small></div>'
-          + '<div class="pzm">' + (has(r.mnt) ? mnt(r.mnt) : '') + '</div><div class="pzs"><span class="chp ' + s[0] + '">' + esc(s[1]) + '</span></div></div>';
+      const nb2 = (t) => t.replace(/(\d)–(\d)/g, '$1⁠–⁠$2');   /* «9–14ш» мөрийн дундуур тасрахгүй */
+      const grp = (l) => (l.k === 'po' || l.k === 'goods' ? 'g' : l.k === 'carry' ? 's' : l.k === 'short' ? 'x' : '');
+      const card = (c) => {
+        const inn = A(c['in']), rest = inn.filter((x) => x.k !== 'settle'), arr = c.state === 'arrived';
+        // жижиг, бэлэн болсон мөрүүдийг «Бусад»-д нийлүүлнэ
+        const tiny = (l) => l.done && (l.k === 'fx' || l.k === 'other' || l.k === 'own') && Math.abs(n(l.mnt)) < 100000;
+        const T0 = A(c.lines), oth = T0.filter(tiny).reduce((x, l) => x + n(l.mnt), 0);
+        const L = T0.filter((l) => !tiny(l)).concat(oth ? [{ k: 'other', what: 'Бусад', mnt: oth, done: true }] : []).sort((x, y) => (x.k === 'carry' || x.k === 'short') - (y.k === 'carry' || y.k === 'short') || (y.done ? 1 : 0) - (x.done ? 1 : 0));
+        const wait = n((WK.wait || {}).waited);
+        const chip = arr ? '<span class="chp g">✓ ' + esc(md(c.on)) + '-нд орсон</span>'
+          : c.state === 'due' ? '<span class="chp y">' + (wait ? wait + ' хоног хүлээж байна' : 'Хүлээж байна') + '</span>'
+            : '<span class="chp' + (c.state === 'open' ? ' i' : '') + '">' + esc(md(c.lo)) + (c.lo !== c.hi ? '–' + esc(md(c.hi)) : '') + '-нд орно</span>';
+        const seg = { m: 0, g: 0, s: 0, x: 0 }; L.forEach((l) => { seg[grp(l) || 'm'] += Math.abs(n(l.mnt)); });
+        return '<section class="mwc"><div class="mwh"><b>Nexpress ' + esc(md(c.from)) + '–' + esc(md(c.to)) + '<small>' + esc(c.basis || '') + '</small></b>' + chip + '</div>'
+          + '<div class="mwn">' + mnt(c.net) + (rest.length ? '<small>' + rest.map((x) => '+ ' + esc(String(x.what).charAt(0).toLowerCase() + String(x.what).slice(1)) + ' ' + mnt(x.mnt)).join(' ') + '</small>' : '') + '</div>'
+          + '<div class="mwb" role="img" aria-label="' + esc('Зайлшгүй зардал ' + mnt(seg.m) + ', бараа ' + mnt(seg.g) + ', хадгалах ' + mnt(seg.s)) + '">' + [['m', 'Зайлшгүй зардал'], ['g', 'Бараа'], ['s', 'Хадгалах'], ['x', 'Дутна']].filter((x) => seg[x[0]] > 0).map((x) => '<i class="' + x[0] + '" style="flex:' + Math.round(seg[x[0]] / 1000) + ' 1 0" title="' + x[1] + ': ' + mnt(seg[x[0]]) + '"></i>').join('') + '</div>'
+          + '<div class="mwl">' + L.map((l) => '<div class="' + grp(l) + (l.done ? ' dn' : '') + '"><i></i><span>' + (l.done ? '✓ ' : '') + nb2(esc(l.what)) + (l.note ? '<small>' + esc(l.note) + '</small>' : '') + '</span><b>' + (l.k === 'short' ? '−' : '') + mnt(Math.abs(n(l.mnt))) + '</b></div>').join('') + '</div></section>';
       };
-      const now = PZ.filter((r) => String(r.from) <= lim), later = PZ.filter((r) => String(r.from) > lim);
-      o('<div class="pzl">' + now.map(row).join('') + (later.length ? '<details class="in pzd"><summary>' + esc(md(later[0].from)) + '-оос хойших ' + later.length + ' зүйл</summary>' + later.map(row).join('') + '</details>' : '') + '</div>');
+      if (CD.length) {
+        const later = CD.slice(2);
+        o('<div class="mwg">' + CD.slice(0, 2).map(card).join('') + '</div>');
+        if (later.length) o('<details class="mwk"><summary>Дараагийн тооцоо, ' + esc(md(later[0].lo)) + '–' + esc(md(later[0].hi)) + ' (таамаг)</summary><div class="mwg" style="margin-top:10px">' + later.map(card).join('') + '</div></details>');
+      }
+      if (PZ.length) {
+        const stl = { done: ['g', '✓ Хийгдсэн'], ordered: ['g', '✓ Захиалсан'], ready: ['g', 'Захиалж болно'], wait: ['', 'Хүлээж байна'], no: ['y', 'Нөхцөл биелээгүй'], late: ['r', 'Өдөр өнгөрсөн'], limit: ['i', 'Сүүлчийн өдөр'] };
+        const lim = new Date(Date.now() + 8 * 3600e3 + 9 * 864e5).toISOString().slice(0, 10), td = String(WK.today || '');
+        const row = (r) => {
+          const f = FU[r.id] || {}, po = r.po || {}, off = r.state === 'done' || r.state === 'ordered', cash = r.state === 'ready' && f.d && td && String(f.d) > td;
+          const s = cash ? ['y', 'Мөнгө хүлээж байна'] : stl[r.state] || ['', r.state || '—'];
+          const fund = off || r.state === 'limit' || r.state === 'no' || !CD.length || f.ok === undefined ? '' : f.ok ? '<small>мөнгө хүрнэ</small>' : f.later ? '' : n(f.mnt) > 0 ? '<small class="y">' + (has(f.qty) ? n(f.qty) + 'ш-д хүрнэ' : mnt(f.mnt) + ' хүрнэ') + '</small>' : '<small class="y">мөнгө хүрэхгүй</small>';
+          return '<div class="pzr' + (off ? ' off' : '') + '"><div class="pzt">' + esc(md(r.from)) + (r.to && r.to !== r.from ? '–' + esc(md(r.to)) : '') + '</div>'
+            + '<div class="pzw"><b>' + nb2(esc(r.what)) + '</b><small>' + esc(off && po.po ? 'PO ' + po.po + ' · ' + n(po.qty) + 'ш · ' + md(po.on) : r.cond || '') + (r.owner && !off ? ' · та шийднэ' : '') + (r.now && !off ? '<br><em>Одоо: ' + esc(r.now) + '</em>' : '') + '</small></div>'
+            + '<div class="pzm">' + (has(r.mnt) ? mnt(r.mnt) : '') + fund + '</div><div class="pzs"><span class="chp ' + s[0] + '">' + esc(s[1]) + '</span></div></div>';
+        };
+        const now = PZ.filter((r) => String(r.from) <= lim), later = PZ.filter((r) => String(r.from) > lim);
+        o('<div class="pzl">' + now.map(row).join('') + (later.length ? '<details class="in pzd"><summary>' + esc(md(later[0].from)) + '-оос хойших ' + later.length + ' зүйл</summary>' + later.map(row).join('') + '</details>' : '') + '</div>');
+      }
+      const CK = A((WK.check || {}).checks), nb = CK.filter((c) => c.level === 'fail').length, nw = CK.filter((c) => c.level === 'warn').length;
+      if (CK.length) {
+        const rk = { fail: 0, warn: 1, ok: 2 };
+        o('<details class="mwk"' + (nb ? ' open' : '') + '><summary>Давхар шалгалт: ' + (nb ? '<em class="r">' + nb + ' зөрүү</em>' : 'тооцоо таарсан') + (nw ? ', <em>' + nw + ' анхааруулга</em>' : '') + '</summary><ul>'
+          + CK.slice().sort((x, y) => rk[x.level] - rk[y.level]).map((c) => '<li class="' + esc(c.level) + '">' + esc(c.text) + '</li>').join('') + '</ul></details>');
+      }
     }
 
     // 3 · тест явц
@@ -164,7 +209,7 @@ function renderWin(DATA, QUERY) {
     }
 
     // 3 · шинэ бараа · бүрэн мэдээлэлтэй карт
-    hd('Шинэ бараа · таны дүгнэлт');
+    hd('Тест хийх эсэхийг та шийдэх бараа');
     if (!P.length) o('<div class="em">Шийдвэр хүлээж буй шинэ бараа алга. Claude 13:40, 21:40-д хайгч ба судлаачийн олсныг шүүж энд гаргана.</div>');
     P.forEach((w) => {
       const z = w.dossier || {}, m = z.money || {}, dm = z.demand || {}, u = z.und || {}, pk = z.pack || {};
@@ -173,11 +218,11 @@ function renderWin(DATA, QUERY) {
       const im = img(z.img);
       o('<section class="wc pc2 ' + (pro ? 'pro' : '') + '" data-id="' + esc(w.id) + '"><div class="top">' + (im ? '<img src="' + esc(im) + '" alt="">' : '<div class="noimg">зураг алга</div>') + '<div>');
       o('<div class="ttl">' + esc(String(w.product || '').replace(/\s*\([^)]*\)\s*$/, '')) + '<small>' + esc(((String(w.product || '').match(/\(([^)]*)\)\s*$/) || [])[1]) || '') + (z.cat ? ' · ' + esc(z.cat) : '') + ' · ' + esc(ub(w.made_at)) + '</small></div>');
-      o('<span class="wpill ' + (pro ? 'g' : 'wb') + '">' + (pro ? 'WIN PRO' : cand ? 'ТЕСТИЙН НЭР ДЭВШИГЧ · Win Pro биш' : 'АЖИГЛАЛТ') + (pro && has(w.confidence) ? ' · таны батлалт ' + w.confidence + '%' : '') + '</span>'
+      o('<span class="wpill ' + (pro ? 'g' : 'wb') + '">' + (pro ? 'WIN PRO · тест хийгээгүй' : cand ? 'Тест хийгээгүй · ялсан бараа биш' : 'АЖИГЛАЛТ') + (pro && has(w.confidence) ? ' · таны батлалт ' + w.confidence + '%' : '') + '</span>'
         + (dm.first_mover ? '<span class="wpill g">Монголд анхдагч · 0 зарагч</span>' : has(dm.mn_found) ? '<span class="wpill n">Монголд зарагч ' + n(dm.mn_found) + '</span>' : '')
         + (has(dm.signals_n) ? '<span class="wpill ' + (n(dm.signals_n) >= 2 ? 'g' : 'wb') + '">Эрэлтийн дохио ' + n(dm.signals_n) + '/3</span>' : '')
         + (has(dm.market_45d) ? '<span class="wpill ' + (n(dm.market_45d) >= n(dm.cap_min || 100) ? 'g' : 'wb') + '">Зах зээл ~' + n(dm.market_45d) + ' ш/45 хоног</span>' : ''));
-      o('<div class="rec"><b>Claude-ийн санал: ' + (pro ? 'батлах.' : cand ? '$10 тест хийж болно — тааз шалгагдаагүй тул Win Pro биш.' : 'одоо батлахгүй.') + '</b> ' + esc(w.why_mn || '') + '</div></div></div>');
+      o('<div class="rec"><b>Claude-ийн санал: ' + (pro ? 'батлах.' : cand ? (w.recheck_on ? 'одоо дарах шаардлагагүй. ' + md(w.recheck_on) + '-ны жагсаалтад бусад бараатай жишнэ.' : '$10 тест хийж болно — тааз шалгагдаагүй тул Win Pro биш.') : 'одоо батлахгүй.') + '</b> ' + esc(w.why_mn || '') + '</div></div></div>');
       const sell = has(m.sell) ? m.sell : w.price_mnt, landed = has(m.landed) ? m.landed : w.cost_mnt;
       const tile = (l, v, s, c) => '<div class="tl2"><i>' + l + '</i><b' + (c ? ' style="color:' + c + '"' : '') + '>' + v + '</b><small>' + s + '</small></div>';
       o('<div class="tiles">'
