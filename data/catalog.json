@@ -166,7 +166,7 @@
           "image": "https://starshopping.mn/img/hantaaz-1-1200.webp",
           "price": null,
           "sku_id": "halaaguurtai-hantaaz-har-4xl",
-          "on_hand": 5,
+          "on_hand": 6,
           "in_stock": true
         }
       ]
@@ -293,7 +293,7 @@
           "image": null,
           "price": null,
           "sku_id": "rgb-gerel-120",
-          "on_hand": 80,
+          "on_hand": 79,
           "in_stock": true
         }
       ],
@@ -345,7 +345,7 @@
       "product_id": "f26c23d5-9898-46b3-b629-58a17b29a2b8",
       "category": "avto",
       "name": "Машины хаалганы LED гэрэл · лого бүхий (1 хос)",
-      "desc": "Таны машины лого болон далавчтай тусгай загвартай LED гэрэл — урд хаалганы доод гэрлийн оронд залгаж солино\n1 хос = урд 2 хаалганд\nХаалга нээхэд шороон дээр машины лого ба далавч тусна\nЗөвхөн үйлдвэрийн доод гэрэл нь асдаг машинд тохирно\nТохирох эсэхийг машиныхаа марк, загвар, оноор шалгана\nБрэнд бүрт 3 загвар — Toyota: Далавч · Од · Зураас · Crown: Далавч · Од · Ралли · Lexus: Далавч · Ралли · Сум",
+      "desc": "Таны машины лого бүхий тусгай загвартай LED гэрэл (Од, Зураас, Ралли, Сум загвар) — урд хаалганы доод гэрлийн оронд залгаж солино\n1 хос = урд 2 хаалганд\nХаалга нээхэд шороон дээр машины лого бүхий загвар тусна\nЗөвхөн үйлдвэрийн доод гэрэл нь асдаг машинд тохирно\nТохирох эсэхийг машиныхаа марк, загвар, оноор шалгана\nБрэнд бүрт 3 загвар — Toyota: Далавч · Од · Зураас · Crown: Далавч · Од · Ралли · Lexus: Далавч · Ралли · Сум",
       "price": 79000,
       "discount": null,
       "compareAt": 95000,
@@ -393,7 +393,7 @@
           "image": "https://starshopping.mn/img/dl-c1-1200.webp",
           "price": null,
           "sku_id": "door-light-crown",
-          "on_hand": 12,
+          "on_hand": 13,
           "in_stock": true
         },
         {
@@ -402,7 +402,7 @@
           "image": "https://starshopping.mn/img/dl-t2-1200.webp",
           "price": 72000,
           "sku_id": "door-light-toyota-od",
-          "on_hand": 19,
+          "on_hand": 18,
           "in_stock": true
         },
         {
@@ -478,8 +478,8 @@
   "bundles": [],
   "reviews": [],
   "stock": {
-    "Halaaguurtai-hantaaz": 27,
-    "rgb-bulangiin-gerel": 80,
+    "Halaaguurtai-hantaaz": 28,
+    "rgb-bulangiin-gerel": 79,
     "mashiny-haalganii-gerel": 131
   }
 }
