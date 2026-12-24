@@ -240,7 +240,7 @@
           "image": null,
           "price": null,
           "sku_id": "rgb-gerel-120",
-          "on_hand": 77,
+          "on_hand": 73,
           "in_stock": true
         }
       ],
@@ -340,7 +340,7 @@
           "image": "https://starshopping.mn/img/dl-c1-1200.webp",
           "price": null,
           "sku_id": "door-light-crown",
-          "on_hand": 13,
+          "on_hand": 12,
           "in_stock": true
         },
         {
@@ -349,7 +349,7 @@
           "image": "https://starshopping.mn/img/dl-t2-1200.webp",
           "price": 72000,
           "sku_id": "door-light-toyota-od",
-          "on_hand": 17,
+          "on_hand": 14,
           "in_stock": true
         },
         {
@@ -358,7 +358,7 @@
           "image": "https://starshopping.mn/img/dl-t3-1200.webp",
           "price": 72000,
           "sku_id": "door-light-toyota-zuraas",
-          "on_hand": 16,
+          "on_hand": 18,
           "in_stock": true
         },
         {
@@ -385,7 +385,7 @@
           "image": "https://starshopping.mn/img/dl-l2-1200.webp",
           "price": 72000,
           "sku_id": "door-light-lexus-ralli",
-          "on_hand": 4,
+          "on_hand": 3,
           "in_stock": true
         },
         {
@@ -394,7 +394,7 @@
           "image": "https://starshopping.mn/img/dl-l3-1200.webp",
           "price": 72000,
           "sku_id": "door-light-lexus-sum",
-          "on_hand": 13,
+          "on_hand": 12,
           "in_stock": true
         }
       ],
@@ -426,7 +426,7 @@
   "reviews": [],
   "stock": {
     "Halaaguurtai-hantaaz": 27,
-    "rgb-bulangiin-gerel": 77,
-    "mashiny-haalganii-gerel": 121
+    "rgb-bulangiin-gerel": 73,
+    "mashiny-haalganii-gerel": 117
   }
 }
