@@ -47,8 +47,12 @@ function renderOrders(DATA, QUERY) {
   // DA2 (2026-10-30, эзэн): Nexpress-ийн өдрийн хаалт. DB nx_cutoff_min()-тэй ИЖИЛ байх ёстой (716 = 11:56 → 11:55:59 хүртэл баталсан = өнөөдөр).
   const NX_CUT = 716, NX_CUT_TXT = '11:55';
   const ubMin = (() => { const p = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Ulaanbaatar', hour12: false }).split(':'); return (+p[0]) * 60 + (+p[1]); })();
-  const NXDAY = ubMin < NX_CUT ? TODAY : TOMORROW;
-  const cutBanner = () => { const left = NX_CUT - ubMin; const hm = String(Math.floor(ubMin / 60)).padStart(2, '0') + ':' + String(ubMin % 60).padStart(2, '0');
+  // NXO1 (2026-12-25, эзэн): Nexpress ажиллахгүй өдрүүд DB `nx_off_days`-ээс ирнэ (d.queue.nx_off); nx_closed = серверийн бэлэн өгүүлбэр (хаалтгүй үед null)
+  const NX_OFF = (d.queue && d.queue.nx_off) || [], NX_CLOSED = (d.queue && d.queue.nx_closed) || '';
+  const nxOpen = (iso) => { let x = iso; for (let i = 0; i < 31 && NX_OFF.indexOf(x) >= 0; i++) x = ubDate(Date.parse(x + 'T12:00:00+08:00') + 864e5); return x; };
+  const NXDAY = nxOpen(ubMin < NX_CUT ? TODAY : TOMORROW);
+  const cutBanner = () => { if (NX_CLOSED) return '<div class="sm" style="margin:6px 0 10px;padding:8px 10px;border-radius:10px;background:rgba(234,88,12,.12)">⏸ <b>' + esc(NX_CLOSED) + '</b></div>';
+    const left = NX_CUT - ubMin; const hm = String(Math.floor(ubMin / 60)).padStart(2, '0') + ':' + String(ubMin % 60).padStart(2, '0');
     return '<div class="sm" style="margin:6px 0 10px;padding:8px 10px;border-radius:10px;background:' + (left > 0 && left <= 30 ? 'rgba(234,88,12,.12)' : left > 0 ? 'rgba(22,101,52,.08)' : 'rgba(100,116,139,.10)') + '">⏰ <b>Nexpress-ийн өдрийн хаалт ' + NX_CUT_TXT + '</b> · одоо ' + hm + ' (УБ) → '
       + (left > 0 ? 'одоо баталсан захиалга <b>ӨНӨӨДӨР</b> явна' + (left <= 30 ? ' · <b>' + left + ' минут үлдлээ</b>' : '') + '. Хуваарьт Claude 11:40-өөс 11:57 хүртэл минут тутам шинэ баталгааг шалгаж бүртгэнэ.'
         : 'хаалт өнгөрсөн — одоо баталсан захиалга <b>МАРГААШ (' + TOMORROW.slice(5).replace('-', '/') + ')</b> автоматаар явна.') + ' <span class="mut">(хуудсыг дахин ачаалж цагийг шинэчилнэ)</span></div>'; };
@@ -75,7 +79,7 @@ function renderOrders(DATA, QUERY) {
   const qPill = (r) => { const q = NXQ[r.order_id]; if (!q) return ''; if (q.registered_at) return '<span class="pill ok" title="Nexpress-д бүртгэгдсэн ' + esc(day(q.registered_at)) + '">Nexpress ' + esc(q.external_id || '✓') + '</span>';
     /* NXK1 (2026-12-20): шалтгааныг ИЛ бичнэ (утсан дээр title харагддаггүй). q.why = courier_queue_view-ийн тайлбар: хороо хуваагдсан / хүргэлтгүй хороо / маргааш тусдаа хүргэлт */
     const why = q.why || q.last_error || '';
-    const pill = q.why_kind === 'hold' ? '<span class="pill info">⏳ Nexpress — маргааш өглөө</span>'
+    const pill = q.why_kind === 'hold' ? '<span class="pill info">⏳ Nexpress — ' + (NX_CLOSED && why === NX_CLOSED ? 'хаалттай өдөр' : 'маргааш өглөө') + '</span>'
       : why ? '<span class="pill crit">⚠ Nexpress-д бүртгэгдээгүй' + (q.last_error && q.attempts > 1 ? ' ×' + q.attempts : '') + '</span>'
       : '<span class="pill info" title="Хуваарьт ажил цаг тутам :40-д Nexpress-д бүртгэнэ (12:00-ийн хаалтаас өмнө 11:20, 11:40)">⏳ Nexpress дараалалд</span>';
     return pill + ' <button class="btn oa" data-id="' + esc(r.order_id) + '" data-do="nexpress_undo" title="Дарааллаас хасах">болих</button>'
