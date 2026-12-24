@@ -212,59 +212,6 @@
       ]
     },
     {
-      "slug": "galyn-doltei-chiigshuulegch",
-      "product_id": "1ca1f7e3-bd49-4f3b-8e84-d7ba78599acc",
-      "category": "ger-ahui",
-      "name": "Галын дөлтэй чийгшүүлэгч · аромат диффузер",
-      "desc": "Өрөөндөө задгай зуухны дулаан уур амьсгал\n★ 🔥 Галын дөл мэт бүжих уур — жинхэнэ гал биш: ус, нарийн уур, LED гэрэл. Халдаггүй, утаагүй\n★ 🎵 Хөгжимд бүжиглэнэ — утас, колонкоосоо дуу тавихад гэрэл нь хэмнэлээр хувирна (өөрөө чанга яригчгүй)\n🌈 7 өнгө — улбар шар галаас ягаан, ногоон, цэнхэр хүртэл\n💧 Чийгшүүлэгч ба аромат — 200 мл ус, хүссэн үнэрт тосоо дусаана\n🎛 Пульттэй · 2 / 4 / 6 цагийн таймер · чимээ бага\n🛡 Ус дуусахад өөрөө унтарна\n🔌 Type-C кабелиар (5V/2A) — утасны цэнэглэгчийн толгой, компьютер, power bank-д залгана\n📏 20 × 10.5 × 11.3 см · 505 г · Хар, Цагаан\n📦 Багцад: төхөөрөмж, пульт, Type-C кабель, заавар\nАнхаар: ширээ, жижиг өрөөнд зориулсан (≈10 м² хүртэл) — том өрөөг бүхэлд нь чийгшүүлэх том чийгшүүлэгчийг орлохгүй. Цахилгааны толгой, үнэрт тос багцад ороогүй",
-      "price": 97000,
-      "discount": null,
-      "compareAt": null,
-      "images": [
-        "https://starshopping.mn/img/galdol-1-1200.webp",
-        "https://starshopping.mn/img/galdol-2-1200.webp",
-        "https://starshopping.mn/img/galdol-3-1200.webp",
-        "https://starshopping.mn/img/galdol-4-1200.webp",
-        "https://starshopping.mn/img/galdol-5-1200.webp",
-        "https://starshopping.mn/img/galdol-6-1200.webp"
-      ],
-      "featured": false,
-      "deliveryPaidBy": "included",
-      "fulfillment": "test",
-      "shipsInDays": 14,
-      "maxPerOrder": 3,
-      "active": true,
-      "saleUntil": null,
-      "variants": [
-        {
-          "size": null,
-          "color": "Хар",
-          "image": "https://starshopping.mn/img/galdol-1-1200.webp",
-          "price": null,
-          "sku_id": "galdol-har",
-          "on_hand": null,
-          "in_stock": true
-        },
-        {
-          "size": null,
-          "color": "Цагаан",
-          "image": "https://starshopping.mn/img/galdol-3-1200.webp",
-          "price": null,
-          "sku_id": "galdol-tsagaan",
-          "on_hand": null,
-          "in_stock": true
-        }
-      ],
-      "colors": [
-        "Хар",
-        "Цагаан"
-      ],
-      "colorImages": [
-        "https://starshopping.mn/img/galdol-1-1200.webp",
-        "https://starshopping.mn/img/galdol-3-1200.webp"
-      ]
-    },
-    {
       "slug": "rgb-bulangiin-gerel",
       "product_id": "b3b0fa27-a2bf-41cd-80c8-481f63a4c136",
       "category": "gerel",
@@ -411,7 +358,7 @@
           "image": "https://starshopping.mn/img/dl-t3-1200.webp",
           "price": 72000,
           "sku_id": "door-light-toyota-zuraas",
-          "on_hand": 18,
+          "on_hand": 16,
           "in_stock": true
         },
         {
@@ -447,7 +394,7 @@
           "image": "https://starshopping.mn/img/dl-l3-1200.webp",
           "price": 72000,
           "sku_id": "door-light-lexus-sum",
-          "on_hand": 14,
+          "on_hand": 13,
           "in_stock": true
         }
       ],
@@ -480,6 +427,6 @@
   "stock": {
     "Halaaguurtai-hantaaz": 27,
     "rgb-bulangiin-gerel": 77,
-    "mashiny-haalganii-gerel": 124
+    "mashiny-haalganii-gerel": 121
   }
 }
