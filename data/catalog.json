@@ -240,7 +240,7 @@
           "image": null,
           "price": null,
           "sku_id": "rgb-gerel-120",
-          "on_hand": 67,
+          "on_hand": 64,
           "in_stock": true
         }
       ],
@@ -358,7 +358,7 @@
           "image": "https://starshopping.mn/img/dl-t3-1200.webp",
           "price": 72000,
           "sku_id": "door-light-toyota-zuraas",
-          "on_hand": 18,
+          "on_hand": 16,
           "in_stock": true
         },
         {
@@ -426,7 +426,7 @@
   "reviews": [],
   "stock": {
     "Halaaguurtai-hantaaz": 27,
-    "rgb-bulangiin-gerel": 67,
-    "mashiny-haalganii-gerel": 113
+    "rgb-bulangiin-gerel": 64,
+    "mashiny-haalganii-gerel": 111
   }
 }
