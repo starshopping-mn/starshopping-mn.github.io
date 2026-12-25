@@ -240,7 +240,7 @@
           "image": null,
           "price": null,
           "sku_id": "rgb-gerel-120",
-          "on_hand": 64,
+          "on_hand": 61,
           "in_stock": true
         }
       ],
@@ -340,7 +340,7 @@
           "image": "https://starshopping.mn/img/dl-c1-1200.webp",
           "price": null,
           "sku_id": "door-light-crown",
-          "on_hand": 10,
+          "on_hand": 9,
           "in_stock": true
         },
         {
@@ -426,7 +426,7 @@
   "reviews": [],
   "stock": {
     "Halaaguurtai-hantaaz": 27,
-    "rgb-bulangiin-gerel": 64,
-    "mashiny-haalganii-gerel": 111
+    "rgb-bulangiin-gerel": 61,
+    "mashiny-haalganii-gerel": 110
   }
 }
