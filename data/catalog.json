@@ -349,7 +349,7 @@
           "image": "https://starshopping.mn/img/dl-t2-1200.webp",
           "price": 72000,
           "sku_id": "door-light-toyota-od",
-          "on_hand": 13,
+          "on_hand": 12,
           "in_stock": true
         },
         {
@@ -427,6 +427,6 @@
   "stock": {
     "Halaaguurtai-hantaaz": 27,
     "rgb-bulangiin-gerel": 60,
-    "mashiny-haalganii-gerel": 109
+    "mashiny-haalganii-gerel": 108
   }
 }
