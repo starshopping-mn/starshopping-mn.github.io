@@ -112,7 +112,7 @@
           "image": "https://starshopping.mn/img/hantaaz-1-1200.webp",
           "price": null,
           "sku_id": "halaaguurtai-hantaaz-har-s",
-          "on_hand": 2,
+          "on_hand": 8,
           "in_stock": true
         },
         {
@@ -121,7 +121,7 @@
           "image": "https://starshopping.mn/img/hantaaz-1-1200.webp",
           "price": null,
           "sku_id": "halaaguurtai-hantaaz-har-m",
-          "on_hand": 1,
+          "on_hand": 6,
           "in_stock": true
         },
         {
@@ -130,7 +130,7 @@
           "image": "https://starshopping.mn/img/hantaaz-1-1200.webp",
           "price": null,
           "sku_id": "halaaguurtai-hantaaz-har-l",
-          "on_hand": 1,
+          "on_hand": 19,
           "in_stock": true
         },
         {
@@ -139,7 +139,7 @@
           "image": "https://starshopping.mn/img/hantaaz-1-1200.webp",
           "price": null,
           "sku_id": "halaaguurtai-hantaaz-har-xl",
-          "on_hand": 5,
+          "on_hand": 27,
           "in_stock": true
         },
         {
@@ -148,7 +148,7 @@
           "image": "https://starshopping.mn/img/hantaaz-1-1200.webp",
           "price": null,
           "sku_id": "halaaguurtai-hantaaz-har-2xl",
-          "on_hand": 1,
+          "on_hand": 46,
           "in_stock": true
         },
         {
@@ -157,7 +157,7 @@
           "image": "https://starshopping.mn/img/hantaaz-1-1200.webp",
           "price": null,
           "sku_id": "halaaguurtai-hantaaz-har-3xl",
-          "on_hand": 11,
+          "on_hand": 28,
           "in_stock": true
         },
         {
@@ -166,7 +166,7 @@
           "image": "https://starshopping.mn/img/hantaaz-1-1200.webp",
           "price": null,
           "sku_id": "halaaguurtai-hantaaz-har-4xl",
-          "on_hand": 6,
+          "on_hand": 18,
           "in_stock": true
         }
       ]
@@ -267,8 +267,8 @@
       ],
       "featured": false,
       "deliveryPaidBy": "included",
-      "fulfillment": "preorder",
-      "shipsInDays": 14,
+      "fulfillment": "live",
+      "shipsInDays": null,
       "maxPerOrder": 2,
       "active": true,
       "saleUntil": null,
@@ -279,7 +279,7 @@
           "image": null,
           "price": null,
           "sku_id": "rs5-128gb",
-          "on_hand": null,
+          "on_hand": 21,
           "in_stock": true
         }
       ],
@@ -340,7 +340,7 @@
           "image": "https://starshopping.mn/img/dl-c1-1200.webp",
           "price": null,
           "sku_id": "door-light-crown",
-          "on_hand": 9,
+          "on_hand": 10,
           "in_stock": true
         },
         {
@@ -349,7 +349,7 @@
           "image": "https://starshopping.mn/img/dl-t2-1200.webp",
           "price": 72000,
           "sku_id": "door-light-toyota-od",
-          "on_hand": 11,
+          "on_hand": 9,
           "in_stock": true
         },
         {
@@ -376,7 +376,7 @@
           "image": "https://starshopping.mn/img/dl-c3-1200.webp",
           "price": 72000,
           "sku_id": "door-light-crown-ralli",
-          "on_hand": 26,
+          "on_hand": 25,
           "in_stock": true
         },
         {
@@ -425,8 +425,9 @@
   "bundles": [],
   "reviews": [],
   "stock": {
-    "Halaaguurtai-hantaaz": 27,
+    "Halaaguurtai-hantaaz": 152,
     "rgb-bulangiin-gerel": 60,
-    "mashiny-haalganii-gerel": 105
+    "rs5-togloomyn-konsol": 21,
+    "mashiny-haalganii-gerel": 103
   }
 }
