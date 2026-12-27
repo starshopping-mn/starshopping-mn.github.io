@@ -240,7 +240,7 @@
           "image": null,
           "price": null,
           "sku_id": "rgb-gerel-120",
-          "on_hand": 52,
+          "on_hand": 51,
           "in_stock": true
         }
       ],
@@ -279,7 +279,7 @@
           "image": null,
           "price": null,
           "sku_id": "rs5-128gb",
-          "on_hand": 20,
+          "on_hand": 19,
           "in_stock": true
         }
       ],
@@ -349,7 +349,7 @@
           "image": "https://starshopping.mn/img/dl-t2-1200.webp",
           "price": 72000,
           "sku_id": "door-light-toyota-od",
-          "on_hand": 7,
+          "on_hand": 5,
           "in_stock": true
         },
         {
@@ -426,8 +426,8 @@
   "reviews": [],
   "stock": {
     "Halaaguurtai-hantaaz": 157,
-    "rgb-bulangiin-gerel": 52,
-    "rs5-togloomyn-konsol": 20,
-    "mashiny-haalganii-gerel": 94
+    "rgb-bulangiin-gerel": 51,
+    "rs5-togloomyn-konsol": 19,
+    "mashiny-haalganii-gerel": 92
   }
 }
