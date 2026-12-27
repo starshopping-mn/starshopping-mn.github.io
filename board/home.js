@@ -1,6 +1,7 @@
 /* ШИНЭ НҮҮР (блок GX, 2026-12-16) — шилэн самбарын «Нүүр». Хуучин 3D нүүр → ?view=board («Систем зураг»), юу ч хасаагүй.
    Өгөгдөл: board + orders2, money_m, output, outlook, nx, needs, ai (бүгд өмнөх функцүүд; SQL өөрчлөөгүй).
    NX7 (2026-12-17): «Энэ 7 хоногт нийлэх» = nx_settle().due (хаагдсан үе) → expect (борлуулалт − хөлс − буцаалт); Систем зураг, Мөнгө хуудастай нэг тоо. Өмнө дөнгөж эхэлсэн үеийг харуулдаг байв.
+   SD1 (2026-12-27): 2+ долоо хоногийн тооцоо зэрэг ороогүй үед хуучных нь л харагддаг байсан → үлдсэн хаагдсан үе бүр + нийт дүн (тайлан ирсэн бол тайлангийн дүнгээр).
    Дүрэм: тоо бүр бодит. Өдрийн борлуулалт = orders2-ийн сүүлийн 400 захиалгаас (цуцлагдсан, хаяггүй сонирхол ОРОХГҮЙ); хамгийн эхний өдөр дутуу тул хасна. */
 (function () {
   var A = function (v) { return Array.isArray(v) ? v : []; }, n = function (v) { return Number(v) || 0; };
@@ -51,11 +52,12 @@
     /* --- 4 үзүүлэлт --- */
     var rv = M.revenue || {}, net = M.net || {};
     P_('<section class="gxp c3 gxk"><div class="gxc">' + ico('money') + 'Энэ сарын орлого' + '</div><div class="gxn">' + mm(rv.paid) + '</div><div class="gxsu">' + com(rv.paid_n) + ' захиалгын мөнгө орсон' + (M.from ? ' · ' + md(String(M.from)) + '-ээс' : '') + '<br>замд яваа ' + G().money(O2.courier && O2.courier.on_road && O2.courier.on_road.gross) + '</div>' + spark(A(d.nx && d.nx.weeks).filter(function (w) { return w.state === 'settled' && n(w.n); }).map(function (w) { return n(w.paid_net); }).reverse(), 'var(--gxa2)') + '</section>');
-    var ex = function (w) { return w.expect != null ? n(w.expect) : n(w.open_net) - n(w.ret_cost); }, late = ND && d.nx.today ? Math.round((new Date(d.nx.today) - new Date(ND.pay_day)) / 864e5) : 0;
+    var ex = function (w) { return w.expect != null ? n(w.expect) : n(w.open_net) - n(w.ret_cost); }, amt = function (w) { return w.stmt_net != null ? n(w.stmt_net) : ex(w); }, DW = A(d.nx && d.nx.weeks).filter(function (w) { return w.state === 'due'; }).sort(function (a, b) { return String(a.from) < String(b.from) ? -1 : 1; }) /* SD1 */, late = ND && d.nx.today ? Math.round((new Date(d.nx.today) - new Date(ND.pay_day)) / 864e5) : 0;
     P_('<section class="gxp c3 gxk" id="gxnx"><div class="gxc">' + ico('truck') + '7 хоногт нийлэх' + (NX && NX.pay_day ? '<span class="gxd1 ' + (late > 0 ? 'dn">' + late + ' хоног хэтэрсэн' : 'nt">' + md(NX.pay_day) + '-нд') + '</span>' : '') + '</div><div class="gxn">' + (NX ? mm(ex(NX)) : '—') + '</div>' + (NX
       ? '<div class="gxsu">Nexpress · ' + md(NX.from) + '–' + md(NX.to) + ' · ' + com(NX.open_n) + ' хүргэлт' + (ND ? '' : ' · үргэлжилж байна') + '</div><div class="gxsu">' + com(NX.open_cod) + ' − хөлс ' + com(NX.open_fee) + (n(NX.ret_cost) ? ' − буцаалт ' + com(NX.ret_cost) : '') + ' = <b style="color:var(--ink)">' + com(ex(NX)) + '₮</b></div>'
         + (NX.stmt_net != null ? '<div class="gxsu">Nexpress-ийн тайлан ' + com(NX.stmt_net) + '₮' + (n(NX.stmt_net) === ex(NX) ? ' · таарсан' : ' · зөрүү ' + com(n(NX.stmt_net) - ex(NX)) + '₮') + '</div>' : '')
-        + (ND && NO ? '<div class="gxsu">Дараагийн 7 хоног: ' + com(ex(NO)) + '₮ · ' + md(NO.pay_day) + '-нд</div>' : '')
+        + (DW.length > 1 ? DW.slice(1).map(function (w) { return '<div class="gxsu">' + md(w.from) + '–' + md(w.to) + ' мөн ороогүй: <b style="color:var(--ink)">' + com(amt(w)) + '₮</b></div>'; }).join('') + '<div class="gxsu">Нийт орох ёстой <b style="color:var(--ink)">' + com(sum(DW, amt)) + '₮</b></div>' : '') /* SD1 */
+        + (ND && NO ? '<div class="gxsu">' + md(NO.from) + '–' + md(NO.to) + ' явж байна: ' + com(ex(NO)) + '₮ · ' + md(NO.pay_day) + '-нд</div>' : '')
       : '<div class="gxsu">өгөгдөл ирсэнгүй</div>') + '</section>');
     var pc = n(DR.pct), R = 38, L = 2 * Math.PI * R;
     P_('<section class="gxp c3 gxk"><div class="gxc">' + ico('check') + 'Хүргэлтийн хувь</div><div class="gxring"><svg viewBox="0 0 92 92" role="img" aria-label="' + pc + '%"><circle cx="46" cy="46" r="' + R + '" fill="none" stroke="rgba(255,246,236,.14)" stroke-width="9"/><circle cx="46" cy="46" r="' + R + '" fill="none" stroke="var(--gxa)" stroke-width="9" stroke-linecap="round" stroke-dasharray="' + (L * pc / 100).toFixed(1) + ' ' + L.toFixed(1) + '" transform="rotate(-90 46 46)"/><text x="46" y="52.500" text-anchor="middle" fill="var(--ink)" style="font:700 19px Manrope,system-ui">' + pc + '%</text></svg><p>Дууссан <b>' + com(DR.closed) + '</b> захиалгын <b>' + com(DR.delivered) + '</b> нь хүнд очсон</p></div></section>');
