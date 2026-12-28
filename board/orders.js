@@ -770,7 +770,7 @@ function renderOrders(DATA, QUERY) {
   o('<footer>Блок C1 · захиалга = дүүрэг/хороо + хаяг (B1). Хаяг оруулах = захиалга + баталгаажсан. Төлсөн = хүргэгдэж мөнгөө авсан (COD); орон нутаг = Nexpress COD, залгаж баталсны дараа бүртгэнэ (CZ6); Nexpress бүртгэл өдөр бүр 11:40 (CZ9). Цуцлах → нөөц дэвтэрт буцна. Шүүлт URL дээр хадгалагдана — хуваалцаж болно.</footer></div>');
 
   // ── үйлдлүүд
-  o('<script>(function(){var U="https://starshopping.app.n8n.cloud/webhook/board-data",k="";try{k=localStorage.getItem("ss_board_key")||""}catch(x){}'
+  o('<script>(function(){var k="";try{k=localStorage.getItem("ss_board_key")||""}catch(x){}'
     + 'function e(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\\"":"&quot;"}[c]})}'
     /* OG1: мэдэгдлийг хуудасны дээд хэсэгт бичээд тийш нь гүйлгэдэг байсан → ажиллаж байсан мөр харагдахаас алга болдог байв. Одоо доод талд хөвнө; дахин зурсны дараа ч үлдэнэ. */
     + 'var sayT;function say(id,msg,bad,keep){var o=document.getElementById("otoast");if(!o){o=document.createElement("div");o.id="otoast";o.setAttribute("role","status");o.onclick=function(){o.className="out";window.__ordSay=null};document.body.appendChild(o)}'
@@ -783,7 +783,7 @@ function renderOrders(DATA, QUERY) {
     + 'document.body.addEventListener("pointerdown",function(ev){var s=ev.target&&ev.target.closest&&ev.target.closest("select.dsel");if(s)fillD(s)},true);'
     + 'document.body.addEventListener("focusin",function(ev){var s=ev.target;if(s&&s.matches&&s.matches("select.dsel"))fillD(s)});'
     + 'function post(b,btn,out){if(btn){btn.disabled=true;btn.dataset.tx=btn.textContent;btn.textContent="…"}'
-    + 'return fetch(U+"?k="+encodeURIComponent(k),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)})'
+    + 'return window.ssWrite(b)'
     + '.then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(function(j){if(!j||j.ok===false){var x=new Error((j&&(j.error||j.message))||"алдаа");x.j=j;throw x}if(btn)btn.textContent="✓";return j})'
     + '.catch(function(x){if(btn){btn.disabled=false;btn.textContent=btn.dataset.tx}if(out)say(out,x.message,true);throw x})}'
     + 'function reload(ms){try{var a=document.querySelector(".otb.on");if(a)sessionStorage.setItem("ss_orders_keep",a.dataset.tab)}catch(x){}setTimeout(function(){if(window.ssRefresh)window.ssRefresh();else location.reload()},Math.min(ms||120,400))}'

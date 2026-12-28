@@ -1,6 +1,6 @@
 /* Starshopping · ДААЛГАВАР — самбарын нүүр (2026-09-24, блок AD).
    Нэг урсгал: шийдвэр → юу байгаа/дутуу → бараа бүрийн тоглолт → 7 хоногийн ажил → KPI → гинж.
-   Өгөгдөл: /webhook/board-data?view=mission (mission_view()). Ажлыг «хийсэн» гэж тэмдэглэх нь POST action=task. */
+   Өгөгдөл: board_read view=mission (mission_view()). Ажлыг «хийсэн» гэж тэмдэглэх нь window.ssWrite action=task (NE4: n8n-гүй). */
 function renderMission(DATA, QUERY) {
   const d = DATA || {};
   const Q = QUERY || {};
@@ -243,7 +243,7 @@ function renderMission(DATA, QUERY) {
     o('<style>.pm{font:inherit;font-size:12px;font-weight:700;padding:6px 10px;border-radius:8px;border:1px solid var(--ln);background:var(--s1);color:var(--ink);cursor:pointer}'
       + '#pmOut .box{border:1px solid var(--ln);border-radius:var(--r-s);padding:12px;margin:10px 0;background:var(--s1);font-size:13px;line-height:1.5}'
       + '#pmOut textarea{width:100%;min-height:70px;font:inherit;font-size:13px;margin-top:6px}</style>');
-    o('<script>(function(){var U="https://starshopping.app.n8n.cloud/webhook/board-data";'
+    o('<script>(function(){'
       + 'function e(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\\"":"&quot;"}[c]})}'
       + 'document.querySelectorAll(".pm").forEach(function(b){b.addEventListener("click",function(){'
       + 'var m=b.dataset.mode,nm=b.dataset.name,q=null;'
@@ -252,8 +252,7 @@ function renderMission(DATA, QUERY) {
       + 'else if(!confirm("«"+nm+"»-ийг ТЕСТ горимд шилжүүлэх үү?"))return;'
       + 'var k="";try{k=localStorage.getItem("ss_board_key")||""}catch(x){}'
       + 'b.disabled=true;b.textContent="…";'
-      + 'fetch(U+"?k="+encodeURIComponent(k),{method:"POST",headers:{"Content-Type":"application/json"},'
-      + 'body:JSON.stringify({action:"mode",slug:b.dataset.slug,mode:m,stock_qty:q,by:"owner"})})'
+      + 'window.ssWrite({action:"mode",slug:b.dataset.slug,mode:m,stock_qty:q,by:"owner"})'
       + '.then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})'
       + '.then(function(j){if(!j.ok)throw new Error(j.error||"алдаа");'
       + 'var L=j.call_list||j.sorry_list||[];var h="<div class=box><b>"+e(j.product)+" → "+e(j.mode)+"</b><br>"+e(j.next||"");'
@@ -267,12 +266,11 @@ function renderMission(DATA, QUERY) {
 
   o('<footer><span>Систем нотолгоогоор шийднэ: шалгасан зар → ранк → даалгавар → тест → үр дүн ранк руу буцна.</span></footer></div>');
   // «Хийсэн» товч — түлхүүр энэ төхөөрөмжийн localStorage-д
-  o('<script>(function(){var U="https://starshopping.app.n8n.cloud/webhook/board-data";'
+  o('<script>(function(){'
     + 'document.querySelectorAll(".cb").forEach(function(b){b.addEventListener("click",function(){'
     + 'var k="";try{k=localStorage.getItem("ss_board_key")||""}catch(e){}'
     + 'b.disabled=true;b.textContent="…";'
-    + 'fetch(U+"?k="+encodeURIComponent(k),{method:"POST",headers:{"Content-Type":"application/json"},'
-    + 'body:JSON.stringify({action:"task",task_id:+b.dataset.id,status:b.dataset.st,by:"owner"})})'
+    + 'window.ssWrite({action:"task",task_id:+b.dataset.id,status:b.dataset.st,by:"owner"})'
     + '.then(function(r){if(!r.ok)throw new Error(r.status);location.reload()})'
     + '.catch(function(e){b.disabled=false;b.textContent="алдаа "+e.message})})})})();</script>');
   o('</body></html>');

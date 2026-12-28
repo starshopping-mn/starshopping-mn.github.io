@@ -424,10 +424,10 @@ function renderMoney2(DATA, QUERY) {
 }
 
 /* NK: хуудсан дээр ажиллах хэсэг (үсгээр нь <script>-д орно → гаднын хувьсагч ашиглахгүй).
-   Бичих зам = хуучин хуудастай ижил: POST board-data {action:'money', do:'tx_tag' | 'tx_add'} → money_action(). */
+   Бичих зам = хуучин хуудастай ижил үйлдэл: window.ssWrite({action:'money', do:'tx_tag' | 'tx_add'}) → board_write → money_action() (NE4: n8n-гүй). */
 function money2Client(B) {
   var R = document.querySelector('.m2'); if (!R) return;
-  var U = 'https://starshopping.app.n8n.cloud/webhook/board-data', k = '';
+  var k = '';
   try { k = localStorage.getItem('ss_board_key') || ''; } catch (x) { /* хувийн горим */ }
   var each = function (l, f) { Array.prototype.forEach.call(l, f); };
   function filter(det, g) {
@@ -466,7 +466,7 @@ function money2Client(B) {
       var b = gap ? { action: 'money', do: 'tx_add', account_id: Number(x.dataset.acc), at: x.dataset.at, amount: amt, scope: c.s, category: c.k, utga: (add ? add + ' · ' : '') + 'мессеж ирээгүй' }
         : { action: 'money', do: 'tx_tag', id: Number(x.dataset.id), scope: c.s, category: c.k, note: add ? (old && old.length < 140 ? old + ' · ' : '') + add : undefined, rule: canRule && ck.checked };
       ok.disabled = true; msg.className = 'mq-o ok'; msg.textContent = 'Хадгалж байна…';
-      fetch(U + '?k=' + encodeURIComponent(k), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) })
+      window.ssWrite(b)
         .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
         .then(function (j) { if (!j || j.ok === false) throw new Error((j && (j.error || j.message)) || 'алдаа'); msg.textContent = 'Хадгаллаа. Тоог шинэчилж байна…'; if (window.ssRefresh) window.ssRefresh(); else location.reload(); })
         .catch(function (er) { ok.disabled = false; msg.className = 'mq-o'; msg.textContent = 'Хадгалагдсангүй: ' + er.message + '. Дахин дарна уу.'; });

@@ -311,11 +311,11 @@ function renderMoney(DATA, QUERY) {
   o('<footer>Блок C2 · Цэвэр бодит = төлсөн − (хэрэгсэл + зар + бараа/карго + хүргэлт + бусад). Хүлээгдэж буй = хаягтай захиалга × ' + ratioPct + '% (таамаг — эхний 20 хүргэлтээс хойш бодитоор солино; cost_settings.order_to_sale_ratio). Сонирхол (хаяггүй) тооцоонд ороогүй. Зар = ad_spend автомат, бараа = PO (Нөөц · PO), хэрэгсэл = эзний бүртгэл.</footer></div>');
 
   // ── үйлдлүүд
-  o('<script>(function(){var U="https://starshopping.app.n8n.cloud/webhook/board-data",k="";try{k=localStorage.getItem("ss_board_key")||""}catch(x){}'
+  o('<script>(function(){var k="";try{k=localStorage.getItem("ss_board_key")||""}catch(x){}'
     + 'function e(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\\"":"&quot;"}[c]})}'
     + 'function say(id,msg,bad){var o=document.getElementById(id);if(!o)return;o.className="out on";o.innerHTML=(bad?"⚠️ ":"✅ ")+e(msg)}'
     + 'function post(b,btn,out){if(btn){btn.disabled=true;btn.dataset.tx=btn.textContent;btn.textContent="…"}'
-    + 'return fetch(U+"?k="+encodeURIComponent(k),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)})'
+    + 'return window.ssWrite(b)'
     + '.then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(function(j){if(!j||j.ok===false)throw new Error((j&&(j.error||j.message))||"алдаа");return j})'
     + '.catch(function(x){if(btn){btn.disabled=false;btn.textContent=btn.dataset.tx}if(out)say(out,x.message,true);throw x})}'
     + 'function reload(ms){setTimeout(function(){if(window.ssRefresh)window.ssRefresh();else location.reload()},ms||500)}'

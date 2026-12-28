@@ -24,16 +24,15 @@ function ssNav(on, themeQ) {
     return '<a' + (it[0] === on ? ' class="on"' : '') + ' href="' + it[1].replace(/&/g, '&amp;') + '">' + it[2] + '</a>';
   }).join('') + '</nav>';
 }
-/* Самбарын ачаалагч (чиглүүлэгч). Хуудсыг энд зурна, n8n зөвхөн өгөгдөл өгнө.
+/* Самбарын ачаалагч (чиглүүлэгч). Хуудсыг энд зурна; өгөгдлийг Supabase RPC өгнө (унших = board_read, бичих = board_write; NE4-өөс n8n-гүй).
    Түлхүүр: анх удаа /board/#k=... холбоосоор орход энэ төхөөрөмжид хадгалагдана
    (hash сервер рүү явдаггүй). Дараа нь /board/ гэж л орно.
 
    Архитектур: нэг хуудас = нэг мөр (VIEWS). Шинэ хуудас нэмэх = мөр нэмэх, render функц бичих.
-     data  — n8n board-data view-ийн нэр (нэг үндсэн дуудлага)
+     data  — board_read view-ийн нэр (нэг үндсэн дуудлага)
      extra — нэмэлт view-үүд (унасан ч хуудас ачаална), үр дүн d[нэр] дээр очно
      render — window дээрх зурагч функцийн нэр */
 (function () {
-  var DATA_URL = 'https://starshopping.app.n8n.cloud/webhook/board-data';
   var KEY_NAME = 'ss_board_key';
   var q = {};
   new URLSearchParams(location.search).forEach(function (v, k) { q[k] = v; });
@@ -146,17 +145,9 @@ function ssNav(on, themeQ) {
   if (!key) return ask('');
 
   /* S2 (2026-10-04): УНШИХ дуудлага n8n-ээр БИШ, Supabase RPC board_read-ээр (n8n ажиллагаа зарцуулахгүй).
-     Түлхүүр DB талд sha256 hash-аар шалгагдана. Сүлжээ/сервер унавал л n8n руу буцна (нөөц зам). */
+     Түлхүүр DB талд sha256 hash-аар шалгагдана. NE4 (2026-12-28): n8n-ийн нөөц зам хасагдсан — самбар n8n-ийг огт дууддаггүй. */
   var SB_RPC = 'https://tdnjnqftxschbliumwwm.supabase.co/rest/v1/rpc/board_read';
   var SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRkbmpucWZ0eHNjaGJsaXVtd3dtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkzNzExNTgsImV4cCI6MjEwNDk0NzE1OH0.lND_YBbjyCNT-yIa27OZ3V-1_fn76i9JUYrOfrXbC1w';
-  function viaN8n(v, extra) {
-    return fetch(DATA_URL + '?view=' + v + '&k=' + encodeURIComponent(key) + (extra || ''), { cache: 'no-store' })
-      .then(function (r) {
-        if (r.status === 401 || r.status === 403) { store(''); throw new Error('key'); }
-        if (!r.ok) throw new Error('http ' + r.status);
-        return r.json();
-      });
-  }
   /* SP1 (2026-12-16) · mode: 'swr' = серверийн бэлэн хуулбарыг шууд ав (цагтай нь; дараа нь өөрөө шинэчилнэ) · 'bg' = саяхан бодсон
      эсвэл яг одоо бодогдож буйг нь хуваалц · хоосон = ЗААВАЛ шинээр бод (товч дарсны дараа). Бичилт хийсэн бол түүнээс хойшхыг л «шинэ» гэж тооцно. */
   var WKEY = 'ss_board_wrote';
@@ -173,19 +164,25 @@ function ssNav(on, themeQ) {
     var p = { view: v, k: key };
     if (mode === 'swr') p.swr = '1'; else if (mode === 'bg') { var ag = okAge(); if (ag > 0) p.bg = String(ag); }
     new URLSearchParams((extra || '').replace(/^&/, '')).forEach(function (val, name) { if (name !== 'k' && name !== 'view') p[name] = val; });
-    return fetch(SB_RPC, { method: 'POST', cache: 'no-store',
-      headers: { apikey: SB_ANON, Authorization: 'Bearer ' + SB_ANON, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ p: p }) })
-      .then(function (r) {
-        if (r.status === 401 || r.status === 403) { store(''); throw new Error('key'); }
-        if (r.ok) return r.json();
-        /* NX8 (2026-12-17): сан завгүй (хугацаа хэтэрсэн, холболт дүүрсэн) үед n8n руу ШИЛЖИХГҮЙ — тэр нь яг ижил хүнд бодолтыг дахин эхлүүлж, ачааллыг нэмээд
-           Telegram-д «WORKFLOW АЛДАА» явуулдаг байв. Дэлгэцийн хуулбар үлдэж, самбар өөрөө дахин оролдоно. n8n = зөвхөн сүлжээ тасарсан эсвэл board_read эвдэрсэн үед. */
-        return r.json().catch(function () { return {}; }).then(function (j) {
-          if (r.status > 500 || /^(57014|53300|PGRST00[0-3])$/.test(String(j && j.code))) throw new Error('busy');
-          return viaN8n(v, extra);
+    /* NE4 (2026-12-28): n8n-ийн нөөц зам (viaN8n) хасагдсан. Сүлжээ тасарвал board_read-ийг 1 удаа дахин оролдоно; цаашдын дахин оролдлогыг boot / warmRefresh өөрсдөө хийдэг.
+       NX8 (2026-12-17): сан завгүй (хугацаа хэтэрсэн, холболт дүүрсэн) бол 'busy' — дэлгэцийн хуулбар үлдэж, самбар удаан зайтай дахин оролдоно. */
+    function call(left) {
+      return fetch(SB_RPC, { method: 'POST', cache: 'no-store',
+        headers: { apikey: SB_ANON, Authorization: 'Bearer ' + SB_ANON, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p: p }) })
+        .then(function (r) {
+          if (r.status === 401 || r.status === 403) { store(''); throw new Error('key'); }
+          if (r.ok) return r.json();
+          return r.json().catch(function () { return {}; }).then(function (j) {
+            if (r.status > 500 || /^(57014|53300|PGRST00[0-3])$/.test(String(j && j.code))) throw new Error('busy');
+            throw new Error('http ' + r.status);
+          });
+        }, function (e) {
+          if (left > 0) return new Promise(function (res) { setTimeout(res, 900); }).then(function () { return call(left - 1); });
+          throw e;
         });
-      }, function () { return viaN8n(v, extra); });
+    }
+    return call(1);
   }
   // extra: 'view' эсвэл { view, range:'month'|'all' } (мөнгөний хугацаа УБ цагаар)
   function ubToday() { var t = new Date(Date.now() + 8 * 3600000); return t.toISOString().slice(0, 10); }
@@ -200,6 +197,18 @@ function ssNav(on, themeQ) {
   window.ssGet = function (v, extra) { return get(v, extra); }; window.ssToday = ubToday;   // самбарын жижиг хэсгүүд (Эцсийн тайлан) өөрсдөө өгөгдөл татна
   /* HG (11-13): самбарын жижиг БИЧИХ дуудлага шууд Supabase RPC-ээр (n8n ажиллагаа зарцуулахгүй). Функц нь түлхүүрийг өөрөө
      шалгадаг байх ёстой (board_read шиг). Одоогоор: web_callback_mark — сайтын «залгуулах хүсэлт»-ийг хаах. */
+  /* NE4 (2026-12-28): самбарын БИЧИХ үйлдэл (захиалга, мөнгө, нөөц, PO, ажил, горим) n8n-ээр БИШ — Supabase RPC board_write.
+     body = урьд нь n8n руу явуулдаг байсан объект (action-тай), өөрчлөлтгүй зорилтот функцэд очно. Түлхүүрийг сан шалгана (буруу бол 403).
+     Хариу нь fetch-ийн Response хэвээр: дуудагч бүр r.ok / r.json()-оо урьдын адил өөрөө шалгана. Зорилтот функц алдаа шидвэл HTTP 400 {ok:false,error}. */
+  window.ssWrite = function (body) {
+    return fetch(SB_RPC.replace(/board_read$/, 'board_write'), { method: 'POST', cache: 'no-store',
+      headers: { apikey: SB_ANON, Authorization: 'Bearer ' + SB_ANON, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p: { k: key, b: body } }) })
+      .then(function (r) {
+        if (r.status >= 500) report('write', 'board_write ' + ((body && body.action) || '') + ' HTTP ' + r.status);
+        return r;
+      });
+  };
   window.ssRpc = function (fn, body) {
     if (!/^[a-z_]{3,40}$/.test(fn)) return Promise.reject(new Error('rpc'));
     var p = { k: key };

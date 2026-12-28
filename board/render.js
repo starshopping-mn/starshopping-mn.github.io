@@ -1,5 +1,5 @@
 /* Starshopping самбар — n8n «Хуудас бүтээх» ба «Судалгааны хуудас» node-оос шилжүүлсэн (2026-09-24).
-   Өгөгдөл: /webhook/board-data (түлхүүртэй). Зураг: icons.js, өнгө: board.css. */
+   Өгөгдөл: board_read / board_write (түлхүүртэй, NE4: n8n-гүй). Зураг: icons.js, өнгө: board.css. */
 
 /* CL (2026-10-26): Мөнгөний төлөвлөгөө — данс бүрийн үүрэг, дугтуй, 8 долоо хоногийн урсгал, захиалгын цэг.
    Нүүр (render.js) ба Мөнгө (money.js) хоёулаа үүнийг дууддаг. plan = money_engine().plan (cash_plan). */
@@ -576,10 +576,10 @@ root.addEventListener('change',function(e){if(!e.target.classList.contains('adck
         P('</div>');
       });
       P('</div><div class="out" id="out4o"></div></div>');
-      P('<script>(function(){var U="https://starshopping.app.n8n.cloud/webhook/board-data",k="";try{k=localStorage.getItem("ss_board_key")||""}catch(x){}'
+      P('<script>(function(){var k="";try{k=localStorage.getItem("ss_board_key")||""}catch(x){}'
         + 'var w=document.getElementById("out4");if(!w)return;w.addEventListener("click",function(e){var b=e.target.closest(".ob");if(!b||b.disabled)return;'
         + 'var body={action:"money",do:"output_log",kind:b.dataset.k};if(b.dataset.u)body.undo=true;b.disabled=true;var o=document.getElementById("out4o");'
-        + 'fetch(U+"?k="+encodeURIComponent(k),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})'
+        + 'window.ssWrite(body)'
         + '.then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(function(j){if(!j||j.ok===false)throw new Error((j&&(j.error||j.message))||"алдаа");'
         + 'if(window.ssRefresh)window.ssRefresh();else location.reload()})'
         + '.catch(function(x){b.disabled=false;if(o){o.className="out on";o.textContent="⚠️ "+x.message}})})})();</script>');
