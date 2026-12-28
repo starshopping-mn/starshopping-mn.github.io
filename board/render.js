@@ -84,7 +84,8 @@ function renderBoard(DATA, QUERY) {
   const CAT = d.category || {};
   const ICO = window.ICONS || {};
 
-  const BASE = 'https://starshopping.app.n8n.cloud';
+  /* NE5 (2026-12-28): n8n-ийн маягтууд хасагдсан (эзэн ашигладаггүй). «Дараагийн ажил»-ын action → самбарын өөрийн хуудас; тохирохгүй бол товчгүй. */
+  const AH = (a) => (a === 'order' ? '/board/?view=new' : a === 'confirm' ? '/board/?view=orders&stage=order' : a === 'delivery' ? '/board/?view=orders&stage=confirmed' : a === 'product' || a === 'stock' ? '/board/?view=ops' : '');
   const n = (v) => (v === null || v === undefined ? 0 : Number(v));
   const has = (v) => v !== null && v !== undefined;
   const esc = (s) => String(s === null || s === undefined ? '' : s)
@@ -280,10 +281,10 @@ root.addEventListener('change',function(e){if(!e.target.classList.contains('adck
 
   const PODS = [
     { id: 'prod', t: 'БАРАА · ШҮҮР', v: n(C.products), u: 'идэвхтэй бараа', st: stProducts, vol: n(C.products),
-      href: '/form/product', act: 'Бараа бүртгэх',
+      href: '/board/?view=ops', act: 'Нөөц · PO',
       rows: [['нөөц бага', lowStock.length], ['төлөв', STN[stProducts]]] },
     { id: 'crea', t: 'КРЕАТИВ · ЗАР', v: n(C.creatives), u: 'бүртгэлтэй креатив', st: stCreative, vol: n(C.creatives),
-      href: '/form/creative', act: 'Креатив бүртгэх',
+      href: '', act: '',
       rows: [['зар 24ц', mnt(PU.spend_mnt)], ['төлөв', STN[stCreative]]] },
     { id: 'chat', t: 'ЧАТ · СЭТГЭГДЭЛ', v: msgIn, u: 'мессеж 24ц', st: stChat, vol: n(fConv.n),
       href: '', act: '',
@@ -292,10 +293,10 @@ root.addEventListener('change',function(e){if(!e.target.classList.contains('adck
       href: '/board/?view=new', act: 'Гар захиалга',
       rows: [['цуцлагдсан 24ц', ordCanc === null ? '—' : ordCanc], ['шалгах', n(C.needs_review)], ['нийт бодит', ordReal]] },
     { id: 'conf', t: 'БАТАЛГААЖУУЛАЛТ', v: n(C.awaiting_confirm), u: 'хүлээгдэж буй', st: stConfirm, vol: n(fConf.n),
-      href: '/form/confirm', act: 'Утсаар баталгаажуулах',
+      href: '/board/?view=orders&stage=order', act: 'Батлах захиалгууд',
       rows: [['утсаар залгах', toCall.length], ['баталгаажсан', has(CF.confirm_pct) ? CF.confirm_pct + '%' : '—']] },
     { id: 'delv', t: 'ХҮРГЭЛТ', v: n(PU.delivered), u: 'хүргэсэн 24ц', st: stDeliver, vol: n(fDeliv.n),
-      href: '/form/delivery', act: 'Статус оруулах',
+      href: '/board/?view=orders&stage=confirmed', act: 'Гацсан хүргэлт',
       rows: [['нийт хүргэгдсэн', (has(DR.delivered) ? n(DR.delivered) : '—') + (roadN !== null ? ' · замд ' + roadN : '')], ['гацсан', stalled.length], ['бодит хүргэлт', has(DR.pct) ? DR.pct + '%' : '—']] }
   ];
 
@@ -1015,17 +1016,13 @@ root.addEventListener('change',function(e){if(!e.target.classList.contains('adck
   P('</div>');
 
   const ACTS = [
-    ['📦', 'Бараа бүртгэх', 'тестлэх бараа', '/form/product'],
-    ['🎬', 'Креатив бүртгэх', 'зарын ӨМӨНӨ', '/form/creative'],
-    ['💸', 'Зарын зардал', 'өдөр бүр', '/form/spend'],
-    ['🚚', 'Хүргэлтийн статус', 'утсаар', '/form/delivery'],
     ['📝', 'Гар захиалга', 'утсаар ирсэн', '/board/?view=new'],
-    ['⚙️', 'Зардлын тохиргоо', 'хүргэлт, сав', '/form/costs']
+    ['🚚', 'Нөөц · PO', 'татан авалт, үлдэгдэл', '/board/?view=ops']
   ];
   cur = B.work;
   P('<h2>Үйлдэл</h2><div class="rail r3">');
   ACTS.forEach((a) => {
-    P('<a class="act"' + (a[3].indexOf('/board/') === 0 ? '' : ' target="_blank" rel="noopener"') + ' href="' + (a[3].indexOf('/board/') === 0 ? '' : BASE) + a[3] + '">');
+    P('<a class="act" href="' + a[3] + '">');
     P('<div class="ic">' + a[0] + '</div><div class="nm">' + esc(a[1]) + '</div>');
     P('<div class="sb">' + esc(a[2]) + '</div></a>');
   });
@@ -1035,9 +1032,7 @@ root.addEventListener('change',function(e){if(!e.target.classList.contains('adck
   // гадаадынх Монголын hook-ийн статистикийг бохирдуулахгүй. Ad Library-г MN-ээр
   // нээх холбоос нь зар хайх газраа шууд очих товч.
   const RES = [
-    ['📊', 'Судалгааны самбар', 'категори · hook · зохиомж', '/board/?view=research' + (themeQ ? '&theme=' + themeQ : '')],
-    ['🎞', 'Reel / зар бүртгэх', 'Монголд явж буй', BASE + '/form/reel'],
-    ['🌍', 'Гадаад viral', 'Монголд хараахан байхгүй', BASE + '/form/global']
+    ['📊', 'Судалгааны самбар', 'категори · hook · зохиомж', '/board/?view=research' + (themeQ ? '&theme=' + themeQ : '')]
   ];
   P('<h2>Судалгаа</h2><div class="rail r3">');
   RES.forEach((a) => {
@@ -1057,7 +1052,7 @@ root.addEventListener('change',function(e){if(!e.target.classList.contains('adck
       const act = t.action && t.action !== 'board' ? t.action : null;
       P('<div class="td"><span class="pri p' + n(t.p) + '"></span><div class="tx">' + esc(t.text) + '</div>');
       if (t.href && t.label) P('<a class="go" href="' + esc(t.href + (themeQ ? '&theme=' + themeQ : '')) + '">' + esc(t.label) + '</a>');
-      else if (act && t.label) P('<a class="go" target="_blank" rel="noopener" href="' + BASE + '/form/' + esc(act) + '">' + esc(t.label) + '</a>');
+      else if (act && t.label && AH(act)) P('<a class="go" href="' + AH(act) + '">' + esc(t.label) + '</a>');
       P('</div>');
     });
     P('</div>');
@@ -1076,8 +1071,7 @@ root.addEventListener('change',function(e){if(!e.target.classList.contains('adck
       P('</td><td class="wh">' + esc(x.when) + '</td>');
       P('<td class="nm">' + esc(x.value) + '</td>');
       P('<td><span class="ds ' + st[0] + '">' + st[1] + '</span></td>');
-      P('<td>' + (x.action ? '<a class="go" target="_blank" rel="noopener" href="' + BASE + '/form/'
-        + esc(x.action) + '">' + esc(x.btn || 'Нээх') + '</a>' : '') + '</td></tr>');
+      P('<td>' + (x.action && AH(x.action) ? '<a class="go" href="' + AH(x.action) + '">' + esc(x.btn || 'Нээх') + '</a>' : '') + '</td></tr>');
     });
     P('</table></div>');
   }
@@ -1195,7 +1189,7 @@ root.addEventListener('change',function(e){if(!e.target.classList.contains('adck
     P('<ol class="todo4 nx">');
     NEXT.forEach((t) => {
       const act = t.action && t.action !== 'board' ? t.action : null;
-      P('<li><span class="pri p' + n(t.p) + '"></span><span class="tt4">' + esc(t.text) + '</span>' + (t.href && t.label ? fl(t.href + (themeQ ? '&theme=' + themeQ : ''), t.label) : act && t.label ? fl(BASE + '/form/' + esc(act), t.label, true) : '<span></span>') + '</li>');
+      P('<li><span class="pri p' + n(t.p) + '"></span><span class="tt4">' + esc(t.text) + '</span>' + (t.href && t.label ? fl(t.href + (themeQ ? '&theme=' + themeQ : ''), t.label) : act && t.label && AH(act) ? fl(AH(act), t.label) : '<span></span>') + '</li>');
     });
     P('</ol>');
   }
@@ -1215,13 +1209,12 @@ root.addEventListener('change',function(e){if(!e.target.classList.contains('adck
   // crea
   P('<section class="pane4" data-pane="crea">');
   H.push(...B.adsctl); H.push(...B.ads);
-  P('<div class="acts4">' + fl(BASE + '/form/creative', 'Креатив бүртгэх', true) + fl(BASE + '/form/spend', 'Зарын зардал', true) + '</div>');
   if (creatives.length) { P('<h3 class="h4">Креатив · 30 хоног</h3>'); H.push(...B.crea); }
   P('</section>');
   // prod
   P('<section class="pane4" data-pane="prod"><div class="k4">' + kv4('идэвхтэй бараа', n(C.products)) + kv4('нөөц бага', lowStock.length, lowStock.length ? 'c' : 'g') + '</div>');
   if (lowStock.length) P('<div class="note4">Нөөц бага: ' + lowStock.map((x) => esc(x.name || x.slug || x.product || JSON.stringify(x))).join(' · ') + '</div>');
-  P('<div class="acts4">' + fl(BASE + '/form/product', 'Бараа бүртгэх', true) + fl('/board/?view=ops' + tq0, 'Нөөц · PO хуудас') + '</div>');
+  P('<div class="acts4">' + fl('/board/?view=ops' + tq0, 'Нөөц · PO хуудас') + '</div>');
   H.push(...B.prod);
   P('</section>');
   // chat
@@ -1234,11 +1227,11 @@ root.addEventListener('change',function(e){if(!e.target.classList.contains('adck
   P('<section class="pane4" data-pane="conf"><div class="k4">' + kv4('хүлээгдэж буй', n(C.awaiting_confirm), n(C.awaiting_confirm) ? 'w' : '') + kv4('утсаар залгах', toCall.length, toCall.length ? 'c' : '') + kv4('баталгаажсан %', has(CF.confirm_pct) ? CF.confirm_pct + '%' : '—') + kv4('хаяг дутуу', n(has(CF.leads_noaddr) ? CF.leads_noaddr : CF.to_call)) + '</div>');
   if (CF.verdict || CF.mode) P('<div class="note4">' + esc(CF.verdict || '') + (CF.mode ? '<br><span class="mut">' + esc(CF.mode) + '</span>' : '') + '</div>');
   if (toCall.length) P('<div class="note4">Залгах: ' + toCall.slice(0, 8).map((x) => esc(x.phone || x.customer || x.order_id || '')).filter(Boolean).join(' · ') + (toCall.length > 8 ? ' …' : '') + '</div>');
-  P('<div class="acts4">' + fl(ordersQ('&stage=order'), 'Батлах захиалгууд') + fl(BASE + '/form/confirm', 'Утсаар баталгаажуулах', true) + '</div></section>');
+  P('<div class="acts4">' + fl(ordersQ('&stage=order'), 'Батлах захиалгууд') + '</div></section>');
   // delv
   P('<section class="pane4" data-pane="delv"><div class="k4">' + kv4('хүргэсэн 24ц', n(PU.delivered)) + kv4('гацсан 5+ хоног', stalled.length, stalled.length ? 'c' : 'g') + kv4('бодит хүргэлт', has(DR.pct) ? DR.pct + '%' : '—') + kv4('30 хоног', n(E30.delivered) + ' / ' + n(E30.placed)) + '</div>');
   if (WG.length) P('<div class="note4">Бараа хүлээж буй: ' + WG.map((x) => esc(String(x.product || '').split(' · ')[0]) + ' ' + n(x.orders) + ' захиалга (PO' + esc(x.po_id) + ', ирэх ' + esc(String(x.eta || '').slice(5).replace('-', '/')) + (n(x.late_days) > 0 ? ' · <b>' + n(x.late_days) + ' хоног хоцорсон</b>' : '') + ')').join(' · ') + ' — эдгээр нь «гацсан»-д тоологдохгүй.</div>');
-  P('<div class="acts4">' + fl(ordersQ('&tab=dsp'), 'Маргаашийн түгээлт · Excel') + fl(ordersQ('&stage=confirmed'), 'Гацсан хүргэлт') + fl(BASE + '/form/delivery', 'Статус оруулах', true) + '</div></section>');
+  P('<div class="acts4">' + fl(ordersQ('&tab=dsp'), 'Маргаашийн түгээлт · Excel') + fl(ordersQ('&stage=confirmed'), 'Гацсан хүргэлт') + '</div></section>');
   // sat (EU): бараа бүрийн ханалт — үе шат, шалтгаан, зай, PO үржүүлэгч, өмнөх ↔ одоогийн цонх
   P('<section class="pane4" data-pane="sat">');
   // GQ (11-11): 7 хоногийн таамаг (график + бичлэг солих цэг) — эзэн «Зах зээл · Ханалт цонхонд оруул, хянахад амар»
@@ -1345,7 +1338,6 @@ function renderResearch(DATA, QUERY) {
   const Q = QUERY || {};
   const themeQ = Q.theme === 'dark' || Q.theme === 'light' ? Q.theme : '';
   const TAB = ['rank', 'pack', 'cat', 'mn', 'global', 'lag'].includes(Q.tab) ? Q.tab : 'rank';
-  const BASE = 'https://starshopping.app.n8n.cloud';
   const HOME = '/board/' + (themeQ ? '?theme=' + themeQ : '');
   const link = (tab) => '/board/?view=research&tab=' + tab + (themeQ ? '&theme=' + themeQ : '');
 
@@ -1533,7 +1525,7 @@ function renderResearch(DATA, QUERY) {
       }
       const rl = A(PACK.reels);
       o('<div class="h3">Бүртгэсэн reel · ' + rl.length + '</div>');
-      if (!rl.length) o('<div class="cm">Энэ категорид reel алга — зохиомж судлахын тулд /form/reel-ээр 3–5 нэмнэ.</div>');
+      if (!rl.length) o('<div class="cm">Энэ категорид reel алга — зохиомж судлахын тулд 3–5 reel бүртгэх хэрэгтэй.</div>');
       rl.slice(0, 8).forEach((r) => o('<div class="hk"><div class="dd">' + (has(r.days) ? n(r.days) : '—') + '<small>хоног</small></div><div><div class="tx">'
         + esc(r.hook || '—') + '</div><div class="mt">' + esc(r.fmt || '') + (r.angle ? ' · ' + esc(r.angle) : '')
         + (url(r.url) ? ' · <a href="' + url(r.url) + '" target="_blank" rel="noopener">үзэх</a>' : '') + '</div></div></div>'));
@@ -1585,7 +1577,7 @@ function renderResearch(DATA, QUERY) {
       }
       const rl = A(c.reels);
       o('<div class="h3">Зохиомж · бүртгэсэн reel</div>');
-      if (!rl.length) o('<div class="cm">Энэ категорид reel бүртгээгүй — зохиомж харагдахгүй. /form/reel-ээр нэмнэ.</div>');
+      if (!rl.length) o('<div class="cm">Энэ категорид reel бүртгээгүй — зохиомж харагдахгүй.</div>');
       rl.forEach((r) => o('<div class="hk"><div class="dd">' + (has(r.days) ? n(r.days) : '—') + '<small>хоног</small></div><div><div class="tx">'
         + esc(r.hook || '—') + '</div><div class="mt">' + esc(r.fmt || '') + (r.angle ? ' · ' + esc(r.angle) : '')
         + (r.offer ? ' · санал: ' + esc(r.offer) : '') + (url(r.url) ? ' · <a href="' + url(r.url) + '" target="_blank" rel="noopener">үзэх</a>' : '')
@@ -1598,7 +1590,7 @@ function renderResearch(DATA, QUERY) {
   if (TAB === 'mn') {
     o('<p class="lead">Монголд явж буй зар/органик. Дохио = амьд хоног (180+ ажиллаж байна, 250+ хүчтэй). '
       + esc(H.verdict || '') + '</p>');
-    if (!reels.length) o('<div class="em">Reel бүртгээгүй. <a class="go" href="' + BASE + '/form/reel" target="_blank">Бүртгэх</a></div>');
+    if (!reels.length) o('<div class="em">Reel бүртгээгүй.</div>');
     const VC = { 'хүчтэй ялагч': 'ok', 'ажиллаж байна': 'ok', 'ахиж байна': 'wr', 'залуу — батлагдаагүй': 'no', 'хоног алга': 'no' };
     reels.forEach((r) => {
       o('<div class="card"><div class="t1"><span class="pn">' + esc(r.product || '—') + '</span>');
@@ -1621,7 +1613,7 @@ function renderResearch(DATA, QUERY) {
   // ══ 3. ГАДААД VIRAL
   if (TAB === 'global') {
     o('<p class="lead">Гадаадад viral, Монголд хараахан байхгүй. «бараанаас» viral болсон нь Монголд дамжих магадлал өндөр; '
-      + '«бүтээгчээс» болсон нь бага. Шүүгээгүй бол /form/sku дээр өртөг, жинг шалгана.</p>');
+      + '«бүтээгчээс» болсон нь бага. Шүүгээгүй бол өртөг, жинг шалгана.</p>');
     o('<style>.card{min-width:0;overflow-wrap:anywhere}.card .ln,.card .nt,.card .pn{overflow-wrap:anywhere;min-width:0}</style>');
     if (n(d.global_total) > glob.length) o('<p class="lead">Үзэлтээр эхний ' + glob.length + '-г харуулж байна (нийт ' + n(d.global_total) + ').</p>');
     if (!glob.length) o('<div class="em">Гадаад олдвор алга.</div>');
@@ -1639,7 +1631,7 @@ function renderResearch(DATA, QUERY) {
       o('<div class="ft"><span>' + esc(g.category || '') + '</span><span>▶ ' + big(g.views) + ' · ♥ ' + big(g.likes) + ' · 💬 ' + big(g.comments)
         + (has(g.engagement_pct) ? ' · ' + g.engagement_pct + '%' : '') + '</span>'
         + (url(g.url) ? '<a href="' + url(g.url) + '" target="_blank" rel="noopener">үзэх</a>' : '')
-        + (!g.screened ? '<a href="' + BASE + '/form/sku" target="_blank" rel="noopener">шүүх →</a>' : '') + '</div></div>');
+        + '</div></div>');
     });
   }
 

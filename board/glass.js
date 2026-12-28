@@ -11,7 +11,9 @@
    WebGL2 байхгүй, эсвэл утас бол энгийн CSS шил (glass.css html.gxcss) — агуулга яг ижил. */
 (function () {
   'use strict';
-  var SKEY = 'ss_board_gx', SUM = 'ss_board_gxsum', FORM = 'https://starshopping.app.n8n.cloud/form/';
+  var SKEY = 'ss_board_gx', SUM = 'ss_board_gxsum';
+  /* NE5 (2026-12-28): n8n-ийн маягтууд хасагдсан (эзэн ашигладаггүй). «Дараагийн ажил»-ын action-ыг самбарын өөрийн хуудас руу заана; тохирох хуудасгүй бол товчгүй. */
+  function actHref(a) { return a === 'order' ? '/board/?view=new' : a === 'confirm' ? '/board/?view=orders&stage=order' : a === 'delivery' ? '/board/?view=orders&stage=confirmed' : a === 'product' || a === 'stock' ? '/board/?view=ops' : ''; }
   var T = window.__bt || (Date.now() / 60000 | 0);
   function esc(s) { return String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function read(st, k) { try { return JSON.parse(st.getItem(k) || 'null'); } catch (e) { return null; } }
@@ -62,7 +64,6 @@
       ['research', 'search', 'Судалгаа', '/board/?view=research&tab=rank', 'Зах зээл, hook, зохиомж']]]
   ];
   var EXTRA = { 'new': ['Гар захиалга', 'Утсаар ирсэн захиалга бүртгэх', 'orders'], ops: ['Нөөц · PO', 'Татан авалт, үлдэгдэл', 'nooc'], mine: ['Хайлт', 'Хайгч → Судлаач-МН → Судлаач-Гүн', 'win'], money_old: ['Мөнгө · дэлгэрэнгүй', 'Ангилал, дэвтэр, сан', 'money'], audit: ['Самбарын шалгалт', 'Хуудас бүрийн эрүүл мэнд', 'audit'] };
-  var ACTS = [['Бараа бүртгэх', 'box', 'product'], ['Креатив бүртгэх', 'spark', 'creative'], ['Хүргэлтийн статус', 'truck', 'delivery'], ['Утсаар баталгаажуулах', 'phone', 'confirm'], ['Зарын зардал', 'money', 'spend'], ['Зардлын тохиргоо', 'gear', 'costs'], ['Reel / зар бүртгэх', 'book', 'reel']];
   function find(v) { for (var g = 0; g < MENU.length; g++) for (var i = 0; i < MENU[g][1].length; i++) if (MENU[g][1][i][0] === v) return MENU[g][1][i]; return null; }
   function ubNow() { return new Date(Date.now() + 8 * 3600000); }
   function hm() { return ubNow().toISOString().slice(11, 16); }
@@ -254,7 +255,6 @@
     var P = []; MENU.forEach(function (g) { g[1].forEach(function (m) { P.push(['Хуудас', m[1], m[2], m[4], m[3], 0]); }); });
     P.push(['Хуудас', 'truck', 'Нөөц · PO', 'Татан авалт, үлдэгдэл', '/board/?view=ops', 0], ['Хуудас', 'search', 'Хайлт — Win Product', 'Хайгчийн олсон бараа', '/board/?view=mine', 0], ['Хуудас', 'money', 'Мөнгө · дэлгэрэнгүй', 'Данс ба гүйлгээ', '/board/?view=money_old', 0], ['Хуудас', 'heart', 'Самбарын шалгалт', 'Хуудас бүрийн эрүүл мэнд', '/board/?view=audit', 0]);
     P.push(['Үйлдэл', 'plus', 'Гар захиалга', 'Утсаар ирсэн захиалга бүртгэх', '/board/?view=new', 0]);
-    ACTS.forEach(function (a) { P.push(['Үйлдэл', a[1], a[0], 'Маягт нээнэ', FORM + a[2], 1]); });
     (sum().prods || []).forEach(function (p) { P.push(['Бараа', 'box', p.n, 'Захиалгыг нь харах', '/board/?view=orders&slug=' + encodeURIComponent(p.s), 0]); });
     var e = open('gxpal', '<div class="gxpi">' + ico('search') + '<input type="text" placeholder="Хуудас, үйлдэл, утас, хүний нэр…" aria-label="Хайх" autocomplete="off" spellcheck="false"><kbd>esc</kbd></div><div class="gxpl" role="listbox"></div>', from);
     var inp = e.querySelector('input'), box = e.querySelector('.gxpl'), cur = 0, R = [];
@@ -332,7 +332,7 @@
       if (q && (q.skin === 'glass' || q.skin === 'classic')) { var c = cfg(); c.skin = q.skin; save(c); }
       return cfg().skin === 'glass' && !!window.DOMParser;
     },
-    ver: 'gx2', pre: pre, wrap: wrap, mount: mount, kick: kick, cut: cut, ico: ico, esc: esc, money: money, form: FORM, open: open, close: close,
+    ver: 'gx2', pre: pre, wrap: wrap, mount: mount, kick: kick, cut: cut, ico: ico, esc: esc, money: money, actHref: actHref, open: open, close: close,
     back: function () { var c = cfg(); c.skin = 'glass'; save(c); again(); }
   };
   if (document.documentElement.classList.contains('gxpre')) pre((location.search.match(/[?&]view=([a-z_]+)/) || [])[1] || 'home');
