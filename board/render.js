@@ -214,37 +214,6 @@ selD.addEventListener('change',function(){st.days=selD.value;save();draw()});
 draw();
 })();</script>`;
 
-  // BY (2026-10-22): «Зар удирдах» товчнууд → WF45 webhook. Түлхүүр = самбарын түлхүүр (DB талд hash-аар шалгана).
-  const ADS_JS = `<script>(function(){
-var root=document.getElementById('adc');if(!root)return;
-var U='https://starshopping.app.n8n.cloud/webhook/ad-activate-8c4f',k='';try{k=localStorage.getItem('ss_board_key')||''}catch(e){}
-function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-var out=document.createElement('div');out.className='out';root.insertBefore(out,root.querySelector('.sc'));
-function say(h,bad){out.className='out on'+(bad?' bad':'');out.innerHTML=h;out.scrollIntoView({block:'nearest'})}
-function busy(on){root.querySelectorAll('.adb,[data-sel]').forEach(function(b){b.disabled=on})}
-function post(body){return fetch(U,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
- .then(function(r){return r.text().then(function(t){var j={};try{j=JSON.parse(t)}catch(e){}if(!r.ok)throw new Error('HTTP '+r.status+' '+(j.error||j.message||''));return j})})}
-function show(j,mode){
- if(!j||j.ok===false){say('⚠️ '+esc((j&&(j.error||j.message))||'алдаа'),true);return}
- if(mode==='0700'){say('⏰ Товлолоо: '+esc(j.ad_ids?j.ad_ids.length:1)+' зар '+esc(j.run_at?new Date(j.run_at).toLocaleString('en-GB',{timeZone:'Asia/Ulaanbaatar',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'07:00')+' УБ цагт асна. Болиулах бол мөрийн «Товлолт цуцлах».');return}
- if(mode==='cancel'){say(j.cancelled?'✕ Товлолт цуцлагдлаа':'⚠️ '+esc(j.error||'товлолт олдсонгүй'),!j.cancelled);return}
- var it=j.items||[],h='';
- it.forEach(function(x){var bad=(x.audit||[]).filter(function(a){return a.indexOf('❌')===0});
-  h+='<div class="adr-'+(x.activated?'ok':x.pass?'warn':'bad')+'">'+(x.activated?'✅ Асаалаа — ':x.already_active?'🟢 Аль хэдийн асаалттай — ':x.pass?'⚠️ Аудит OK, гэвч асаагаагүй — ':'⛔ Асаасангүй — ')+'<b>'+esc(x.name||x.code||x.ad_id)+'</b>'+(bad.length?'<br>'+bad.map(esc).join('<br>'):'')+(x.error&&!bad.length?'<br>'+esc(x.error):'')+'</div>'});
- say(h||'Хариу хоосон',!it.some(function(x){return x.activated}))}
-function run(mode,ids,name,cid){
- var q=mode==='now'?'«'+name+'» — ОДОО асаах уу?\\nМөнгө зарцуулж эхэлнэ. Асаахын өмнө систем аудит хийнэ; унасан бол асаахгүй.':mode==='0700'?'«'+name+'» — маргааш 07:00 (УБ) асаах уу?':'«'+name+'» — товлолтыг цуцлах уу?';
- if(!confirm(q))return;busy(true);say('… ажиллаж байна (аудит + Meta), 5–15 секунд');
- var body=mode==='cancel'?{k:k,cancel_id:cid}:{k:k,ad_ids:ids,when:mode,by:'самбар'};
- post(body).then(function(j){show(j,mode);setTimeout(function(){if(window.ssRefresh)ssRefresh()},mode==='now'?4000:1500)}).catch(function(x){say('⚠️ '+esc(x.message),true)}).then(function(){busy(false)})}
-root.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button[data-act]');if(!b)return;
- var act=b.dataset.act;
- if(b.dataset.sel){var ids=Array.prototype.map.call(root.querySelectorAll('.adck:checked'),function(c){return c.value});if(!ids.length)return;run(act,ids,ids.length+' зар');return}
- if(act==='cancel'){run('cancel',[],b.dataset.name,b.dataset.cid);return}
- run(act,[b.dataset.id],b.dataset.name)});
-root.addEventListener('change',function(e){if(!e.target.classList.contains('adck'))return;var n=root.querySelectorAll('.adck:checked').length,s=document.getElementById('adsel');if(!s)return;s.hidden=!n;s.querySelector('i').textContent=n});
-})();</script>`;
-
   const testAction = tests.length ? String(tests[0].ACTION || '') : '';
   const chainPct = has(CH.chain_pct) ? n(CH.chain_pct) : null;
   const chainBroken = chainPct !== null && chainPct < 70;
@@ -711,8 +680,8 @@ root.addEventListener('change',function(e){if(!e.target.classList.contains('adck
   const MT = d.meta && d.meta.periods ? d.meta : null;
 
   // ── ЗАР УДИРДАХ (BY, 2026-10-22): ad_map-ийн төлөв (18-аас 3 цаг тутам) + «Асаах / 07:00-д асаах / Цуцлах».
-  // Товч = WF45 «Зар асаагч» webhook → DB хүсэлт → Meta аудит (нэр, AN, Advantage+, review) → зөвхөн ногоон бол ACTIVE.
-  // Асаах нь мөнгө зарцуулах үйлдэл тул зөвхөн эзний товч; энд автомат асаалт байхгүй.
+  // NE10 (2026-12-28): «Асаах / 07:00 / Цуцлах» товчийг хассан (эзний шийдвэр; n8n WF45-аас гарсан).
+  // Энд зөвхөн төлөв харагдана — зар асаах, унтраахыг Ads Manager-т хийнэ.
   cur = B.adsctl;
   // ── «ТӨСӨВ НЭМЭХ ҮҮ?» (CC, 2026-10-22): budget_signal (board_read view=budget), ad set бүрт 4 төлөв.
   //    Зөвхөн зөвлөнө — төсвийг эзэн Ads Manager-т өөрөө өөрчилнө (мөнгөний үйлдэл).
@@ -758,7 +727,6 @@ root.addEventListener('change',function(e){if(!e.target.classList.contains('adck
     };
     const KL = { on: ['🟢', 'асаалттай'], off: ['⚪', 'унтраалттай'], wait: ['⏰', '07:00-д товлосон'], rev: ['⏳', 'Meta шалгаж байна'],
                  bad: ['⛔', 'Meta татгалзсан'], up: ['⚪', 'кампанит унтраалттай'], none: ['·', 'төлөв ирээгүй'] };
-    const canOn = (k) => k === 'off' || k === 'rev';
     const groups = {};
     AC.ads.forEach((a) => {
       const pre = String(a.code || '').replace(/-[rp]\d+[a-z]?$/, '') || '—';
@@ -769,22 +737,18 @@ root.addEventListener('change',function(e){if(!e.target.classList.contains('adck
       const ax = groups[x].some(isRecent) ? 0 : 1, ay = groups[y].some(isRecent) ? 0 : 1;
       return ax - ay || x.localeCompare(y);
     });
-    const next07 = AC.next_0700 ? new Date(AC.next_0700).toLocaleString('en-GB', { timeZone: 'Asia/Ulaanbaatar', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(',', '') : '07:00';
-    const nOn = AC.ads.filter((a) => kindOf(a) === 'on').length, nWait = AC.ads.filter((a) => kindOf(a) === 'wait').length;
-    P('<div class="adc" id="adc"><div class="adh"><span class="pill st-on">🟢 ' + nOn + ' асаалттай</span>' + (nWait ? '<span class="pill st-wait">⏰ ' + nWait + ' товлосон</span>' : '')
-      + '<span class="sm mut">дараагийн 07:00 = ' + esc(next07) + ' УБ · төлөв 3 цаг тутам шинэчлэгдэнэ</span><span class="sp"></span>'
-      + '<span class="adsel" id="adsel" hidden><b>Сонгосон <i>0</i></b><button type="button" class="btn go" data-act="now" data-sel="1">▶ Асаах</button><button type="button" class="btn" data-act="0700" data-sel="1">⏰ 07:00-д асаах</button></span></div>');
-    P('<div class="sc"><table class="adt"><thead><tr><th></th><th>Зар</th><th>Төлөв</th><th class="nm">7 хоног ₮</th><th class="nm">Захиалга</th><th class="nm">CTR</th><th>Үйлдэл</th></tr></thead><tbody>');
+    const nOn = AC.ads.filter((a) => kindOf(a) === 'on').length;
+    P('<div class="adc" id="adc"><div class="adh"><span class="pill st-on">🟢 ' + nOn + ' асаалттай</span>'
+      + '<span class="sm mut">төлөв 3 цаг тутам шинэчлэгдэнэ · асаах, унтраахыг Ads Manager-т</span></div>');
+    P('<div class="sc"><table class="adt"><thead><tr><th></th><th>Зар</th><th>Төлөв</th><th class="nm">7 хоног ₮</th><th class="nm">Захиалга</th><th class="nm">CTR</th><th>Тайлбар</th></tr></thead><tbody>');
     const rowOf = (a) => {
       const k = kindOf(a), s = sp7[a.ad_id] || {}, f = s.funnel || {};
       const nm = String(a.name || a.code || a.ad_id);
       const rest = nm.indexOf(' · ') > 0 ? nm.slice(nm.indexOf(' · ')) : '';
       let acts = '';
-      if (k === 'wait') acts = '<button type="button" class="btn adb" data-act="cancel" data-cid="' + esc(a.pending.id) + '" data-name="' + esc(nm) + '">✕ Товлолт цуцлах</button>';
-      else if (canOn(k)) acts = '<button type="button" class="btn go adb" data-act="now" data-id="' + esc(a.ad_id) + '" data-name="' + esc(nm) + '">▶ Асаах</button><button type="button" class="btn adb" data-act="0700" data-id="' + esc(a.ad_id) + '" data-name="' + esc(nm) + '">⏰ 07:00</button>';
-      else if (k === 'up') acts = '<span class="sm mut">кампанит/ad set-ийг Ads Manager-т асаана</span>';
+      if (k === 'up') acts = '<span class="sm mut">кампанит/ad set-ийг Ads Manager-т асаана</span>';
       else if (k === 'bad') acts = '<span class="sm mut">Ads Manager-т шалтгааныг үз</span>';
-      return '<tr class="ak-' + k + '" data-keep="ad-' + esc(a.ad_id) + '"><td>' + (canOn(k) ? '<input type="checkbox" class="adck" value="' + esc(a.ad_id) + '" aria-label="сонгох">' : '') + '</td>'
+      return '<tr class="ak-' + k + '" data-keep="ad-' + esc(a.ad_id) + '"><td></td>'
         + '<td><b>' + esc(a.code || '—') + '</b><span class="sm mut">' + esc(rest) + '</span>' + (a.pending && a.pending.run_at ? '<br><span class="sm">⏰ ' + esc(new Date(a.pending.run_at).toLocaleString('en-GB', { timeZone: 'Asia/Ulaanbaatar', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(',', '')) + '</span>' : '') + '</td>'
         + '<td><span class="pill st-' + k + '">' + KL[k][0] + ' ' + KL[k][1] + '</span></td>'
         + '<td class="nm">' + (has(s.spend_mnt) ? short(s.spend_mnt) : '—') + '</td><td class="nm">' + (has(f.our_orders) ? n(f.our_orders) : '—') + '</td><td class="nm">' + (has(s.ctr_link_pct) ? s.ctr_link_pct + '%' : '—') + '</td>'
@@ -805,8 +769,7 @@ root.addEventListener('change',function(e){if(!e.target.classList.contains('adck
       oldRows.forEach((a) => P(rowOf(a)));
       P('</tbody></table></div></details>');
     }
-    P('<div class="si sn">Асаахын өмнө систем шалгана: нэр дүрэмд таарах, Audience Network хасагдсан, Advantage+ сайжруулалт унтраастай, Meta татгалзаагүй. Унасан бол асаахгүй — шалтгаан Telegram + энд. Унтраах, төсөв өсгөх одоохондоо Ads Manager-т (3-р үе шат).</div></div>');
-    P(ADS_JS);
+    P('<div class="si sn">Зар асаах, унтраах, төсөв өөрчлөхийг Ads Manager-т хийнэ. Энд зөвхөн төлөв ба 7 хоногийн үзүүлэлт харагдана.</div></div>');
   }
 
   cur = B.ads;
