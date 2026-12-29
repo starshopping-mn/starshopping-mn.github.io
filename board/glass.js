@@ -63,7 +63,7 @@
       ['lessons', 'book', 'Туршлага', '/board/?view=lessons', 'Ямар бичлэг зардаг вэ'],
       ['research', 'search', 'Судалгаа', '/board/?view=research&tab=rank', 'Зах зээл, hook, зохиомж']]]
   ];
-  var EXTRA = { 'new': ['Гар захиалга', 'Утсаар ирсэн захиалга бүртгэх', 'orders'], ops: ['Нөөц · PO', 'Татан авалт, үлдэгдэл', 'nooc'], mine: ['Хайлт', 'Хайгч → Судлаач-МН → Судлаач-Гүн', 'win'], money_old: ['Мөнгө · дэлгэрэнгүй', 'Ангилал, дэвтэр, сан', 'money'], audit: ['Самбарын шалгалт', 'Хуудас бүрийн эрүүл мэнд', 'audit'] };
+  var EXTRA = { 'new': ['Гар захиалга', 'Утсаар ирсэн захиалга бүртгэх', 'orders'], ops: ['Нөөц · PO', 'Татан авалт, үлдэгдэл', 'nooc'], mine: ['Хайлт', 'Ямар бараа үзэж, яагаад хассан', 'win'], money_old: ['Мөнгө · дэлгэрэнгүй', 'Ангилал, дэвтэр, сан', 'money'], audit: ['Самбарын шалгалт', 'Хуудас бүрийн эрүүл мэнд', 'audit'] };
   function find(v) { for (var g = 0; g < MENU.length; g++) for (var i = 0; i < MENU[g][1].length; i++) if (MENU[g][1][i][0] === v) return MENU[g][1][i]; return null; }
   function ubNow() { return new Date(Date.now() + 8 * 3600000); }
   function hm() { return ubNow().toISOString().slice(11, 16); }
