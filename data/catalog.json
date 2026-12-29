@@ -139,7 +139,7 @@
           "image": "https://starshopping.mn/img/hantaaz-1-1200.webp",
           "price": null,
           "sku_id": "halaaguurtai-hantaaz-har-xl",
-          "on_hand": 23,
+          "on_hand": 25,
           "in_stock": true
         },
         {
@@ -157,7 +157,7 @@
           "image": "https://starshopping.mn/img/hantaaz-1-1200.webp",
           "price": null,
           "sku_id": "halaaguurtai-hantaaz-har-3xl",
-          "on_hand": 26,
+          "on_hand": 25,
           "in_stock": true
         },
         {
@@ -240,7 +240,7 @@
           "image": null,
           "price": null,
           "sku_id": "rgb-gerel-120",
-          "on_hand": 56,
+          "on_hand": 53,
           "in_stock": true
         }
       ],
@@ -279,7 +279,7 @@
           "image": null,
           "price": null,
           "sku_id": "rs5-128gb",
-          "on_hand": 24,
+          "on_hand": 19,
           "in_stock": true
         }
       ],
@@ -394,8 +394,8 @@
           "image": "https://starshopping.mn/img/dl-c1-1200.webp",
           "price": null,
           "sku_id": "door-light-crown",
-          "on_hand": 5,
-          "in_stock": true
+          "on_hand": 0,
+          "in_stock": false
         }
       ],
       "colors": [
@@ -425,9 +425,9 @@
   "bundles": [],
   "reviews": [],
   "stock": {
-    "Halaaguurtai-hantaaz": 151,
-    "rgb-bulangiin-gerel": 56,
-    "rs5-togloomyn-konsol": 24,
-    "mashiny-haalganii-gerel": 87
+    "Halaaguurtai-hantaaz": 152,
+    "rgb-bulangiin-gerel": 53,
+    "rs5-togloomyn-konsol": 19,
+    "mashiny-haalganii-gerel": 85
   }
 }
