@@ -121,7 +121,7 @@
           "image": "https://starshopping.mn/img/hantaaz-1-1200.webp",
           "price": null,
           "sku_id": "halaaguurtai-hantaaz-har-m",
-          "on_hand": 9,
+          "on_hand": 7,
           "in_stock": true
         },
         {
@@ -130,7 +130,7 @@
           "image": "https://starshopping.mn/img/hantaaz-1-1200.webp",
           "price": null,
           "sku_id": "halaaguurtai-hantaaz-har-l",
-          "on_hand": 15,
+          "on_hand": 14,
           "in_stock": true
         },
         {
@@ -148,7 +148,7 @@
           "image": "https://starshopping.mn/img/hantaaz-1-1200.webp",
           "price": null,
           "sku_id": "halaaguurtai-hantaaz-har-2xl",
-          "on_hand": 46,
+          "on_hand": 44,
           "in_stock": true
         },
         {
@@ -157,7 +157,7 @@
           "image": "https://starshopping.mn/img/hantaaz-1-1200.webp",
           "price": null,
           "sku_id": "halaaguurtai-hantaaz-har-3xl",
-          "on_hand": 25,
+          "on_hand": 21,
           "in_stock": true
         },
         {
@@ -166,7 +166,7 @@
           "image": "https://starshopping.mn/img/hantaaz-1-1200.webp",
           "price": null,
           "sku_id": "halaaguurtai-hantaaz-har-4xl",
-          "on_hand": 16,
+          "on_hand": 15,
           "in_stock": true
         }
       ]
@@ -240,7 +240,7 @@
           "image": null,
           "price": null,
           "sku_id": "rgb-gerel-120",
-          "on_hand": 53,
+          "on_hand": 49,
           "in_stock": true
         }
       ],
@@ -279,7 +279,7 @@
           "image": null,
           "price": null,
           "sku_id": "rs5-128gb",
-          "on_hand": 21,
+          "on_hand": 15,
           "in_stock": true
         }
       ],
@@ -425,9 +425,9 @@
   "bundles": [],
   "reviews": [],
   "stock": {
-    "Halaaguurtai-hantaaz": 148,
+    "Halaaguurtai-hantaaz": 145,
     "rgb-bulangiin-gerel": 53,
-    "rs5-togloomyn-konsol": 21,
-    "mashiny-haalganii-gerel": 84
+    "rs5-togloomyn-konsol": 17,
+    "mashiny-haalganii-gerel": 86
   }
 }
