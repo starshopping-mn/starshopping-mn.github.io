@@ -60,7 +60,7 @@ function ssNav(on, themeQ) {
     reader:   { data: null,       extra: {}, render: 'renderReader', fresh: true },   // блок UN1 (12-20): Уншигч — өгөгдөл татахгүй (data null), эзний Mac дээрх локал програмтай (127.0.0.1:8765) ярина
     flow:     { data: 'orders2',  extra: {}, render: 'renderFlow' },   // блок GX (12-16): Урсгал — захиалгын шатны самбар (зөвхөн унших)
     'new':    { data: { rpc: 'board_order_form' }, extra: { districts: 'districts' }, render: 'renderNew', file: 'neworder', fresh: true },   // блок OR1 (12-16): Гар захиалга — маягт (утас, хаяг хадгалахгүй)
-    mine:     { data: 'wf',       extra: {}, render: 'renderWf' },     // блок WF1 (12-14): Хайлт = Хайгч → Судлаач-МН → Судлаач-Гүн (wf_board)
+    mine:     { data: 'wf2',      extra: {}, render: 'renderWf' },     // блок WP4 (12-29): Хайлт — wf_search (юүлүүр, унасан шалтгаан, ангиллын газрын зураг, сүүлд үзсэн бараа)
     money_old: { data: 'money',   extra: {}, render: 'renderMoney', passQuery: true }  // блок C2: хуучин мөнгө — ангилал, дэвтэр, сан (v2-ийн «Дэлгэрэнгүй»)
   };
   // C3: хуучин хаягууд → шинэ хуудас (хуучин холбоос, Telegram мессеж ажилласаар)
@@ -289,7 +289,7 @@ function ssNav(on, themeQ) {
      энд: амжилттай зурсан хуудсыг ЭНЭ ТАБ-ын sessionStorage-д үлдээж (таб хаагдахад арилна, төхөөрөмжид үлдэхгүй), дахин
      ачаалахад түүнийг шууд зураад цаанаа шинэ өгөгдлөөр солино. Хуучин өгөгдөл дээр үйлдэл хийлгэхгүй: шинэчлэгдтэл
      товчнууд түгжээтэй (хугацаа/горим солих, цэс, дэлгэх нь чөлөөтэй), зүүн доод буланд «Шинэчилж байна…» гэж харуулна. */
-  var WARM = 'ss_board_view:' + view + ':' + PQ, stale = false;
+  var WARM = 'ss_board_view:' + view + (q.tab ? '.' + q.tab : '') + ':' + PQ, stale = false;   /* WP4 (12-29): таб бүр өөрийн хуулбартай — «Сайжруулалт» дарахад «Шийдвэр»-ийн хуулбар 15–20 сек гардаг байсан */
   function stash(html) { if (V.fresh) return; try { if (html.length < 2500000) sessionStorage.setItem(WARM, JSON.stringify({ t: gotAt || Date.now(), g: GV, html: html })); } catch (e) { /* зай дүүрсэн */ } }
   function unstash() { if (V.fresh) return null; try { var c = JSON.parse(sessionStorage.getItem(WARM) || 'null'); return c && c.html && (c.g || '') === GV ? c : null; } catch (e) { return null; } }   /* GX2: өөр загвар/хувилбараар зурсан хуулбарыг хэзээ ч харуулахгүй */
   function hhmm(t) { var d = new Date(t), h = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); return d.toDateString() === new Date().toDateString() ? h : (d.getMonth() + 1) + '/' + d.getDate() + ' ' + h; }
