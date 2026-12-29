@@ -121,7 +121,7 @@
           "image": "https://starshopping.mn/img/hantaaz-1-1200.webp",
           "price": null,
           "sku_id": "halaaguurtai-hantaaz-har-m",
-          "on_hand": 10,
+          "on_hand": 9,
           "in_stock": true
         },
         {
@@ -130,7 +130,7 @@
           "image": "https://starshopping.mn/img/hantaaz-1-1200.webp",
           "price": null,
           "sku_id": "halaaguurtai-hantaaz-har-l",
-          "on_hand": 17,
+          "on_hand": 15,
           "in_stock": true
         },
         {
@@ -139,7 +139,7 @@
           "image": "https://starshopping.mn/img/hantaaz-1-1200.webp",
           "price": null,
           "sku_id": "halaaguurtai-hantaaz-har-xl",
-          "on_hand": 25,
+          "on_hand": 26,
           "in_stock": true
         },
         {
@@ -166,7 +166,7 @@
           "image": "https://starshopping.mn/img/hantaaz-1-1200.webp",
           "price": null,
           "sku_id": "halaaguurtai-hantaaz-har-4xl",
-          "on_hand": 18,
+          "on_hand": 16,
           "in_stock": true
         }
       ]
@@ -279,7 +279,7 @@
           "image": null,
           "price": null,
           "sku_id": "rs5-128gb",
-          "on_hand": 19,
+          "on_hand": 21,
           "in_stock": true
         }
       ],
@@ -331,7 +331,7 @@
           "image": "https://starshopping.mn/img/dl-t3-1200.webp",
           "price": 72000,
           "sku_id": "door-light-toyota-zuraas",
-          "on_hand": 11,
+          "on_hand": 10,
           "in_stock": true
         },
         {
@@ -385,7 +385,7 @@
           "image": "https://starshopping.mn/img/dl-t1-1200.webp",
           "price": null,
           "sku_id": "door-light-toyota",
-          "on_hand": 2,
+          "on_hand": 1,
           "in_stock": true
         },
         {
@@ -425,9 +425,9 @@
   "bundles": [],
   "reviews": [],
   "stock": {
-    "Halaaguurtai-hantaaz": 152,
+    "Halaaguurtai-hantaaz": 148,
     "rgb-bulangiin-gerel": 53,
-    "rs5-togloomyn-konsol": 19,
-    "mashiny-haalganii-gerel": 85
+    "rs5-togloomyn-konsol": 21,
+    "mashiny-haalganii-gerel": 84
   }
 }
