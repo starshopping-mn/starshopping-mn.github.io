@@ -279,7 +279,7 @@
           "image": null,
           "price": null,
           "sku_id": "rs5-128gb",
-          "on_hand": 3,
+          "on_hand": 2,
           "in_stock": true
         }
       ],
@@ -427,7 +427,7 @@
   "stock": {
     "Halaaguurtai-hantaaz": 139,
     "rgb-bulangiin-gerel": 53,
-    "rs5-togloomyn-konsol": 5,
+    "rs5-togloomyn-konsol": 4,
     "mashiny-haalganii-gerel": 84
   }
 }
