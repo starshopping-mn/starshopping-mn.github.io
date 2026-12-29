@@ -1,6 +1,6 @@
 /* Самбар · WIN PRODUCT (блок WN; DZ 12/11 — «Шийдвэр» таб = эзний ганц ажлын хуудас, 2026-12-11 — эзэн 12/11 00:15: «Win бараа олох бүх хуудсыг нэг WIN Product хуудас болго;
    чи 100% бие дааж өдөр бүр сэрж ажилла, би эцсийн барааг батлана; сайжруулалтын нэг мөрийн засвар энэ бүлэгт»).
-   Өгөгдөл: ?view=win → board_read 'win' → win_hub(). Бусад табууд (Хайлт, Тест, Шууд захиалга, Систем дүгнэлт) нь хуучин хуудсууд —
+   Өгөгдөл: ?view=win → board_read 'win' → win_page() (WP4 12/29; win_hub() нь агентуудынх). Бусад табууд (Хайлт, Тест, Шууд захиалга, Систем дүгнэлт) нь хуучин хуудсууд —
    app.js тэдгээрийн дээр ижил табын мөр зурна. Энд: tab=decide (анхдагч) ба tab=improve. */
 function renderWin(DATA, QUERY) {
   const d = DATA || {};
@@ -37,6 +37,7 @@ function renderWin(DATA, QUERY) {
     + '.wn .cd{background:var(--s1);border:1px solid var(--ln);border-radius:14px;padding:16px 18px;min-width:0}.wn .cd h3{margin:0 0 8px;font-size:14px}'
     + '.wn .g2{display:grid;grid-template-columns:1.15fr 1fr;gap:14px}@media(max-width:980px){.wn .g2{grid-template-columns:1fr}}'
     + '.wn .ln{font-size:13px;line-height:1.5;padding:7px 0;border-bottom:1px solid var(--ln3)}.wn .ln:last-child{border-bottom:0}.wn .ln small{color:var(--mut)}'
+    + '.wn .ln.imp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;font-size:13.5px;line-height:1.45}@media(max-width:560px){.wn .ln.imp{grid-template-columns:minmax(0,1fr);justify-items:start}}'
     + '.wn .em{color:var(--mut);font-size:13px;padding:16px;border:1px dashed var(--ln2);border-radius:12px;text-align:center;background:var(--s1)}'
     + '.wn details{background:var(--s1);border:1px solid var(--ln);border-radius:12px;padding:12px 16px}.wn summary{cursor:pointer;font-weight:650}'
     + '.wn h4.wdh{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:8px 0 -4px;font-weight:700;display:flex;gap:10px;align-items:center}.wn h4.wdh:after{content:"";flex:1;height:1px;background:var(--ln)}'
@@ -52,7 +53,7 @@ function renderWin(DATA, QUERY) {
     + '.wn .lb{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-weight:700;margin-bottom:5px}'
     + '.wn .vl{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--ln3);font-size:12px}.wn .vl:last-child{border:0}.wn .vl a{color:var(--f3);min-width:0;overflow-wrap:anywhere}.wn .vl b{white-space:nowrap;font-variant-numeric:tabular-nums}'
     + '.wn .pi{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}.wn .pi input{flex:1;min-width:180px;border:1px solid var(--ln2);background:var(--s2);border-radius:8px;padding:8px 10px;font:inherit;font-size:12.5px;color:var(--ink)}'
-    + '.wn .top{display:grid;grid-template-columns:150px 1fr;gap:16px}.wn .top img,.wn .noimg{width:150px;height:150px;object-fit:cover;border-radius:10px;border:1px solid var(--ln)}.wn .noimg{display:grid;place-items:center;color:var(--mut);font-size:12px;background:var(--s2)}'
+    + '.wn .top{display:grid;grid-template-columns:150px minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 16px}.wn .top>img,.wn .top>.noimg{grid-row:1/3}.wn .top>.rec{align-self:start}.wn .top img,.wn .noimg{width:150px;height:150px;object-fit:cover;border-radius:10px;border:1px solid var(--ln)}.wn .noimg{display:grid;place-items:center;color:var(--mut);font-size:12px;background:var(--s2)}'
     + '.wn .ttl{font-size:17px;font-weight:700;line-height:1.3}.wn .ttl small{display:block;font-size:12px;font-weight:400;color:var(--mut);margin-top:2px}'
     + '.wn .wpill{display:inline-block;font-size:11px;font-weight:750;padding:3px 10px;border-radius:999px;margin:8px 6px 0 0}.wn .wpill.wb{background:var(--blue-a);color:var(--f3)}.wn .wpill.g{background:var(--good-a);color:var(--good)}.wn .wpill.n{background:var(--s2);color:var(--ink2)}'
     + '.wn .rec{margin-top:10px;background:var(--gold-a);border:1px solid var(--gold-ln);border-radius:8px;padding:9px 12px;font-size:13px;line-height:1.5}.wn .rec b{color:var(--gold)}'
@@ -96,7 +97,7 @@ function renderWin(DATA, QUERY) {
     + '.wn .pks{font-size:12.5px;color:var(--ink2);line-height:1.4}.wn .pkt{font-size:14px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}.wn .pkw{font-size:12.5px;line-height:1.45}.wn .pkw div{display:grid;grid-template-columns:46px minmax(0,1fr);gap:0 8px;padding:5px 0;border-top:1px solid var(--ln3)}.wn .pkw i{font-style:normal;color:var(--mut);font-variant-numeric:tabular-nums}.wn .pkw a,.wn .pks a{color:var(--f3);white-space:nowrap}'
     + '.wn .cht{width:100%;border-collapse:collapse;font-size:13px}.wn .cht th{font-size:11.5px;font-weight:650;letter-spacing:0;text-transform:none;line-height:1.3;color:var(--mut);text-align:right;padding:6px 0 6px 10px;border-bottom:1px solid var(--ln);vertical-align:bottom}.wn .cht td{text-align:right;padding:8px 0 8px 10px;border-bottom:1px solid var(--ln3);font-variant-numeric:tabular-nums}.wn .cht th:first-child,.wn .cht td:first-child{text-align:left;padding-left:0}.wn .chx{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}'
     + '@media(max-width:860px){.wn .pkg{grid-template-columns:1fr}}@media(max-width:560px){.wn .cht th:nth-child(3),.wn .cht td:nth-child(3){display:none}.wn .cht th,.wn .cht td{padding-left:6px}}'
-    + '@media(max-width:900px){.wn .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.wn .g3,.wn .mat{grid-template-columns:1fr}.wn .top{grid-template-columns:96px 1fr}.wn .top img,.wn .noimg{width:96px;height:96px}.wn .ask{grid-template-columns:1fr}.wn .ask .aic{display:none}.wn .bts{justify-content:flex-start}'
+    + '@media(max-width:900px){.wn .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.wn .g3,.wn .mat{grid-template-columns:1fr}.wn .top{grid-template-columns:96px minmax(0,1fr)}.wn .top>img,.wn .top>.noimg{grid-row:1}.wn .top>.rec{grid-column:1/-1}.wn .top img,.wn .noimg{width:96px;height:96px}.wn .ask{grid-template-columns:1fr}.wn .ask .aic{display:none}.wn .bts{justify-content:flex-start}'
     + '.wn .tstep{grid-template-columns:1fr;gap:6px}.wn .tstep div{display:flex;gap:8px;align-items:center;text-align:left}.wn .tstep div br{display:none}.wn .tstep i{width:28px;flex:none;margin:0}.wn .dec input{flex-basis:100%}}';
 
   o('<!doctype html><html lang="mn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Starshopping · Win Product</title><style>' + CSS + '</style></head><body><div class="w">');
@@ -282,7 +283,7 @@ function renderWin(DATA, QUERY) {
     hd('Дараагийн тест');
     /* WP3 (KB1, CM1): хайгчийн явц — давталт ба ангиллын газрын зураг, win_repeat() */
     const RP = d.repeat || {}, MC = RP.cats || {};
-    if (has(MC.all)) o('<div class="rk" style="margin:-3px 0 11px">Хайгч АНУ-ын ' + n(MC.all) + ' ангиллыг нэг удаа бүрэн уншина: ' + n(MC.done) + ' дууссан. ' + esc(RP.since || '') + '-наас ' + n(RP.new_types) + ' шинэ төрөл олсон, давтагдсан ' + n(RP.stopped) + ' барааг зогсоосон' + (n(RP.max) ? ', нэг барааг хамгийн ихдээ ' + n(RP.max) + ' удаа нээсэн' : '') + '.</div>');
+    if (has(MC.all)) o('<div class="rk" style="margin:-3px 0 11px">Хайгч АНУ-ын ' + n(MC.all) + ' ангиллаас ' + n(MC.done) + '-ыг уншиж дууссан, үзсэн барааг дахин үзэхгүй. <a style="color:var(--f3)" href="/board/?view=mine' + (themeQ ? '&amp;theme=' + themeQ : '') + '">Хайлтын явц</a></div>');
     if (!next2.length) o('<div class="em">Дараагийн тестэд сонгосон бараа алга. Claude өдөрт 4 удаа хайгч, судлаачийн олсныг шүүж энд гаргана.</div>');
     const cardW = (w) => {
       const rz = String(w.risks || '').match(/^\[НӨӨЦӨД [\d/]+\] ([\s\S]*?) · /), pr = (w.first_po || {}).pred || {};   /* WP1: нөөцөд орсон шалтгаан; шүүгчийн таамаг */
@@ -296,7 +297,7 @@ function renderWin(DATA, QUERY) {
         + (dm.first_mover ? '<span class="wpill g">Монголд анхдагч · 0 зарагч</span>' : has(dm.mn_found) ? '<span class="wpill n">Монголд зарагч ' + n(dm.mn_found) + '</span>' : '')
         + (has(dm.signals_n) ? '<span class="wpill ' + (n(dm.signals_n) >= 2 ? 'g' : 'wb') + '">Эрэлтийн дохио ' + n(dm.signals_n) + '/3</span>' : '')
         + (has(pr.base45) || has(dm.market_45d) ? '<span class="wpill ' + (n(has(pr.base45) ? pr.base45 : dm.market_45d) >= n(dm.cap_min || 100) ? 'g' : 'wb') + '">Зах зээл ~' + n(has(pr.base45) ? pr.base45 : dm.market_45d) + ' ш/45 хоног</span>' : ''));
-      o('<div class="rec"><b>Claude-ийн санал: ' + (pro ? 'батлах.' : cand ? (rsv(w) ? 'нөөцөд, ' + md(w.recheck_on) + '-нд дахин жишнэ.' : 'дараагийн тест' + (has(pr.p_win) ? ', ялах магадлал ' + Math.round(100 * n(pr.p_win)) + '%' : '') + '. Бичлэг бэлэн болмогц зарыг Claude асаана.') : 'одоо батлахгүй.') + '</b> ' + esc(rz ? rz[1] + '.' : w.why_mn || '') + '</div></div></div>');
+      o('</div><div class="rec"><b>Claude-ийн санал: ' + (pro ? 'батлах.' : cand ? (rsv(w) ? 'нөөцөд, ' + md(w.recheck_on) + '-нд дахин жишнэ.' : 'дараагийн тест' + (has(pr.p_win) ? ', ялах магадлал ' + Math.round(100 * n(pr.p_win)) + '%' : '') + '. Бичлэг бэлэн болмогц зарыг Claude асаана.') : 'одоо батлахгүй.') + '</b> ' + esc(rz ? rz[1] + '.' : w.why_mn || '') + '</div></div>');
       const sell = has(m.sell) ? m.sell : w.price_mnt, landed = has(m.landed) ? m.landed : w.cost_mnt;
       const tile = (l, v, s, c) => '<div class="tl2"><i>' + l + '</i><b' + (c ? ' style="color:' + c + '"' : '') + '>' + v + '</b><small>' + s + '</small></div>';
       o('<div class="tiles">'
@@ -310,7 +311,7 @@ function renderWin(DATA, QUERY) {
         o('<div class="pe" data-vid="' + esc(w.id) + '" data-floor="' + fl + '" data-ceil="' + ce + '" data-land="' + ld + '">'
           + '<div class="lb">Зарах үнэ — та өсгөж болно</div>'
           + '<div class="per"><input class="pin" type="number" inputmode="numeric" step="1000" min="' + fl + '" value="' + n(sell) + '"><span class="pp"></span></div>'
-          + '<div class="rk">Доод үнэ (40К ашиг): <b>' + mnt(fl) + '</b> · Үнэ цэнийн тааз: <b>' + mnt(ce) + '</b>' + (m.ceiling_basis ? ' <small>— ' + esc(m.ceiling_basis) + '</small>' : '') + '</div>'
+          + '<div class="rk">Доод үнэ <b>' + mnt(fl) + '</b> (40,000₮ ашигтай). Хүмүүс <b>' + mnt(ce) + '</b> хүртэл төлнө гэж тооцсон.</div>' + (m.ceiling_basis ? '<details class="in" data-keep="cb' + esc(w.id) + '"><summary>Дээд үнийг юугаар тогтоосон</summary><div style="margin-top:5px;line-height:1.5">' + esc(m.ceiling_basis).replace(/https?:\/\/[^\s),;<]+/g, (x) => '<a style="color:var(--f3)" href="' + x + '" target="_blank" rel="noopener">эх сурвалж ↗</a>') + '</div></details>' : '')
           + '<div class="pw"></div>'
           + '<input class="prs" placeholder="Таазаас дээш бол яагаад энэ үнэ вэ (заавал, ≥10 тэмдэгт)" maxlength="300">'
           + '<div class="pa"><button class="bt ok pbt">Үнэ хадгалах</button><span class="msg">' + (lastp ? 'Сүүлд ' + esc(ub(lastp.at)) + ' · ' + mnt(lastp.price) + (lastp.why ? ' · ' + esc(lastp.why) : '') : 'Одоо систем тогтоосон доод үнэ') + '</span></div></div>');
@@ -324,8 +325,11 @@ function renderWin(DATA, QUERY) {
         + '<div class="nt">' + (dm.listed ? 'Гарсан: ' + esc(dm.listed.replace('months ago', 'сарын өмнө').replace('days ago', 'хоногийн өмнө')) : '') + (dm.price_usd ? ' · $' + esc(dm.price_usd) : '') + '</div>'
         + A(dm.mn_proofs).map((p) => '<div class="mn">' + (img(p.img) ? '<img src="' + esc(img(p.img)) + '" alt="" referrerpolicy="no-referrer">' : '<div class="wph">зураг</div>') + '<div><b>' + esc(p.page || '') + '</b>' + (p.verdict === 'diff' ? ' — <b>өөр бараа</b>' : p.verdict === 'same' ? ' — <b style="color:var(--crit)">ижил бараа</b>' : '') + (has(p.price) ? ' · ' + mnt(p.price) : '') + (url(p.url) ? ' · <a href="' + esc(url(p.url)) + '" target="_blank" rel="noopener">пост ↗</a>' : '') + '</div></div>').join('') + '</div>');
       o('<div class="pn"><div class="lb">Бараа юу вэ</div><div class="kv2">' + [['Юу', u.what], ['Яаж', u.how], ['Хэн авах', w.buyer || u.who], ['Хэзээ', u.when], ['Орлох', u.replaces]].filter((x) => x[1]).map((x) => '<i>' + x[0] + '</i><span>' + esc(x[1]) + '</span>').join('') + '</div></div>');
-      const risks = [].concat(w.risks ? [rz ? String(w.risks).slice(rz[0].length) : w.risks] : [], A(z.unknown).slice(0, 4));
-      o('<div class="pn"><div class="lb">Эрсдэл · мэдэгдэхгүй</div><ul>' + risks.map((r) => '<li>' + esc(r) + '</li>').join('') + '</ul>' + (u.doubts ? '<details class="in"><summary>Дэлгэрэнгүй</summary>' + esc(u.doubts) + '</details>' : '') + '</div></div>');
+      /* WP4 (12/29): урт догол мөр биш — эхний 3 эрсдэл нэг нэг мөрөөр, үлдсэн нь хураалттай */
+      const rl = A(w.risks_l).length ? A(w.risks_l) : w.risks ? [rz ? String(w.risks).slice(rz[0].length) : w.risks] : [], more = rl.concat(A(z.unknown).slice(0, 4), u.doubts ? [u.doubts] : []);
+      const brief = (s) => { s = String(s || '').trim(); const m = s.slice(28).search(/ \(|: |; | — |\. /), t = m >= 0 && m + 28 <= 130 ? s.slice(0, m + 28) : s.length <= 130 ? s : s.slice(0, 130).replace(/\s+\S*$/, '') + '…'; return t.replace(/[\s,;:.(·—-]+$/, ''); };
+      o('<div class="pn"><div class="lb">Гол эрсдэл</div>' + (rl.length ? '<ul>' + rl.slice(0, 3).map((r) => '<li>' + esc(brief(r)) + '</li>').join('') + '</ul>' : '<div class="nt">Тэмдэглэсэн эрсдэл алга.</div>')
+        + (more.length ? '<details class="in" data-keep="rk' + esc(w.id) + '"><summary>Бүтэн жагсаалт, ' + more.length + '</summary><ul style="margin-top:6px">' + more.map((r) => '<li>' + esc(r) + '</li>').join('') + '</ul></details>' : '') + '</div></div>');
       if (w.pack && w.pack.blocked) o('<div class="pks" style="margin-top:9px">Бичлэгийн багц гацсан: ' + esc(String(w.pack.blocked).slice(0, 160)) + '</div>');   /* RX8 */
       if (w.pack && w.pack.ok && w.pack.pack) o(packBox(w.pack.pack, w.id, pk.videos, w.pack.checked || null));   /* RX: wf_pack */
       else if (pk.angle || A(pk.videos).length) {
@@ -334,15 +338,15 @@ function renderWin(DATA, QUERY) {
       }
       if (z.wf) {
         const pa = z.path || {}, ds = dm.desire || {};
-        o('<div class="pn wfp"><div class="lb">Хэрхэн шалгагдсан</div>'
-          + '<div class="kv2"><i>Олсон</i><span>Хайгч · ' + esc(({ fyp: 'TikTok For You', tag: 'TikTok хэштэг', echotik: 'EchoTik жагсаалт', search: 'TikTok хайлт', owner: 'та', fastmoss: 'FastMoss', tiktok: 'TikTok + Wildberries' })[pa.src] || pa.src || '') + ' · ' + esc(ub(pa.found)) + (dm.listed ? ' · бичлэг ' + esc(dm.listed) : '') + '</span>'
+        o('<details class="wfp" data-keep="wf' + esc(w.id) + '"><summary>Хэрхэн шалгагдсан</summary>'
+          + '<div class="kv2" style="margin-top:10px;font-size:13px;line-height:1.5"><i>Олсон</i><span>Хайгч · ' + esc(({ fyp: 'TikTok For You', tag: 'TikTok хэштэг', echotik: 'EchoTik жагсаалт', search: 'TikTok хайлт', owner: 'та', fastmoss: 'FastMoss', tiktok: 'TikTok + Wildberries' })[pa.src] || pa.src || '') + ' · ' + esc(ub(pa.found)) + (dm.listed ? ' · бичлэг ' + esc(dm.listed) : '') + '</span>'
           + '<i>Монгол</i><span>' + (has(dm.mn_found) ? n(dm.mn_found) + ' зарагч' : '—') + ' · Ad Library: ' + esc(({ checked: 'шалгасан', down: 'унтарсан — FB хайлтаар', unknown: '—' })[dm.mn_adlib] || dm.mn_adlib || '—') + ' · FB хайлт ' + n(dm.mn_queries) + (dm.mn_why ? '<br><small>' + esc(dm.mn_why) + '</small>' : '') + '</span>'
           + '<i>Хүсэл</i><span>' + (has(ds.score) ? '<b>' + n(ds.score) + '/10</b> ' : '—') + (ds.why ? esc(ds.why) : '') + '</span>'
           + '<i>Эрэлт</i><span>' + (has(dm.signals_n) ? '<b>' + n(dm.signals_n) + '/3</b> дохио' : '—') + ' <small>(үзэлт ≥100K · 7 хоногт ≥100 зарагдсан · ≥3 креатор; ≥2 хэрэгтэй)</small></span>'
           + '<i>Зах зээл</i><span>' + (has(dm.market_45d) ? '<b>~' + n(dm.market_45d) + ' ш / 45 хоног</b> (судлаачийн таамаг, зорилт ' + n(dm.cap_min || 100) + ')' : '—') + (dm.market_basis ? '<br><small>' + esc(dm.market_basis) + '</small>' : '') + '</span>'
           + (dm.score ? '<i>Win шалгуур</i><span>' + [['pain','асуудал'],['pride','бахархал'],['use','хэрэглээ'],['special','шинэлэг'],['look','үнэтэй харагдах']].map((k) => { const v = (dm.score[k[0]] || {}); return has(v.v) ? '<b title="' + esc(v.why || '') + '">' + k[1] + ' ' + n(v.v) + '</b>' : ''; }).filter(Boolean).join(' · ') + '</span>' : '')
           + (A(dm.real_videos).length ? '<i>Бодит бичлэг</i><span>' + A(dm.real_videos).slice(0, 3).map((v) => url(v.url) ? '<a href="' + esc(url(v.url)) + '" target="_blank" rel="noopener">' + esc(v.creator || 'бичлэг') + ' ↗</a>' : '').join(' · ') + '</span>' : '')
-          + '<i>Улирал</i><span>' + (A(dm.season_tags).length ? esc([...new Set(A(dm.season_tags).map(sname))].join(', ')) + ' · ' : '') + (dm.season_now_ok === true ? '<b style="color:var(--good)">одоо зарах цаг</b>' : dm.season_now_ok === false ? '<b style="color:var(--warn)">одоо биш</b>' : '—') + (dm.season_note ? '<br><small>' + esc(dm.season_note) + '</small>' : '') + '</span></div></div>');
+          + '<i>Улирал</i><span>' + (A(dm.season_tags).length ? esc([...new Set(A(dm.season_tags).map(sname))].join(', ')) + ' · ' : '') + (dm.season_now_ok === true ? '<b style="color:var(--good)">одоо зарах цаг</b>' : dm.season_now_ok === false ? '<b style="color:var(--warn)">одоо биш</b>' : '—') + (dm.season_note ? '<br><small>' + esc(dm.season_note) + '</small>' : '') + '</span></div></details>');
       }
       const links = [[m.offer, '1688 нийлүүлэгч'], [z.video_url || z.src_url || w.src_url, z.wf ? 'TikTok бичлэг' : 'EchoTik / эх үүсвэр'], [z.product_url, 'TikTok Shop / EchoTik']].concat(ev.map((e) => [e.url, String(e.what || '').split(/[(—;]/)[0].slice(0, 40)]));
       const seen = {};
@@ -382,10 +386,11 @@ function renderWin(DATA, QUERY) {
     hd('Түүх');
     o('<details><summary>Claude-ийн хассан ' + A(d.rejected_by_claude).length + ' — яагаад</summary>' + (A(d.rejected_by_claude).length ? A(d.rejected_by_claude).map((w) => '<div class="ln"><b>' + esc(w.product) + '</b> <small>' + esc(ub(w.at)) + '</small><br><small>' + esc(w.risks || '') + '</small></div>').join('') : '<div class="rk">Одоохондоо алга.</div>') + '</details>');
     o('<details><summary>Таны сүүлийн шийдвэрүүд (' + D.length + ')</summary>' + (D.length ? D.map((w) => '<div class="ln">' + (w.owner_decision === 'approve' ? '✓ ' : '✕ ') + '<b>' + esc(w.product) + '</b> <small>' + esc(ub(w.owner_at)) + (w.owner_reason ? ' · ' + esc(w.owner_reason) : '') + (w.test_note ? ' · ' + esc(w.test_note) : '') + '</small></div>').join('') : '<div class="rk">Одоохондоо алга.</div>') + '</details>');
-    o('<details><summary>Тоо: хайгч/судлаач ' + F.length + ' ажиллагаа · картууд ' + n(C.all) + ' · таны сэтгэл ханамж ' + (has(S.pct) ? S.pct + '%' : '—') + '</summary><div class="rk">Таалагдсан ' + n(C.owner_ok) + ' · хаагдсан ' + n(C.closed) + ' · зорилт ' + n(S.target) + '% (одоо ~' + n(S.baseline) + '%)</div></details>');
   } else {
     // САЙЖРУУЛАЛТ
-    o('<div class="vd"><b>Win бараа олох системийн засварын бүртгэл.</b> Таны «Хасах» шалтгаан бүр ба Claude-ийн өдөр тутмын дүгнэлт энд нэг мөр болж орно. Зорилт: таны сэтгэл ханамж ' + n(S.baseline) + '% → ' + n(S.target) + '%.</div>');
+    /* WP4 (12/29): «Засварууд» = таны хэлээр нэг мөр (win_improve.plain); батлагдсан эсэхийг шалгах өдрөөр нь харуулна */
+    const okI = (x) => /^\s*баталсан/i.test(x.result || ''), badI = (x) => x.status === 'rejected' || /^\s*(ялгарсангүй|батлагдаагүй|буцаасан)/i.test(x.result || ''), nOk = I.filter(okI).length, nW = I.filter((x) => !okI(x) && !badI(x) && x.review_on).length;
+    o('<div class="vd"><b>Сүүлийн 2 долоо хоногийн ' + I.length + ' засвар:</b> ' + nOk + ' нь үр дүнгээрээ батлагдсан, ' + nW + ' нь шалгах өдрөө хүлээж байна.</div>');
     /* RX (12/24): бараа олох сувгууд — d.lane = tw_lane(): суваг бүр шүүлтүүрээр хэдэн хувь давсан; FastMoss-ыг орлох шалгуур */
     const LN = d.lane || {}, LL = A(LN.lanes), EX = LN.exit || {};
     if (LL.length) {
@@ -397,12 +402,13 @@ function renderWin(DATA, QUERY) {
           + chk(n(EX.deep_done) >= n(EX.need_deep), 'Гүн үзсэн ' + n(EX.deep_done) + ' / ' + n(EX.need_deep)) + chk(n(EX.ready) >= n(EX.need_ready), 'Давсан ' + n(EX.ready) + ' / ' + n(EX.need_ready))
           + chk(n(EX.ready) > 0 && n(EX.ready_pct) >= n(EX.fm_ready_pct), 'Хувь ' + dp(EX.ready_pct) + ', FastMoss ' + dp(EX.fm_ready_pct)) + chk(n(EX.runs) > 0 && n(EX.runs_ok) >= 0.8 * n(EX.runs), 'Бүрэн ажиллагаа ' + n(EX.runs_ok) + ' / ' + n(EX.runs)) + '</div>' : '') + '</div>');
     }
-    o('<div class="g2"><div class="cd"><h3>Засварууд</h3>' + (I.length ? I.map((x) => '<div class="ln">' + (x.status === 'done' ? '✓ ' : x.status === 'rejected' ? '✕ ' : '• ') + esc(x.line) + ' <small>' + esc(ub(x.at)) + ' · ' + esc(x.source || '') + '</small></div>').join('') : '<div class="rk">Одоохондоо алга.</div>') + '</div>');
+    const imd = (s) => String(s || '').slice(5, 10).replace('-', '/');
+    o('<div class="g2"><div class="cd"><h3>Засварууд</h3>' + (I.length ? I.map((x) => '<div class="ln imp"><span>' + esc(x.line) + ' <small>' + esc(ub(x.at).slice(0, 5)) + '</small></span>' + (okI(x) ? '<span class="chp g">Батлагдсан</span>' : badI(x) ? '<span class="chp r">Нэмэр болоогүй</span>' : x.review_on ? '<span class="chp">' + esc(imd(x.review_on)) + '-нд шалгана</span>' : '<span class="chp">Хийсэн</span>') + '</div>').join('') : '<div class="rk">Одоохондоо алга.</div>') + '</div>');
     o('<div class="cd"><h3>Хайгч, судлаачийн сүүлийн ажиллагаа</h3>' + (F.length ? F.map((f) => '<div class="ln"><b>' + esc(f.task === 'search' ? 'Хайгч' : 'Судлаач') + '</b> <small>' + esc(ub(f.at)) + ' · ' + (has(f.min) ? n(f.min).toFixed(0) + ' мин' : '') + (has(f.evidence) ? ' · нотолгоо ' + n(f.evidence) : '') + (has(f.reels) ? ' · reel ' + n(f.reels) : '') + '</small>'
       + (A(f.walls).length ? '<br><small style="color:var(--crit)">Хаалт: ' + A(f.walls).slice(0, 3).map(esc).join(' · ') + '</small>' : '') + '</div>').join('') : '<div class="rk">Алга.</div>') + '</div></div>');
   }
   // Claude-ийн санах ой (хоёр табад)
-  o('<details' + (tab === 'improve' ? ' open' : '') + '><summary>Claude-ийн ажлын санах ой (сүүлийн ' + W.length + ')</summary>' + (W.length ? W.map((l) => '<div class="ln"><b>' + esc(ub(l.at)) + ' · ' + esc(l.run) + (l.page ? ' · ' + esc(l.page) : '') + '</b>'
+  o('<details><summary>Claude-ийн ажлын тэмдэглэл, сүүлийн ' + W.length + '</summary>' + (W.length ? W.map((l) => '<div class="ln"><b>' + esc(ub(l.at)) + ' · ' + esc(l.run) + (l.page ? ' · ' + esc(l.page) : '') + '</b>'
     + (list(l.done).length ? '<br><small>Хийсэн: ' + list(l.done).map(esc).join(' · ') + '</small>' : '')
     + (list(l.next).length ? '<br><small>Дараа: ' + list(l.next).map(esc).join(' · ') + '</small>' : '')
     + (list(l.open).length ? '<br><small style="color:var(--warn)">Таны оролцоо: ' + list(l.open).map(esc).join(' · ') + '</small>' : '') + '</div>').join('') : '<div class="rk">Claude-ийн анхны ажиллагаа хараахан болоогүй.</div>') + '</details>');
@@ -417,6 +423,8 @@ function renderWin(DATA, QUERY) {
     + 'if(d==="reject"&&r.length<3){msg.textContent="Хасах шалтгаанаа бичнэ үү";inp.focus();return;}'
     + 'dec.querySelectorAll(".bt").forEach(function(x){x.disabled=true});msg.textContent="Хадгалж байна…";'
     + '(window.ssRpc?window.ssRpc("win_owner_decide",{id:Number(sec.getAttribute("data-id")),decision:d,reason:r}):Promise.reject(new Error("rpc"))).then(function(){msg.textContent=d==="approve"?"✓ Батлагдлаа — тест үүсч, «Тест явц»-д гарна":"✕ Хасагдлаа — шалтгаанаас систем сурна";sec.style.opacity=".55"}).catch(function(e){msg.textContent="Алдаа: "+e.message;dec.querySelectorAll(".bt").forEach(function(x){x.disabled=false})});});});})();</script>');
+  /* WP4: хугацаа нь дууссан зураг хоосон дөрвөлжин болж үлдэхгүй */
+  o('<script>(function(){function ph(i){var t=i.closest(".top"),s=document.createElement("div");s.className=t?"noimg":"wph";s.textContent=t?"зураг алга":"зураг";if(i.parentNode)i.replaceWith(s)}function bad(i){return i.complete&&!i.naturalWidth}document.querySelectorAll(".wn .top img,.wn .mn img").forEach(function(i){i.addEventListener("error",function(){ph(i)},{once:true});if(bad(i))ph(i)})})();</script>');
   /* RX: багцын «Хуулах» — зөвхөн төхөөрөмжийн санах ойд хуулна, серверт юу ч бичихгүй */
   o('<script>(function(){document.querySelectorAll(".pkc").forEach(function(b){b.addEventListener("click",function(){var t=b.closest(".pkb").querySelector(".pkt").textContent;function ok(){b.textContent="✓ Хуулсан";setTimeout(function(){b.textContent="Хуулах"},1800)}function old(){var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{if(document.execCommand("copy"))ok();else b.textContent="Хуулж чадсангүй"}catch(e){b.textContent="Хуулж чадсангүй"}a.remove()}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,old)}else{old()}})})})();</script>');
   /* WF1: үнэ засах — ssRpc('wf_price_set') (түлхүүрийг сервер шалгана; доод үнээс доош, таазаас дээш шалтгаангүй бол сервер татгалзана) */
