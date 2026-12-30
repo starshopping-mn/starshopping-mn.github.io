@@ -720,7 +720,7 @@ const PREORDER_NOTE =
 const PREORDER_CANCEL =
   "Хүлээх хугацаа таалагдахгүй бол дуудлагаар цуцалж болно — урьдчилгаа байхгүй.";
 const leadTimeOf = (p) =>
-  isPreorder(p) ? NEXT_STEP_WHEN : String((p && p.leadTime) || "").trim() || DEFAULT_LEAD_TIME;
+  isPreorder(p) ? NEXT_STEP_WHEN : shipHold(p) ? `${shipHold(p).day} 12 цагаас хойш` /* NYB1 */ : String((p && p.leadTime) || "").trim() || DEFAULT_LEAD_TIME;
 const leadNoteOf = (p) =>
   isPreorder(p) ? NEXT_STEP_NOTE : String((p && p.leadNote) || "").trim() || DEFAULT_LEAD_NOTE;
 
@@ -783,7 +783,8 @@ function stockBadge(slug) {
   if (left === null) return "";
   if (left === 0) return `<span class="tag tag--out">Дууссан</span>`;
   if (left <= 10) return `<span class="tag tag--soft">Үлдсэн ${left}ш</span>`; /* WF: ≤10 (эзэн 12/10) */
-  return `<span class="tag tag--soft">24 цагт хүргэнэ</span>`;
+  const hold = shipHold(item); // NYB1
+  return `<span class="tag tag--soft">${hold ? esc(hold.day) + " хүргэнэ" : "24 цагт хүргэнэ"}</span>`;
 }
 
 /* Assets shipped with the site that also exist as WebP. The sheet stores the
@@ -923,8 +924,24 @@ function saleBarHtml(p) {
       <span class="salebar__clk"><b data-k="d">00</b>ө <b data-k="h">00</b>:<b data-k="m">00</b>:<b data-k="s">00</b></span>
     </div>`;   // ME (11/29): 1 мөр — машин сонгогч дээш
 }
+/* NYB1 (2026-12-30, эзэн 12:08): хүргэлт ажиллахгүй өдрийн зурвас — хямдралын зурвастай ижил загвар, ижил байрлал.
+   Өгөгдөл: web_products.ship_note (DB: nx_off_days). Ердийн өдөр null тул зурвас гарахгүй, бусад бичвэр ч хэвээр.
+   iso = дараагийн хүргэлтийн өдөр; тэр өдөр болмогц хөтчид хадгалсан хуучин хуулбараас ч өөрөө алга болно. */
+function shipHold(p) {
+  const n = p && !isPreorder(p) ? p.shipNote : null;
+  if (!n || !n.day || !/^\d{4}-\d{2}-\d{2}$/.test(String(n.iso || ""))) return null;
+  return Date.now() < Date.parse(`${n.iso}T00:00:00+08:00`) ? n : null;
+}
+function shipBarHtml(p) {
+  const n = shipHold(p);
+  if (!n) return "";
+  return `<div class="salebar salebar--slim salebar--ship" role="note">
+      <span class="salebar__pct">🚚 ${esc(n.title || "Амралтын өдөр")}</span>
+      <span class="salebar__mid">Захиалга <b>${esc(n.day)}</b> хүргэлтэд гарна</span>
+    </div>`;
+}
 function startSaleBar(root) {
-  const bar = root && root.querySelector(".salebar");
+  const bar = root && root.querySelector(".salebar[data-until]"); // NYB1: хүргэлтийн зурвас цаггүй
   if (!bar) return;
   const end = new Date(bar.dataset.until).getTime();
   const pad = (n) => String(n).padStart(2, "0");
@@ -2849,15 +2866,15 @@ function renderProduct(slug) {
   /* ---- info + options ---- */
   const right = document.createElement("div");
   right.className = "pdp4__info";
-  const fastHtml = !isPreorder(p) && stockLeft !== null && stockLeft > 0 ? `<p class="fastline">${esc(FAST_LINE)}</p>` : "";
+  const fastHtml = !shipHold(p) /* NYB1 */ && !isPreorder(p) && stockLeft !== null && stockLeft > 0 ? `<p class="fastline">${esc(FAST_LINE)}</p>` : "";
   right.innerHTML = `
     ${showsWait(p) ? `<p class="preline">${esc(preorderLabel(p))}</p><p class="precancel">${esc(PREORDER_CANCEL)}</p>` : ""}
     ${low ? "" : fastHtml}
     ${!isPreorder(p) && stockLeft !== null && stockLeft > 0 && stockLeft <= 5 ? `<p class="stockline">Үлдсэн ${stockLeft} ширхэг</p>` : ""}
 
-    ${low ? "" : saleBarHtml(p)}
+    ${low ? "" : shipBarHtml(p) + saleBarHtml(p)}
     ${dl ? `<div class="carbox" id="carBox"></div>` : ""}
-    ${low ? fastHtml + saleBarHtml(p) : ""}
+    ${low ? fastHtml + shipBarHtml(p) + saleBarHtml(p) : ""}
     ${colors.length && picOpts ? `<div class="opt opt--pic"><span class="opt__label">Өнгө <b id="colorName">${esc(colors[0])}</b> <span class="opt__n">${colors.length} сонголт</span></span>
       <div class="opt__row opt__row--pic" data-opt="color">
         ${colors.map((c, i) => `<button class="chip chip--pic${i === 0 ? " is-active" : ""}" data-i="${i}" title="${esc(c)}"><img src="${esc(thumbOf(colorImgs[i]))}" alt="${esc(c)}" loading="lazy" decoding="async"><span>${esc(c)}</span></button>`).join("")}
@@ -2937,7 +2954,7 @@ function renderProduct(slug) {
     <section class="pdp4__steps">
       <h2 class="pdp4__h">Яаж явагддаг вэ</h2>
       <div class="pdp4__step"><i>1</i><div><b>Утасны дугаараа үлдээнэ</b><span>30 секунд. Дараагийн алхамд хаяг.</span></div></div>
-      <div class="pdp4__step"><i>2</i><div><b>${isPreorder(p) ? "Бид залгаж баталгаажуулна" : "Баталгаажуулна"}</b><span>${isPreorder(p) ? esc(leadTime) : "нөөцтэй бол шууд маргаашийн хүргэлтэд"}</span></div></div>
+      <div class="pdp4__step"><i>2</i><div><b>${isPreorder(p) ? "Бид залгаж баталгаажуулна" : "Баталгаажуулна"}</b><span>${isPreorder(p) ? esc(leadTime) : (shipHold(p) ? esc(`нөөцтэй бол ${shipHold(p).day} хүргэлтэд гарна`) : "нөөцтэй бол шууд маргаашийн хүргэлтэд")}</span></div></div>
       <div class="pdp4__step"><i>3</i><div><b>Хүлээж аваад төлнө</b><span>${isPreorder(p) ? "хүргэгдэхэд · бэлэн эсвэл шилжүүлэг" : "өглөө 08:00–12:00 · бэлэн эсвэл шилжүүлэг"}</span></div></div>
     </section>
 
@@ -5114,6 +5131,7 @@ function fromSupabase(rows, base) {
       discount: null,
       compareAt: cmp > price ? cmp : null,
       saleUntil: cmp > price && r.sale_until ? r.sale_until : null,   // MD: хямдрал дуусах цаг
+      shipNote: r.ship_note && typeof r.ship_note === "object" ? r.ship_note : null,   // NYB1: Nexpress ажиллахгүй өдөр (ердийн өдөр null)
       images: images.length ? images : listOf(was.images),
       featured: !!r.featured,
       maxPerOrder: Number(r.max_per_order) > 0 ? Number(r.max_per_order) : null,

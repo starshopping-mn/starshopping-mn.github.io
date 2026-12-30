@@ -1298,6 +1298,11 @@ body { letter-spacing: -0.01em; }
 .salebar--slim .salebar__mid s { color:rgba(255,255,255,.5); }
 .salebar--slim .salebar__clk { margin-left:auto; font-family:var(--font-display); font-variant-numeric:tabular-nums; font-size:.95rem; white-space:nowrap; }
 .salebar--slim .salebar__clk b { font-weight:700; }
+/* NYB1 (2026-12-30): хүргэлт ажиллахгүй өдрийн зурвас — хямдралынхтай ижил, урт бичвэр 2 мөр болж болно */
+.salebar--ship { flex-wrap: wrap; row-gap: .35rem; }
+.salebar--ship .salebar__pct { white-space: nowrap; }
+.salebar--ship .salebar__mid { white-space: normal; overflow: visible; }
+.salebar--ship .salebar__mid b { color: #fff; white-space: nowrap; }
 
 /* ==========================================================================
    RG · «уур амьсгал» блок (2026-12-04) — гэрлийн бараанд захиалгын доорх харанхуй тайз.
