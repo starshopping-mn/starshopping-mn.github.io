@@ -130,7 +130,7 @@
           "image": "https://starshopping.mn/img/hantaaz-1-1200.webp",
           "price": null,
           "sku_id": "halaaguurtai-hantaaz-har-l",
-          "on_hand": 13,
+          "on_hand": 12,
           "in_stock": true
         },
         {
@@ -166,7 +166,7 @@
           "image": "https://starshopping.mn/img/hantaaz-1-1200.webp",
           "price": null,
           "sku_id": "halaaguurtai-hantaaz-har-4xl",
-          "on_hand": 12,
+          "on_hand": 11,
           "in_stock": true
         }
       ]
@@ -240,7 +240,7 @@
           "image": null,
           "price": null,
           "sku_id": "rgb-gerel-120",
-          "on_hand": 49,
+          "on_hand": 48,
           "in_stock": true
         }
       ],
@@ -322,7 +322,7 @@
           "image": "https://starshopping.mn/img/dl-t2-1200.webp",
           "price": 72000,
           "sku_id": "door-light-toyota-od",
-          "on_hand": 6,
+          "on_hand": 5,
           "in_stock": true
         },
         {
@@ -331,7 +331,7 @@
           "image": "https://starshopping.mn/img/dl-t3-1200.webp",
           "price": 72000,
           "sku_id": "door-light-toyota-zuraas",
-          "on_hand": 10,
+          "on_hand": 11,
           "in_stock": true
         },
         {
@@ -367,7 +367,7 @@
           "image": "https://starshopping.mn/img/dl-l3-1200.webp",
           "price": 72000,
           "sku_id": "door-light-lexus-sum",
-          "on_hand": 8,
+          "on_hand": 7,
           "in_stock": true
         },
         {
@@ -394,8 +394,8 @@
           "image": "https://starshopping.mn/img/dl-c1-1200.webp",
           "price": null,
           "sku_id": "door-light-crown",
-          "on_hand": 0,
-          "in_stock": false
+          "on_hand": 2,
+          "in_stock": true
         }
       ],
       "colors": [
@@ -425,9 +425,9 @@
   "bundles": [],
   "reviews": [],
   "stock": {
-    "Halaaguurtai-hantaaz": 139,
-    "rgb-bulangiin-gerel": 53,
-    "rs5-togloomyn-konsol": 4,
-    "mashiny-haalganii-gerel": 84
+    "Halaaguurtai-hantaaz": 137,
+    "rgb-bulangiin-gerel": 52,
+    "rs5-togloomyn-konsol": 5,
+    "mashiny-haalganii-gerel": 82
   }
 }
