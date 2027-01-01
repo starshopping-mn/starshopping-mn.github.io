@@ -139,7 +139,7 @@
           "image": "https://starshopping.mn/img/hantaaz-1-1200.webp",
           "price": null,
           "sku_id": "halaaguurtai-hantaaz-har-xl",
-          "on_hand": 22,
+          "on_hand": 20,
           "in_stock": true
         },
         {
@@ -425,7 +425,7 @@
   "bundles": [],
   "reviews": [],
   "stock": {
-    "Halaaguurtai-hantaaz": 114,
+    "Halaaguurtai-hantaaz": 112,
     "rgb-bulangiin-gerel": 49,
     "rs5-togloomyn-konsol": 0,
     "mashiny-haalganii-gerel": 63
