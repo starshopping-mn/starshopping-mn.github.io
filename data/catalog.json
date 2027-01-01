@@ -331,7 +331,7 @@
           "image": "https://starshopping.mn/img/dl-t3-1200.webp",
           "price": 72000,
           "sku_id": "door-light-toyota-zuraas",
-          "on_hand": 7,
+          "on_hand": 6,
           "in_stock": true
         },
         {
@@ -340,7 +340,7 @@
           "image": "https://starshopping.mn/img/dl-c2-1200.webp",
           "price": 72000,
           "sku_id": "door-light-crown-od",
-          "on_hand": 22,
+          "on_hand": 21,
           "in_stock": true
         },
         {
@@ -428,6 +428,6 @@
     "Halaaguurtai-hantaaz": 112,
     "rgb-bulangiin-gerel": 49,
     "rs5-togloomyn-konsol": 0,
-    "mashiny-haalganii-gerel": 63
+    "mashiny-haalganii-gerel": 61
   }
 }
