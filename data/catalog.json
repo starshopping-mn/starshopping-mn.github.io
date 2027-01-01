@@ -148,7 +148,7 @@
           "image": "https://starshopping.mn/img/hantaaz-1-1200.webp",
           "price": null,
           "sku_id": "halaaguurtai-hantaaz-har-2xl",
-          "on_hand": 43,
+          "on_hand": 41,
           "in_stock": true
         },
         {
@@ -157,7 +157,7 @@
           "image": "https://starshopping.mn/img/hantaaz-1-1200.webp",
           "price": null,
           "sku_id": "halaaguurtai-hantaaz-har-3xl",
-          "on_hand": 16,
+          "on_hand": 15,
           "in_stock": true
         },
         {
@@ -166,7 +166,7 @@
           "image": "https://starshopping.mn/img/hantaaz-1-1200.webp",
           "price": null,
           "sku_id": "halaaguurtai-hantaaz-har-4xl",
-          "on_hand": 9,
+          "on_hand": 8,
           "in_stock": true
         }
       ]
@@ -425,7 +425,7 @@
   "bundles": [],
   "reviews": [],
   "stock": {
-    "Halaaguurtai-hantaaz": 118,
+    "Halaaguurtai-hantaaz": 114,
     "rgb-bulangiin-gerel": 49,
     "rs5-togloomyn-konsol": 0,
     "mashiny-haalganii-gerel": 63
