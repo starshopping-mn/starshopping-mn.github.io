@@ -148,7 +148,7 @@
           "image": "https://starshopping.mn/img/hantaaz-1-1200.webp",
           "price": null,
           "sku_id": "halaaguurtai-hantaaz-har-2xl",
-          "on_hand": 41,
+          "on_hand": 38,
           "in_stock": true
         },
         {
@@ -240,7 +240,7 @@
           "image": null,
           "price": null,
           "sku_id": "rgb-gerel-120",
-          "on_hand": 49,
+          "on_hand": 47,
           "in_stock": true
         }
       ],
@@ -252,8 +252,8 @@
       "slug": "rs5-togloomyn-konsol",
       "product_id": "61272294-5190-44c2-982f-ef1897cf02d2",
       "category": "togloom",
-      "name": "RS5 тоглоомын консол · 128GB",
-      "desc": "ТВ-д залгадаг тоглоомын консол\n★ 🎮 40,000 тоглоом — 128GB карттай: Денди, Сега, Аркад, Super Nintendo, N64, PSP зэрэг 30 гаруй төрлийн консолын тоглоом нэг дор\n★ 🔥 Онцлох тоглоом — GTA Vice City Stories, GTA Chinatown Wars, God of War, Mortal Kombat, Street Fighter II, Metal Slug\n👥 Утасгүй 2 джойстик — 2 хүн зэрэг тоглоно, 10 м хүртэл зайнаас\n📺 ТВ-д залгаад л тоглоно — HDMI-аар залгана, интернет, тохиргоо хэрэггүй\n💾 Хадгалж тоглоно — тоглоом хайх, дуртайдаа нэмэх, хадгалаад дараа нь яг тэндээсээ үргэлжлүүлэх цэстэй\n🕹 Денди, Сега — Super Mario, Contra, Танк, Tetris, Double Dragon, Sonic, Mortal Kombat, Aladdin\nАркад — Street Fighter II, Metal Slug 1–5, King of Fighters 94–2003, Final Fight, Cadillacs & Dinosaurs\n3D тоглоом — N64: Super Mario 64, Mario Kart 64, Super Smash Bros · PSP: God of War, GTA Vice City Stories\nБүтэн консол — жижиг «стик» биш, тавиур дээр босоо зогсоно\nХайрцагт — консол, 2 джойстик, USB хүлээн авагч, HDMI ба Type-C кабель, цахилгааны адаптер, 128GB карт, заавар\nДжойстик — AAA зайгаар ажиллана\nБэлэгт — Шинэ жил, Цагаан сар, гэр бүлийн бэлэгт тохиромжтой",
+      "name": "RS5 ретро консол · 128GB",
+      "desc": "Денди, Сега, аркад. PS5 биш\n★ 🎮 40,000 ретро тоглоом — Денди, Сега, аркад, Super Nintendo, N64, PSP зэрэг 30 гаруй төрлийн консолын тоглоом 128GB картад бэлэн суусан\n★ 👥 2 гараар тоглох заавар — 2 хүний тоглоом нээгээд 2 дахь гарын START, араас нь SELECT дарна. 2 дахь тоглогч орж ирнэ\n🕹 PS5 биш, ретро консол — PS4, PS5-ын тоглоом ажиллахгүй. Дүрс нь хуучны тоглоомын график, HD 720p\n🔋 Гар нь AAA зайтай — утасгүй 2 гар, 10 м хүртэл зайнаас. Зай дагалдахгүй, өөрөө авна\n📺 ТВ-д залгаад л тоглоно — HDMI-аар залгана, интернет, тохиргоо хэрэггүй\n💾 Хадгалж тоглоно — тоглоом хайх, дуртайдаа нэмэх, хадгалаад дараа нь яг тэндээсээ үргэлжлүүлнэ\n2 хүний тоглоом — Street Fighter, King of Fighters, Mortal Kombat, Contra, Танк, Double Dragon, Metal Slug, Mario Kart 64\n1 хүний тоглоом — Tekken, GTA Vice City Stories, God of War (PSP хувилбар)\nДенди, Сега — Super Mario, Contra, Танк, Tetris, Double Dragon, Sonic, Mortal Kombat, Aladdin\nАркад — Street Fighter II, Metal Slug 1–5, King of Fighters 94–2003, Final Fight, Cadillacs & Dinosaurs\nГараа холбох — жижиг USB-г консолд залгана (1 USB 2 гарт хүрнэ), 2 гарт AAA зай хийгээд консолоо асаана. Гарууд өөрөө холбогдоно\nХайрцагт — консол, 2 гар, USB хүлээн авагч, HDMI ба Type-C кабель, цахилгааны адаптер, 128GB карт, заавар\nБэлэгт — Цагаан сар, төрсөн өдөр, гэр бүлийн бэлэгт тохиромжтой",
       "price": 180000,
       "discount": null,
       "compareAt": null,
@@ -279,8 +279,8 @@
           "image": null,
           "price": null,
           "sku_id": "rs5-128gb",
-          "on_hand": 0,
-          "in_stock": false
+          "on_hand": 2,
+          "in_stock": true
         }
       ],
       "colors": [
@@ -293,7 +293,7 @@
       "category": "avto",
       "name": "Машины хаалганы LED гэрэл · лого бүхий (1 хос)",
       "desc": "Таны машины лого бүхий тусгай загвартай LED гэрэл (Од, Зураас, Ралли, Сум загвар) — урд хаалганы доод гэрлийн оронд залгаж солино\n1 хос = урд 2 хаалганд\nХаалга нээхэд шороон дээр машины лого бүхий загвар тусна\nЗөвхөн үйлдвэрийн доод гэрэл нь асдаг машинд тохирно\nТохирох эсэхийг машиныхаа марк, загвар, оноор шалгана\nБрэнд бүрт 3 загвар — Toyota: Далавч · Од · Зураас · Crown: Далавч · Од · Ралли · Lexus: Далавч · Ралли · Сум",
-      "price": 79000,
+      "price": 72000,
       "discount": null,
       "compareAt": null,
       "images": [
@@ -322,7 +322,7 @@
           "image": "https://starshopping.mn/img/dl-t2-1200.webp",
           "price": 72000,
           "sku_id": "door-light-toyota-od",
-          "on_hand": 3,
+          "on_hand": 2,
           "in_stock": true
         },
         {
@@ -331,7 +331,7 @@
           "image": "https://starshopping.mn/img/dl-t3-1200.webp",
           "price": 72000,
           "sku_id": "door-light-toyota-zuraas",
-          "on_hand": 6,
+          "on_hand": 4,
           "in_stock": true
         },
         {
@@ -374,7 +374,7 @@
           "size": null,
           "color": "Lexus · Далавч",
           "image": "https://starshopping.mn/img/dl-l1-1200.webp",
-          "price": null,
+          "price": 79000,
           "sku_id": "door-light-lexus",
           "on_hand": 0,
           "in_stock": false
@@ -383,7 +383,7 @@
           "size": null,
           "color": "Toyota · Далавч",
           "image": "https://starshopping.mn/img/dl-t1-1200.webp",
-          "price": null,
+          "price": 79000,
           "sku_id": "door-light-toyota",
           "on_hand": 0,
           "in_stock": false
@@ -392,7 +392,7 @@
           "size": null,
           "color": "Crown · Далавч",
           "image": "https://starshopping.mn/img/dl-c1-1200.webp",
-          "price": null,
+          "price": 79000,
           "sku_id": "door-light-crown",
           "on_hand": 0,
           "in_stock": false
@@ -425,9 +425,9 @@
   "bundles": [],
   "reviews": [],
   "stock": {
-    "Halaaguurtai-hantaaz": 111,
-    "rgb-bulangiin-gerel": 49,
-    "rs5-togloomyn-konsol": 0,
-    "mashiny-haalganii-gerel": 60
+    "Halaaguurtai-hantaaz": 108,
+    "rgb-bulangiin-gerel": 47,
+    "rs5-togloomyn-konsol": 2,
+    "mashiny-haalganii-gerel": 57
   }
 }
