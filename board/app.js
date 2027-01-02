@@ -40,7 +40,7 @@ function ssNav(on, themeQ) {
   var GLASS = !!(window.ssGlass && window.ssGlass.on(q));   /* GX (12-16): шилэн загвар (glass.js); «Хуучин загвар» сонгосон эсвэл glass.js ачаалагдаагүй бол хуучнаараа */
   var VIEWS = {
     home:     GLASS /* GX (12-16): шилэн нүүр; хуучин 3D нүүр = ?view=board */
-      ? { data: 'board', extra: { orders2: 'orders2', money_m: { view: 'money', range: 'month' }, outlook: 'outlook', nx: 'nxsettle', needs: 'needs', ai: 'ai' /* AI1 */ }, render: 'renderHome' }
+      ? { data: 'board', extra: { orders2: 'orders2', money_m: { view: 'money', range: 'month' }, outlook: 'outlook', nx: 'nxsettle', needs: 'needs', ai: 'ai' /* AI1 */ }, age: 120 /* HW1 */, render: 'renderHome' }
       : { data: 'board',    extra: { funnel_ads: 'funnel', meta: 'meta', adsctl: 'adsctl', budget: 'budget', money_m: { view: 'money', range: 'month' }, money_a: { view: 'money', range: 'all', lite: 1 }, rep_m: { view: 'report', range: 'month' }, sat: 'sat', output: 'output', outlook: 'outlook', nx: 'nxsettle', needs: 'needs' /* NY */ }, render: 'renderBoard' },  // НҮҮР: системийн зураглал (3D, бүх мэдээлэл нэг дор) — эзний шийдвэр 10-03
     research: { data: 'research', extra: {}, render: 'renderResearch' },
     board:    { data: 'board',    extra: { funnel_ads: 'funnel', meta: 'meta', adsctl: 'adsctl', budget: 'budget', money_m: { view: 'money', range: 'month' }, money_a: { view: 'money', range: 'all', lite: 1 }, rep_m: { view: 'report', range: 'month' }, sat: 'sat', output: 'output', outlook: 'outlook', nx: 'nxsettle', needs: 'needs' /* NY */ }, render: 'renderBoard' },  // блок BC: бараа × зар маягт
@@ -152,7 +152,7 @@ function ssNav(on, themeQ) {
      эсвэл яг одоо бодогдож буйг нь хуваалц · хоосон = ЗААВАЛ шинээр бод (товч дарсны дараа). Бичилт хийсэн бол түүнээс хойшхыг л «шинэ» гэж тооцно. */
   var WKEY = 'ss_board_wrote';
   function wrote() { try { localStorage.setItem(WKEY, String(Date.now())); } catch (e) { /* private */ } }
-  function okAge() { var w = 0; try { w = +localStorage.getItem(WKEY) || 0; } catch (e) { w = Date.now(); } return Math.max(0, Math.min(45, Math.floor((Date.now() - w) / 1000) - 2)); }
+  function okAge() { var w = 0; try { w = +localStorage.getItem(WKEY) || 0; } catch (e) { w = Date.now(); } return Math.max(0, Math.min(V.age || 45, Math.floor((Date.now() - w) / 1000) - 2)); }
   (function () {   /* самбараас хийсэн бичилт бүрийг тэмдэглэнэ: эхлэх, дуусах үед */
     var f = window.fetch, READ = /\/rpc\/(board_read|board_err|board_audit_save|board_order_form|office_live|office_kpi)$/;
     window.fetch = function (u, o) {
@@ -291,7 +291,10 @@ function ssNav(on, themeQ) {
      товчнууд түгжээтэй (хугацаа/горим солих, цэс, дэлгэх нь чөлөөтэй), зүүн доод буланд «Шинэчилж байна…» гэж харуулна. */
   var WARM = 'ss_board_view:' + view + (q.tab ? '.' + q.tab : '') + ':' + PQ, stale = false;   /* WP4 (12-29): таб бүр өөрийн хуулбартай — «Сайжруулалт» дарахад «Шийдвэр»-ийн хуулбар 15–20 сек гардаг байсан */
   function stash(html) { if (V.fresh) return; try { if (html.length < 2500000) sessionStorage.setItem(WARM, JSON.stringify({ t: gotAt || Date.now(), g: GV, html: html })); } catch (e) { /* зай дүүрсэн */ } }
-  function unstash() { if (V.fresh) return null; try { var c = JSON.parse(sessionStorage.getItem(WARM) || 'null'); return c && c.html && (c.g || '') === GV ? c : null; } catch (e) { return null; } }   /* GX2: өөр загвар/хувилбараар зурсан хуулбарыг хэзээ ч харуулахгүй */
+  /* HW1 (2027-01-02): эзэн «нүүр 12/30-аас хойш шинэчлэгдэхгүй». Энэ табын хуулбар хэдэн өдөр хуучин байсан ч эхэлж гардаг, шинэ тооцоо дуусахаас өмнө дахин
+     ачаалбал тооцоо эхнээсээ эхэлж, давхардан 30 сек хязгаарт тасардаг байв. Одоо 20 минутаас хуучин бол серверийн бэлэн хуулбараас (цаг тутам, board_warm) эхэлнэ;
+     хуучныг нь зөвхөн шинэ өгөгдөл огт ирэхгүй үед огноотой туузтай харуулна (any). */
+  function unstash(any) { if (V.fresh) return null; try { var c = JSON.parse(sessionStorage.getItem(WARM) || 'null'); return c && c.html && (c.g || '') === GV && (any || Date.now() - (+c.t || 0) < 12e5) ? c : null; } catch (e) { return null; } }   /* GX2: өөр загвар/хувилбараар зурсан хуулбарыг хэзээ ч харуулахгүй */
   function hhmm(t) { var d = new Date(t), h = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); return d.toDateString() === new Date().toDateString() ? h : (d.getMonth() + 1) + '/' + d.getDate() + ' ' + h; }
   function warmChip(text, bad) {
     var el = document.getElementById('ssWarm');
@@ -638,7 +641,7 @@ function ssNav(on, themeQ) {
         return setTimeout(function () { boot(attempt + 1); }, why === 'busy' ? 8000 : 1500 * (attempt + 1));
       }
       report(e && e.render ? 'render' : 'data', why);
-      var c = recall();
+      var c = recall() || unstash(true);   /* HW1 */
       if (c) {
         // сүүлд амжилттай зурсан хуудас + тууз; цаанаа 20 сек тутам дахин оролдож, амжмагц тууз өөрөө алга болно
         var at = new Date(c.t).toLocaleString('mn', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
