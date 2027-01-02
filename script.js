@@ -136,7 +136,7 @@ const loadAddressData = () => {
 /* Orders no longer go to the sheet. They are handed to the owner's intake,
    which prices them, checks stock and catches duplicates on its side; the shop
    sends who and what, shows the answer, and works nothing out itself. */
-const ORDER_INTAKE = "https://starshopping.app.n8n.cloud/webhook/order-intake";
+const ORDER_INTAKE = `${SUPABASE_URL}/rest/v1/rpc/order_intake`; /* NE13 (2026-12-28): n8n-гүй, сангийн order_intake */
 
 /* Checkout telemetry (2026-09-24). In three days 231 visitors pressed
    «Захиалах» and none sent a phone number — and nothing said where they
@@ -4097,8 +4097,8 @@ async function renderOrder() {
         ORDER_INTAKE,
         {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
+          headers: { "Content-Type": "application/json", apikey: SUPABASE_ANON, Authorization: `Bearer ${SUPABASE_ANON}` },
+          body: JSON.stringify({ p: {
             product_id: productId,
             name: name || null,
             phone,
@@ -4113,7 +4113,7 @@ async function renderOrder() {
             color: d.color || null,
             size: d.size || null,
             status: "draft",
-          }),
+          } }),
         },
         30000
       );
