@@ -139,7 +139,7 @@
           "image": "https://starshopping.mn/img/hantaaz-1-1200.webp",
           "price": null,
           "sku_id": "halaaguurtai-hantaaz-har-xl",
-          "on_hand": 19,
+          "on_hand": 18,
           "in_stock": true
         },
         {
@@ -240,7 +240,7 @@
           "image": null,
           "price": null,
           "sku_id": "rgb-gerel-120",
-          "on_hand": 49,
+          "on_hand": 48,
           "in_stock": true
         }
       ],
@@ -293,7 +293,7 @@
       "category": "avto",
       "name": "Машины хаалганы LED гэрэл · лого бүхий (1 хос)",
       "desc": "Таны машины лого бүхий тусгай загвартай LED гэрэл (Од, Зураас, Ралли, Сум загвар) — урд хаалганы доод гэрлийн оронд залгаж солино\n1 хос = урд 2 хаалганд\nХаалга нээхэд шороон дээр машины лого бүхий загвар тусна\nЗөвхөн үйлдвэрийн доод гэрэл нь асдаг машинд тохирно\nТохирох эсэхийг машиныхаа марк, загвар, оноор шалгана\nБрэнд бүрт 3 загвар — Toyota: Далавч · Од · Зураас · Crown: Далавч · Од · Ралли · Lexus: Далавч · Ралли · Сум",
-      "price": 79000,
+      "price": 72000,
       "discount": null,
       "compareAt": null,
       "images": [
@@ -331,7 +331,7 @@
           "image": "https://starshopping.mn/img/dl-t3-1200.webp",
           "price": 72000,
           "sku_id": "door-light-toyota-zuraas",
-          "on_hand": 6,
+          "on_hand": 5,
           "in_stock": true
         },
         {
@@ -374,7 +374,7 @@
           "size": null,
           "color": "Lexus · Далавч",
           "image": "https://starshopping.mn/img/dl-l1-1200.webp",
-          "price": null,
+          "price": 79000,
           "sku_id": "door-light-lexus",
           "on_hand": 0,
           "in_stock": false
@@ -383,7 +383,7 @@
           "size": null,
           "color": "Toyota · Далавч",
           "image": "https://starshopping.mn/img/dl-t1-1200.webp",
-          "price": null,
+          "price": 79000,
           "sku_id": "door-light-toyota",
           "on_hand": 0,
           "in_stock": false
@@ -392,7 +392,7 @@
           "size": null,
           "color": "Crown · Далавч",
           "image": "https://starshopping.mn/img/dl-c1-1200.webp",
-          "price": null,
+          "price": 79000,
           "sku_id": "door-light-crown",
           "on_hand": 0,
           "in_stock": false
@@ -425,9 +425,9 @@
   "bundles": [],
   "reviews": [],
   "stock": {
-    "Halaaguurtai-hantaaz": 111,
-    "rgb-bulangiin-gerel": 49,
+    "Halaaguurtai-hantaaz": 110,
+    "rgb-bulangiin-gerel": 48,
     "rs5-togloomyn-konsol": 0,
-    "mashiny-haalganii-gerel": 60
+    "mashiny-haalganii-gerel": 59
   }
 }
