@@ -161,10 +161,12 @@ function renderOrders(DATA, QUERY) {
   (() => {
     const CG = d.cguard && typeof d.cguard === 'object' && d.cguard.ok ? d.cguard : null;
     if (!CG) return;
-    if (!Array.isArray(CG.open) || !CG.open.length) {   /* NJ 12/02: үнэ дурдсан сэтгэгдэл алга үед ч хамгаалагч ажиллаж байгааг нэг мөрөөр харуулна */
+    /* NG1 01/02: сөрөг сэтгэгдэл — CG.neg (verdict attack = гүтгэлэг, автоматаар нуусан · complaint = гомдол / эргэлзээ, нуугаагүй — эзэн хариулна). CG.open = үнэ дурдсан (хуучнаараа). */
+    const NEG = Array.isArray(CG.neg) ? CG.neg : [], LEAK = Array.isArray(CG.open) ? CG.open : [];
+    if (!LEAK.length && !NEG.length) {   /* NJ 12/02: үнэ дурдсан сэтгэгдэл алга үед ч хамгаалагч ажиллаж байгааг нэг мөрөөр харуулна */
       const n7 = CG.n7 || {}, lc = CG.last_check ? new Date(CG.last_check) : null;
       const lct = lc && !isNaN(lc) ? String(lc.getMonth() + 1).padStart(2, '0') + '/' + String(lc.getDate()).padStart(2, '0') + ' ' + String(lc.getHours()).padStart(2, '0') + ':' + String(lc.getMinutes()).padStart(2, '0') : '—';
-      o('<div style="margin:8px 0 2px;font-size:12.5px;color:var(--mut)">💬 Сэтгэгдлийн хамгаалагч: 7 хоногт <b>' + (Number(n7.checked) || 0) + '</b> сэтгэгдэл шалгасан (IG ' + (Number(n7.ig) || 0) + ') · үнэ дурдсан <b>0</b> · сүүлд ' + lct + '</div>');
+      o('<div style="margin:8px 0 2px;font-size:12.5px;color:var(--mut)">💬 Сэтгэгдлийн хамгаалагч: 7 хоногт <b>' + (Number(n7.checked) || 0) + '</b> сэтгэгдэл шалгасан (IG ' + (Number(n7.ig) || 0) + ') · үнэ дурдсан <b>0</b> · сөрөг <b>0</b> · сүүлд ' + lct + '</div>');
       return;
     }
     o('<style>.cgx{border:1px solid var(--ln2);border-left:4px solid var(--crit);border-radius:12px;background:var(--s1);padding:12px 14px;margin:10px 0 4px}'
@@ -183,14 +185,21 @@ function renderOrders(DATA, QUERY) {
     const row = (x) => {
       const lnk = http(x.permalink);
       const src = (x.post_title ? '«' + esc(x.post_title) + '»' : 'Пост') + (x.ad_code ? ' · зар ' + esc(x.ad_code) : ' · органик');
-      return '<div class="cgr"><div class="cgw"><b>' + esc(x.author || 'нэр мэдэгдэхгүй') + '</b><span>' + dt2(x.at) + ' · ' + (x.channel === 'ig' ? 'Instagram' : 'Facebook') + '</span></div>'
-        + '<div class="cgt"><q>' + esc(x.message || '') + '</q><small>' + (x.hidden ? '<span class="cgs">нуусан</span>' : '<span class="cgs" style="color:var(--crit);border-color:var(--crit)">нууж чадсангүй</span>') + src + (x.why ? ' · ' + esc(x.why) : '') + '</small></div>'
-        + '<div class="cga">' + (lnk ? '<a class="cgb p" href="' + esc(lnk) + '" target="_blank" rel="noopener">' + (x.channel === 'ig' ? 'Instagram' : 'Facebook') + '-т нээх ↗</a>' : '')
-        + '<button class="cgb cg-x" data-id="' + esc(String(x.id)) + '" data-do="done">Устгасан ✓</button>'
-        + '<button class="cgb cg-x" data-id="' + esc(String(x.id)) + '" data-do="fp">Буруу таньсан</button></div></div>';
+      const kd = x.verdict === 'attack' ? 'a' : x.verdict === 'complaint' ? 'c' : 'l', site = x.channel === 'ig' ? 'Instagram' : 'Facebook', pre = kd === 'a' ? 'гүтгэлэг · ' : '';   /* NG1 */
+      const tag = kd === 'c' ? '<span class="cgs">гомдол · нуугаагүй</span>'
+        : x.hidden ? '<span class="cgs">' + pre + 'нуусан</span>' : '<span class="cgs" style="color:var(--crit);border-color:var(--crit)">' + pre + 'нууж чадсангүй</span>';
+      return '<div class="cgr"><div class="cgw"><b>' + esc(x.author || 'нэр мэдэгдэхгүй') + '</b><span>' + dt2(x.at) + ' · ' + site + '</span></div>'
+        + '<div class="cgt"><q>' + esc(x.message || '') + '</q><small>' + tag + src + (x.why ? ' · ' + esc(x.why) : '') + '</small></div>'
+        + '<div class="cga">' + (lnk ? '<a class="cgb p" href="' + esc(lnk) + '" target="_blank" rel="noopener">' + site + (kd === 'c' ? '-т нээж хариулах ↗' : '-т нээх ↗') + '</a>' : '')
+        + (kd === 'c' ? '<button class="cgb cg-x" data-id="' + esc(String(x.id)) + '" data-do="done">Шийдсэн ✓</button>'
+          : '<button class="cgb cg-x" data-id="' + esc(String(x.id)) + '" data-do="done">Устгасан ✓</button>'
+          + '<button class="cgb cg-x" data-id="' + esc(String(x.id)) + '" data-do="fp">Буруу таньсан</button>') + '</div></div>';
     };
-    o('<div class="cgx"><div class="cgh"><b>💬 Үнэ дурдсан сэтгэгдэл — ' + CG.open.length + '</b><span>автоматаар НУУСАН (бусад хүн харахгүй) · Facebook / Instagram-д ороод устгана уу</span></div>'
-      + CG.open.slice(0, 30).map(row).join('') + '</div>');
+    const nA = NEG.filter((x) => x.verdict === 'attack').length, nC = NEG.length - nA, nH = NEG.filter((x) => x.verdict === 'attack' && x.hidden).length;
+    o('<div class="cgx"><div class="cgh">' + (NEG.length
+        ? '<b>💬 Анхаарах сэтгэгдэл — ' + (NEG.length + LEAK.length) + '</b><span>' + [nC ? 'гомдол ' + nC + ' (нуугаагүй — хариулна уу)' : '', nA ? 'гүтгэлэг ' + nA + (nH === nA ? ' (автоматаар нуусан)' : ' (нуусан ' + nH + ')') : '', LEAK.length ? 'үнэ дурдсан ' + LEAK.length + ' (автоматаар нуусан)' : ''].filter(Boolean).join(' · ') + '</span>'
+        : '<b>💬 Үнэ дурдсан сэтгэгдэл — ' + LEAK.length + '</b><span>автоматаар НУУСАН (бусад хүн харахгүй) · Facebook / Instagram-д ороод устгана уу</span>') + '</div>'
+      + NEG.concat(LEAK).slice(0, 30).map(row).join('') + '</div>');
     o('<script>(function(){document.querySelectorAll(".cg-x").forEach(function(b){b.addEventListener("click",function(){if(!window.ssRpc){b.textContent="хуудсаа дахин ачаал";return}var r=b.closest(".cgr");b.disabled=true;'
       + 'window.ssRpc("cg_act",{id:b.dataset.id,do:b.dataset.do}).then(function(j){if(!j||j.ok===false)throw new Error("x");r.style.opacity=".4";r.querySelector(".cga").innerHTML="<span style=\\"font-size:12px\\">"+(b.dataset.do==="fp"?"буцааж гаргаж байна ✓":"тэмдэглэв ✓")+"</span>"})'
       + '.catch(function(){b.disabled=false;b.textContent="алдаа — дахин дар"})})})})();</script>');
